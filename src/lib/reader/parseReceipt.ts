@@ -7,6 +7,7 @@ export type ReadFields = {
   amountCents?: number
   date?: string // YYYY-MM-DD
   kind?: DonationKind
+  number?: string // the receipt number, unique for each organization
 }
 
 const MONTHS = [
@@ -57,6 +58,10 @@ function findKind(text: string): DonationKind | undefined {
   return undefined
 }
 
+// « Numéro d'ordre du reçu : 2026-0042 », « Reçu n° PS-2025-11873 », « Reçu fiscal n° 98765-2026 ».
+const findNumber = (text: string) =>
+  /(?:numéro d['’]ordre du reçu|reçu(?: fiscal)? n°)\s*:?\s*([a-z\d][\w-]*)/iu.exec(text)?.[1]
+
 export function parseReceipt(text: string): ReadFields {
   const date = valueAfter(text, ['Date du versement ou du don', 'Date du don', 'Date du paiement', 'Date du versement'])
   return {
@@ -64,5 +69,6 @@ export function parseReceipt(text: string): ReadFields {
     amountCents: findAmount(text),
     date: date && parseFrenchDate(date),
     kind: findKind(text),
+    number: findNumber(text),
   }
 }

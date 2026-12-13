@@ -28,6 +28,12 @@
   let amount = $state(initial ? formatAmountInput(initial.amountCents) : '')
   let date = $state(initial?.date ?? '')
   let kind = $state<DonationKind>(initial?.kind ?? 'generalInterest')
+  let number = $state(initial?.number)
+  // The file kept with the receipt, opened in a new tab; the URL is released with the form.
+  const fileUrl = initial?.file && URL.createObjectURL(new Blob([initial.file.bytes], { type: initial.file.type }))
+  $effect(() => () => {
+    if (fileUrl) URL.revokeObjectURL(fileUrl)
+  })
   let amountError = $state('')
   let saveError = $state('')
   let readStatus = $state('')
@@ -46,6 +52,7 @@
     if (!amount && fields.amountCents !== undefined) amount = formatAmountInput(fields.amountCents)
     if (!date) date = fields.date ?? ''
     if (fields.kind) kind = fields.kind
+    number = fields.number ?? number
     const found = [fields.organization, fields.amountCents, fields.date, fields.kind].some(
       (value) => value !== undefined,
     )
@@ -69,6 +76,7 @@
         amountCents,
         date,
         kind,
+        number,
         file: newFile ? await toStoredFile(newFile) : initial?.file,
       })
     } catch {
@@ -95,6 +103,10 @@
       <p id="file-current" class="text-sm text-muted-foreground">
         {`Fichier actuel : ${initial.file.name}. Choisis-en un autre pour le remplacer.`}
       </p>
+      <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- a blob: URL, not a route of the app -->
+      <a class="text-sm underline underline-offset-4" href={fileUrl} target="_blank" rel="noopener noreferrer">
+        Ouvrir ton reçu
+      </a>
     {/if}
   </div>
   <div class="grid gap-2">

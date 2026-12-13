@@ -8,6 +8,7 @@ export type StoredFile = { name: string; type: string; bytes: ArrayBuffer }
 export type Receipt = Donation & {
   id: string
   organization: string
+  number?: string // the receipt number when it was read, to spot duplicates
   file?: StoredFile // the receipt itself, kept in case of a tax audit
 }
 

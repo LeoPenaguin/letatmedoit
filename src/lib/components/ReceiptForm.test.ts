@@ -171,3 +171,26 @@ test('stays quiet when the file choice is cancelled', async () => {
     .dispatchEvent(new Event('change', { bubbles: true }))
   await expect.element(page.getByRole('status')).toHaveTextContent('')
 })
+
+test('opens the file kept with the receipt', async () => {
+  await render(ReceiptForm, { props: { receipt: existing, onsave: vi.fn() } })
+  const link = page.getByRole('link', { name: 'Ouvrir ton reçu' })
+  await expect.element(link).toHaveAttribute('target', '_blank')
+  const response = await fetch(link.element().getAttribute('href') ?? '')
+  expect(response.headers.get('content-type')).toBe('application/pdf')
+  expect((await response.arrayBuffer()).byteLength).toBe(4)
+})
+
+test('offers no file to open for a receipt typed by hand', async () => {
+  await render(ReceiptForm, { props: { receipt: { ...existing, file: undefined }, onsave: vi.fn() } })
+  await expect.element(page.getByRole('link', { name: 'Ouvrir ton reçu' })).not.toBeInTheDocument()
+})
+
+test('keeps the number read on the receipt', async () => {
+  const onsave = vi.fn(() => Promise.resolve())
+  await render(ReceiptForm, { props: { onsave } })
+  await userEvent.upload(page.getByLabelText('Ton reçu : photo, PDF ou capture'), await pdf(personsInNeedUrl))
+  await expect.element(page.getByLabelText('Organisme')).toHaveValue('Les Paniers Solidaires')
+  await submit()
+  await vi.waitFor(() => expect(onsave).toHaveBeenCalledWith(expect.objectContaining({ number: 'PS-2025-11873' })))
+})
