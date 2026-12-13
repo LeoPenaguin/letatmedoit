@@ -19,6 +19,7 @@ test('finds nothing in a text that is not a receipt', () => {
     amountCents: undefined,
     date: undefined,
     kind: undefined,
+    number: undefined,
   })
 })
 
@@ -28,6 +29,7 @@ test('takes the first label found, and the amount next to « Montant »', () => 
     amountCents: 3000,
     date: '2026-04-03',
     kind: undefined,
+    number: undefined,
   })
 })
 

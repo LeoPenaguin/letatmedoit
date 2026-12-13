@@ -19,6 +19,7 @@ test('reads a Cerfa receipt for a general-interest charity', async () => {
     amountCents: 5000,
     date: '2026-03-12',
     kind: 'generalInterest',
+    number: '2026-0042',
   })
 })
 
@@ -28,6 +29,7 @@ test('reads a Cerfa receipt for help to persons in need', async () => {
     amountCents: 12_000,
     date: '2025-11-05',
     kind: 'personsInNeed',
+    number: 'PS-2025-11873',
   })
 })
 
@@ -37,6 +39,7 @@ test('reads the receipt of an online donation platform', async () => {
     amountCents: 120_000,
     date: '2026-02-02',
     kind: 'generalInterest',
+    number: '98765-2026',
   })
 })
 
@@ -46,6 +49,7 @@ test('finds no field in a PDF that is not a receipt', async () => {
     amountCents: undefined,
     date: undefined,
     kind: undefined,
+    number: undefined,
   })
 })
 
@@ -60,6 +64,7 @@ test(
       amountCents: 5000,
       date: '2026-03-12',
       kind: 'generalInterest',
+      number: '2026-0042',
     })
   },
   OCR_TIMEOUT_MS,
@@ -73,6 +78,7 @@ test(
       amountCents: 12_000,
       date: '2025-11-05',
       kind: 'personsInNeed',
+      number: 'PS-2025-11873',
     })
   },
   OCR_TIMEOUT_MS,
@@ -87,6 +93,7 @@ test(
       date: '2026-02-02',
       // The tilt costs the end of the line citing « l'article 200 »: the kind stays for the person to pick.
       kind: undefined,
+      number: '98765-2026',
     })
   },
   OCR_TIMEOUT_MS,

@@ -99,3 +99,32 @@ test('fills the form from a photo of a receipt', async ({ page }) => {
   await expect(page.getByLabel('Montant du don, en euros')).toHaveValue('120,00')
   await expect(page.getByRole('radio', { name: 'Aide aux personnes en difficulté (75 %)' })).toBeChecked()
 })
+
+test('opens the file of a receipt, and asks before adding it twice', async ({ page }) => {
+  const addReceipt = async () => {
+    await page.goto('/recu/nouveau')
+    await page
+      .getByLabel('Ton reçu : photo, PDF ou capture')
+      .setInputFiles('src/test/receipts/cerfa-general-interest.pdf')
+    await expect(page.getByLabel('Organisme')).toHaveValue('Association Les Amis du Square')
+    await page.getByRole('button', { name: 'Enregistrer' }).click()
+  }
+  await addReceipt()
+  await expect(page.getByText('50,00 € donnés')).toBeVisible()
+
+  await addReceipt()
+  const dialog = await page.waitForEvent('dialog')
+  expect(dialog.message()).toMatch(/^Tu as déjà enregistré ce reçu : Association Les Amis du Square/u)
+  await dialog.dismiss()
+  await expect(page.getByRole('heading', { level: 1, name: 'Ajoute un reçu' })).toBeVisible()
+
+  await page.goto('/')
+  await page.getByText('1 reçu', { exact: true }).click()
+  await page.getByRole('link', { name: /^Association Les Amis du Square/u }).click()
+  const link = page.getByRole('link', { name: 'Ouvrir ton reçu' })
+  await expect(link).toHaveAttribute('href', /^blob:/u)
+  // A new tab opens; headless Chromium has no PDF viewer and downloads the file instead, so only the tab is checked.
+  const popup = page.waitForEvent('popup')
+  await link.click()
+  await popup
+})
