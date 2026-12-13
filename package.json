@@ -62,6 +62,9 @@
   "dependencies": {
     "drizzle-orm": "^0.45.4",
     "idb-keyval": "^6.3.0",
-    "postgres": "^4.3.0"
+    "pdfjs-dist": "^6.5.438",
+    "postgres": "^4.3.0",
+    "tesseract.js": "^7.0.0",
+    "tesseract.js-core": "7.0.0"
   }
 }

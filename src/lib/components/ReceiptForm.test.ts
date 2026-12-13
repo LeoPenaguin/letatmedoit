@@ -3,6 +3,14 @@ import { render } from 'vitest-browser-svelte'
 import { expect, test, vi } from 'vitest'
 import type { Receipt } from '#lib/receipts/store.ts'
 import ReceiptForm from './ReceiptForm.svelte'
+import generalInterestUrl from '../../test/receipts/cerfa-general-interest.pdf?url'
+import notAReceiptUrl from '../../test/receipts/not-a-receipt.pdf?url'
+import personsInNeedUrl from '../../test/receipts/cerfa-persons-in-need.pdf?url'
+
+async function pdf(url: string) {
+  const response = await fetch(url)
+  return new File([await response.arrayBuffer()], 'recu.pdf', { type: 'application/pdf' })
+}
 
 const existing: Receipt = {
   id: 'r1',
@@ -102,4 +110,64 @@ test('says so when the receipt could not be kept', async () => {
 test('offers a way back to the recap', async () => {
   await render(ReceiptForm, { props: { onsave: vi.fn() } })
   await expect.element(page.getByRole('link', { name: 'Annuler' })).toHaveAttribute('href', '/')
+})
+
+test('fills the form from a PDF receipt, and says so', async () => {
+  await render(ReceiptForm, { props: { onsave: vi.fn() } })
+  await userEvent.upload(page.getByLabelText('Ton reçu : photo, PDF ou capture'), await pdf(personsInNeedUrl))
+  await expect
+    .element(page.getByRole('status'))
+    .toHaveTextContent("J'ai prérempli ce que j'ai lu sur ton reçu : vérifie avant d'enregistrer.")
+  await expect.element(page.getByLabelText('Organisme')).toHaveValue('Les Paniers Solidaires')
+  await expect.element(page.getByLabelText('Montant du don, en euros')).toHaveValue('120,00')
+  await expect.element(page.getByLabelText('Date du don')).toHaveValue('2025-11-05')
+  await expect.element(page.getByRole('radio', { name: 'Aide aux personnes en difficulté (75 %)' })).toBeChecked()
+})
+
+test('keeps what is already typed when reading a receipt', async () => {
+  await render(ReceiptForm, { props: { receipt: existing, onsave: vi.fn() } })
+  await userEvent.upload(page.getByLabelText('Ton reçu : photo, PDF ou capture'), await pdf(generalInterestUrl))
+  await expect
+    .element(page.getByRole('status'))
+    .toHaveTextContent("J'ai prérempli ce que j'ai lu sur ton reçu : vérifie avant d'enregistrer.")
+  await expect.element(page.getByLabelText('Organisme')).toHaveValue('Croix-Rouge')
+  await expect.element(page.getByLabelText('Montant du don, en euros')).toHaveValue('12,50')
+  await expect.element(page.getByLabelText('Date du don')).toHaveValue('2025-03-01')
+  await expect.element(page.getByRole('radio', { name: 'Intérêt général (66 %)' })).toBeChecked()
+})
+
+test('says when a PDF holds nothing to read', async () => {
+  await render(ReceiptForm, { props: { onsave: vi.fn() } })
+  await userEvent.upload(page.getByLabelText('Ton reçu : photo, PDF ou capture'), await pdf(notAReceiptUrl))
+  await expect
+    .element(page.getByRole('status'))
+    .toHaveTextContent("Je n'ai rien trouvé à lire dans ce fichier : remplis les champs à la main.")
+  await expect.element(page.getByLabelText('Organisme')).toHaveValue('')
+})
+
+test('says when a file cannot be read yet', async () => {
+  await render(ReceiptForm, { props: { onsave: vi.fn() } })
+  const input = page.getByLabelText('Ton reçu : photo, PDF ou capture')
+  await userEvent.upload(input, new File(['img'], 'photo.jpg', { type: 'image/jpeg' }))
+  await expect
+    .element(page.getByRole('status'))
+    .toHaveTextContent("Je n'arrive pas à lire ce fichier : remplis les champs à la main.")
+})
+
+test('says when a PDF is damaged', async () => {
+  await render(ReceiptForm, { props: { onsave: vi.fn() } })
+  const damaged = new File(['not a pdf'], 'recu.pdf', { type: 'application/pdf' })
+  await userEvent.upload(page.getByLabelText('Ton reçu : photo, PDF ou capture'), damaged)
+  await expect
+    .element(page.getByRole('status'))
+    .toHaveTextContent("Je n'arrive pas à lire ce fichier : remplis les champs à la main.")
+})
+
+test('stays quiet when the file choice is cancelled', async () => {
+  await render(ReceiptForm, { props: { onsave: vi.fn() } })
+  page
+    .getByLabelText('Ton reçu : photo, PDF ou capture')
+    .element()
+    .dispatchEvent(new Event('change', { bubbles: true }))
+  await expect.element(page.getByRole('status')).toHaveTextContent('')
 })
