@@ -1,0 +1,20 @@
+# Production image: `docker build -t letatmedoit .`, then run it with the variables of .env.example.
+
+FROM node:26-alpine AS build
+WORKDIR /app
+RUN npm install --global pnpm@12.21.0
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile
+COPY . .
+# SvelteKit validates the variables while building too; the real value is read when the container starts.
+RUN DATABASE_URL=postgres://build-placeholder pnpm build && pnpm prune --prod --ignore-scripts
+
+FROM node:26-alpine
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=build /app/package.json ./
+COPY --from=build /app/node_modules node_modules
+COPY --from=build /app/build build
+USER node
+EXPOSE 3000
+CMD ["node", "build"]

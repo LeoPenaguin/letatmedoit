@@ -1,0 +1,6 @@
+{
+  "tailwindCSS.lint.suggestCanonicalClasses": "error",
+  "files.associations": {
+    "*.css": "tailwindcss"
+  }
+}

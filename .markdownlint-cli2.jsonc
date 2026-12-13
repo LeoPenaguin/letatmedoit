@@ -1,0 +1,17 @@
+// markdownlint, run by `pnpm lint` on every Markdown file of the repository.
+{
+  "config": {
+    // Prose lines are not wrapped: one paragraph or list item per line.
+    "MD013": false,
+  },
+  "globs": ["**/*.md"],
+  "ignores": [
+    "**/node_modules/**",
+    "coverage/**",
+    "playwright-report/**",
+    "test-results/**",
+    "build/**",
+    ".svelte-kit/**",
+    "CHANGELOG.md",
+  ], // CHANGELOG.md: written by release-please
+}

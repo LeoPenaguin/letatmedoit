@@ -1,0 +1,21 @@
+# Local services for development and tests: `docker compose up -d`.
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: letatmedoit
+      POSTGRES_PASSWORD: letatmedoit # local only
+      POSTGRES_DB: letatmedoit
+    ports: ['5432:5432']
+    volumes: [db:/var/lib/postgresql]
+    configs:
+      # A separate database for the unit tests, so they never touch development data.
+      - source: test-database
+        target: /docker-entrypoint-initdb.d/test-database.sql
+
+configs:
+  test-database:
+    content: CREATE DATABASE letatmedoit_test OWNER letatmedoit;
+
+volumes:
+  db:

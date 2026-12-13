@@ -1,0 +1,21 @@
+# Keeps a « release vX.Y.Z » pull request up to date from the Conventional Commits merged into main (fix → patch,
+# feat → minor, `!` → major; before 1.0, `!` → minor too), with CHANGELOG.md and version.txt. Settings in
+# release-please-config.json, current version in .release-please-manifest.json. Merging it creates the tag and the
+# GitHub Release.
+# RELEASE_PLEASE_TOKEN, not GITHUB_TOKEN: a pull request made with GITHUB_TOKEN starts no workflow, so the CI checks
+# required to merge it would never run.
+name: Release Please
+
+on:
+  push:
+    branches: [main]
+
+permissions: {} # everything goes through RELEASE_PLEASE_TOKEN
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@v5
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}

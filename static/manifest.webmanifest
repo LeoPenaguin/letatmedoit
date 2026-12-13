@@ -1,0 +1,12 @@
+{
+  "name": "L'État me doit",
+  "short_name": "L'État me doit",
+  "description": "Dépose tes reçus de dons, on te dit quoi déclarer.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

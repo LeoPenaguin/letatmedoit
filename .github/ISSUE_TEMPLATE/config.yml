@@ -1,0 +1,6 @@
+# French: users read these forms. Blank issues stay off so every report has the fields below.
+blank_issues_enabled: false
+contact_links:
+  - name: Signaler une faille de sécurité
+    url: https://github.com/LeoPenaguin/letatmedoit/security/advisories/new
+    about: En privé, jamais dans une issue publique.

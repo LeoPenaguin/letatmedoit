@@ -1,0 +1,44 @@
+name: Bug
+description: Quelque chose ne marche pas comme prévu.
+title: 'Bug : '
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Ne joins jamais un vrai reçu fiscal ni une capture qui montre tes dons.
+  - type: textarea
+    id: what
+    attributes:
+      label: Que se passe-t-il ?
+      description: Ce que tu as vu, et ce que tu attendais à la place.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Comment le reproduire ?
+      placeholder: |
+        1. Déposer un reçu PDF
+        2. Ouvrir le récap de l'année
+        3. …
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Appareil
+      options: [Ordinateur, Téléphone, Tablette]
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Navigateur
+      placeholder: Chrome, Firefox, Safari, appli installée…
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Autre chose ?
+      description: Modèle du téléphone, message d'erreur… Tout ce qui peut aider.

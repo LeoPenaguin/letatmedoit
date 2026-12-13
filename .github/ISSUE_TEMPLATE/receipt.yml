@@ -1,0 +1,32 @@
+name: Reçu mal lu
+description: Le site s'est trompé en lisant un reçu (montant, date, organisme, taux).
+title: 'Reçu mal lu : '
+labels: [reader]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci, chaque reçu mal lu aide à rendre la lecture plus fiable.
+        **Ne joins jamais ton vrai reçu** : il contient ton nom, ton adresse et tes dons. Décris-le, ou joins une copie où tu as masqué tout ce qui te concerne.
+  - type: input
+    id: issuer
+    attributes:
+      label: Qui a émis le reçu ?
+      description: L'association ou la plateforme (HelloAsso, site de l'association…).
+    validations:
+      required: true
+  - type: dropdown
+    id: format
+    attributes:
+      label: Format du reçu
+      options: [PDF reçu par mail ou téléchargé, PDF scanné, Photo, Capture d'écran]
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: Qu'est-ce qui était faux ?
+      description: Le champ mal lu, ce que le site a trouvé, et la bonne valeur.
+      placeholder: 'Montant : le site a lu 15 €, le reçu dit 150 €.'
+    validations:
+      required: true

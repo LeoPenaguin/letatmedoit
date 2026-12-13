@@ -1,0 +1,12 @@
+set -e
+branch=$(git rev-parse --abbrev-ref HEAD)
+if [ "$branch" != main ] && ! echo "$branch" | grep -Eq '^(feat|fix|refactor|perf|test|docs|chore|ci|build)/[a-z0-9]+(-[a-z0-9]+)*$'; then
+  echo "Bad branch name \"$branch\": expected <type>/<kebab-case>, e.g. feat/receipt-upload" >&2
+  exit 1
+fi
+if ! docker compose exec -T db pg_isready -q 2>/dev/null; then
+  echo "Postgres is not running: start it with \`docker compose up -d\`" >&2
+  exit 1
+fi
+pnpm test
+pnpm test:e2e

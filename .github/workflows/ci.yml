@@ -1,0 +1,73 @@
+# Same checks as the Git hooks (.husky/), so that a bypassed or missing hook cannot reach main unnoticed.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  # Pull requests touching only Markdown skip the code checks (Markdown is still linted): skipped required checks
+  # count as passed. Anything but a clear « false » (push, this job failing) runs everything.
+  changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read # the filter lists the pull request's files through the API
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          predicate-quantifier: every
+          filters: |
+            code:
+              - '**'
+              - '!**/*.md'
+
+  web:
+    needs: changes
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    env:
+      CODE: ${{ needs.changes.outputs.code != 'false' }}
+    services:
+      db: # same user, password and test database as .env.test
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: letatmedoit
+          POSTGRES_PASSWORD: letatmedoit
+          POSTGRES_DB: letatmedoit_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.21.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The dev server of the e2e tests reads .env: in CI it uses the test database too.
+      - run: cp .env.test .env
+        if: env.CODE == 'true'
+      - run: pnpm exec playwright install --with-deps chromium webkit
+        if: env.CODE == 'true'
+      - run: pnpm lint
+        if: env.CODE == 'true'
+      - name: Markdown only
+        if: env.CODE != 'true'
+        run: pnpm exec markdownlint-cli2
+      - run: pnpm check
+        if: env.CODE == 'true'
+      # Skipped until the first migration exists (drizzle-kit fails without one).
+      - run: pnpm db:migrate
+        if: env.CODE == 'true' && hashFiles('drizzle/meta/_journal.json') != ''
+      - run: pnpm test
+        if: env.CODE == 'true'
+      - run: pnpm test:e2e
+        if: env.CODE == 'true'
