@@ -15,10 +15,12 @@ Les raccourcis assumés du code portent un commentaire `ponytail:` (`grep -rn "p
 
 ## Règles fiscales à vérifier
 
-- [ ] **Case 7UH** : le cadrage l'attribue aux victimes de violences domestiques ; elle a longtemps servi aux partis politiques. Vérifier dans la notice 2042-RICI de chaque année.
-- [ ] **Partis politiques** : case et plafond propres (7 500 € par personne), absents du cadrage. Le moteur de lecture ne peut pas distinguer le taux sur la seule mention « article 200 ».
-- [ ] **Plafond du taux de 75 %** : 2 000 € selon le cadrage, à confirmer par la source pour chaque année.
-- [ ] **Revenu imposable** (limite de 20 %) et **report sur 5 ans** de l'excédent : à demander, en minimisant ce qui est stocké.
+- [ ] **Excédent au-delà du plafond de 75 %** : le reporter soi-même en 7UF, ou l'administration le bascule-t-elle seule à 66 % ? Les sources lues (BOFiP, impots.gouv.fr) donnent la règle de calcul, pas la manière de remplir. À trancher avec la notice 2042-RICI avant d'afficher les montants à recopier.
+- [ ] **Cases des dons 2026** : 7UF et 7UD supposées (`provisional: true`), à vérifier quand le formulaire 2027 sort (avril 2027).
+- [ ] **Cases 2023 et 2024** (7UF, 7UD) : reprises de la pratique constante, pas encore recoupées avec les notices 2042-RICI de ces années.
+- [ ] **Dons non gérés** : partis politiques (7UH, 66 %, 7 500 € par personne et 15 000 € par foyer), patrimoine religieux (7UJ), Mayotte (7UO), organismes européens (7VA, 7VC). Le cadrage attribue à tort 7UH aux violences domestiques.
+- [ ] **Violences domestiques** : 75 % depuis le 15 février 2025, plafond commun avec l'aide aux personnes en difficulté (BOFiP, service-public.gouv.fr), mais impots.gouv.fr les range parmi les dons à 66 % sans case propre. Case à confirmer.
+- [ ] **Revenu imposable** : le calcul applique la limite de 20 % si on le lui donne ; reste à décider si on le demande (donnée à minimiser). Le report de l'excédent sur 5 ans d'une année sur l'autre n'est pas calculé.
 
 ## À surveiller
 
