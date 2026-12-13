@@ -1,11 +1,13 @@
 <script lang="ts">
+  import { resolve } from '$app/paths'
   import { Button } from '#lib/components/ui/button/index.ts'
-  import { formatEuros } from '#lib/format.ts'
+  import { formatDate, formatEuros } from '#lib/format.ts'
   import type { YearRecap } from '#lib/receipts/recap.ts'
 
   let { recap, ondeclared }: { recap: YearRecap; ondeclared: () => void } = $props()
   // Boxes to copy and the "declared" button only while there is something to do.
   const toDo = $derived(recap.status === 'toDeclare' || recap.status === 'claimable')
+  const receiptCount = $derived(`${String(recap.receipts.length)} reçu${recap.receipts.length > 1 ? 's' : ''}`)
 </script>
 
 <article class="rounded-lg border p-4">
@@ -25,4 +27,16 @@
   {#if toDo}
     <Button variant="outline" class="mt-4" onclick={ondeclared}>J'ai déclaré ces dons</Button>
   {/if}
+  <details class="mt-4">
+    <summary class="cursor-pointer">{receiptCount}</summary>
+    <ul class="mt-2 grid gap-2">
+      {#each recap.receipts as receipt (receipt.id)}
+        <li>
+          <a class="underline underline-offset-4" href={resolve('/recu/[id]', { id: receipt.id })}>
+            {`${receipt.organization} · ${formatEuros(receipt.amountCents)} · ${formatDate(receipt.date)}`}
+          </a>
+        </li>
+      {/each}
+    </ul>
+  </details>
 </article>

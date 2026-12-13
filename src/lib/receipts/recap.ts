@@ -10,6 +10,7 @@ export type YearRecap = {
   status: TaxYearStatus
   result?: TaxYearResult // none for a year without rules (past its claim deadline)
   message: string
+  receipts: Receipt[] // most recent first
 }
 
 function statusMessage(taxYear: number, status: TaxYearStatus): string {
@@ -33,7 +34,9 @@ export function recapByYear(receipts: Receipt[], declaredYears: number[], todayD
     (first, second) => second - first,
   )
   return years.map((taxYear) => {
-    const donations = receipts.filter((receipt) => receipt.date.startsWith(`${String(taxYear)}-`))
+    const donations = receipts
+      .filter((receipt) => receipt.date.startsWith(`${String(taxYear)}-`))
+      .sort((first, second) => second.date.localeCompare(first.date))
     const rules = rulesFor(taxYear)
     const status = taxYearStatus(taxYear, todayDate, declaredYears.includes(taxYear))
     return {
@@ -42,6 +45,7 @@ export function recapByYear(receipts: Receipt[], declaredYears: number[], todayD
       status,
       result: rules && computeTaxYear(donations, rules),
       message: statusMessage(taxYear, status),
+      receipts: donations,
     }
   })
 }

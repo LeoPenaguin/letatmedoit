@@ -45,6 +45,11 @@ test('estimates the reduction and the boxes of a year', () => {
   })
 })
 
+test('lists the receipts of each year, most recent first', () => {
+  const [recap] = recapByYear([receipt('a', '2024-05-01', 1000), receipt('b', '2024-11-01', 500)], [], TODAY)
+  expect(recap.receipts.map(({ id }) => id)).toEqual(['b', 'a'])
+})
+
 test('has no estimate for a year past its claim deadline', () => {
   const [recap] = recapByYear([receipt('a', '2022-05-01', 1000)], [], TODAY)
   expect(recap).toMatchObject({ status: 'tooLate', result: undefined })

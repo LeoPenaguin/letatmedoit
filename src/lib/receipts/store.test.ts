@@ -1,6 +1,15 @@
 import { clear, createStore } from 'idb-keyval'
 import { beforeEach, expect, test } from 'vitest'
-import { listDeclaredYears, listReceipts, markDeclared, saveReceipt, toStoredFile, type Receipt } from './store.ts'
+import {
+  deleteReceipt,
+  getReceipt,
+  listDeclaredYears,
+  listReceipts,
+  markDeclared,
+  saveReceipt,
+  toStoredFile,
+  type Receipt,
+} from './store.ts'
 
 const receipt: Receipt = {
   id: 'a',
@@ -18,6 +27,15 @@ test('keeps a receipt and its file on the device', async () => {
   const [saved] = await listReceipts()
   expect(saved).toMatchObject({ ...receipt, file: { name: 'recu.pdf', type: 'application/pdf' } })
   expect(new TextDecoder().decode(saved.file!.bytes)).toBe('%PDF')
+})
+
+test('finds, replaces and deletes a receipt by its id', async () => {
+  await saveReceipt(receipt)
+  await saveReceipt({ ...receipt, amountCents: 6000 })
+  expect(await getReceipt('a')).toEqual({ ...receipt, amountCents: 6000 })
+  await deleteReceipt('a')
+  expect(await getReceipt('a')).toBeUndefined()
+  expect(await listReceipts()).toEqual([])
 })
 
 test('lists only receipts, not the declared years', async () => {

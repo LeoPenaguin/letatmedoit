@@ -1,5 +1,5 @@
 // Receipts kept on the device (IndexedDB), file included: in the no-account mode nothing leaves it.
-import { createStore, entries, get, set } from 'idb-keyval'
+import { createStore, del, entries, get, set } from 'idb-keyval'
 import type { Donation } from '#lib/tax/types.ts'
 
 // The receipt file as bytes: WebKit refuses File and Blob objects in IndexedDB in private browsing.
@@ -26,7 +26,12 @@ export async function listReceipts(): Promise<Receipt[]> {
   return all.filter(([key]) => key.startsWith(RECEIPT_PREFIX)).map(([, receipt]) => receipt)
 }
 
+export const getReceipt = (id: string) => get<Receipt>(`${RECEIPT_PREFIX}${id}`, store)
+
+// Adds the receipt, or replaces the one with the same id.
 export const saveReceipt = (receipt: Receipt) => set(`${RECEIPT_PREFIX}${receipt.id}`, receipt, store)
+
+export const deleteReceipt = (id: string) => del(`${RECEIPT_PREFIX}${id}`, store)
 
 // Years the person said they declared: the site cannot know it otherwise.
 export async function listDeclaredYears(): Promise<number[]> {
