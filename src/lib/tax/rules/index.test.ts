@@ -11,6 +11,10 @@ test('has no rules for a year past its claim deadline', () => {
   expect(rulesFor(2022)).toBeUndefined()
 })
 
+test.each([2023, 2024, 2025, 2026])('sets the %i declaration deadline the next spring', (taxYear) => {
+  expect(rulesFor(taxYear)!.declarationDeadline).toMatch(new RegExp(`^${String(taxYear + 1)}-0[56]-`))
+})
+
 test('marks only the year whose form is not out as provisional', () => {
   expect([2023, 2024, 2025, 2026].filter((taxYear) => rulesFor(taxYear)!.provisional)).toEqual([2026])
 })

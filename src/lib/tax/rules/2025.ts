@@ -6,9 +6,12 @@ import type { TaxYearRules } from '#lib/tax/types.ts'
 //   BOFiP BOI-IR-RICI-250-30-20260706, § 30 and § 35. https://bofip.impots.gouv.fr/bofip/5873-PGP.html
 // - Boxes 7UF, 7UD (until 13 October) and 7UQ (from 14 October): impots.gouv.fr, updated 3 July 2026.
 //   https://www.impots.gouv.fr/particulier/questions/jai-fait-des-dons-une-association-que-puis-je-deduire
+// - Declaration deadline: 4 June 2026 for départements 55 to 976 (online). impots.gouv.fr, 2026 calendar.
+//   https://www.impots.gouv.fr/sites/default/files/media/cabcom/campagne_IR/2026/depliants/calendrier-2026.pdf
 export const rules2025: TaxYearRules = {
   taxYear: 2025,
   provisional: false,
+  declarationDeadline: '2026-06-04',
   generalInterest: { box: '7UF', ratePercent: 66, incomeLimitPercent: 20 },
   personsInNeed: {
     ratePercent: 75,

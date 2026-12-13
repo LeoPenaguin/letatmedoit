@@ -18,8 +18,10 @@ export type BoxPeriod = {
 
 export type TaxYearRules = {
   taxYear: number // the year the donations were paid, declared the next spring
-  // Boxes still unpublished for this year (the form comes out in April of the next year): the box numbers are a guess.
+  // Boxes and deadline still unpublished for this year (they come out in April of the next year): they are a guess.
   provisional: boolean
+  // Last day to file online the next spring, in the last group of départements: nobody is late before it.
+  declarationDeadline: string // YYYY-MM-DD
   generalInterest: {
     box: string
     ratePercent: number
