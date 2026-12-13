@@ -6,8 +6,6 @@ Les raccourcis assumés du code portent un commentaire `ponytail:` (`grep -rn "p
 
 ## À décider avec le propriétaire
 
-- [ ] **Stockage objet local** compatible S3 : MinIO ne publie plus d'images Docker communautaires ; comparer Garage, SeaweedFS…
-- [ ] **Envoi des mails** (vérification d'adresse, mot de passe oublié) : prestataire, et capteur de mails local (Mailpit) dans `compose.yaml`.
 - [ ] **Mesure d'audience** : nombre d'utilisateurs, de reçus déposés, fonctionnalités utilisées, sans rien révéler des reçus. Options à proposer.
 - [ ] **Budget de performance** automatisé (Lighthouse CI ou équivalent), surtout pour Tesseract.js et son modèle.
 - [ ] **Déploiement** sur le VPS depuis les releases, et sauvegardes vers un autre datacenter.
