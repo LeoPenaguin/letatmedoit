@@ -21,5 +21,7 @@ export default defineConfig({
     command: `pnpm exec vite dev --port ${String(PORT)} --strictPort --bypass-lock`,
     url: `http://localhost:${String(PORT)}`,
     reuseExistingServer: !process.env.CI,
+    // Links in the account mails must lead to this server, not to the one of `pnpm dev`.
+    env: { ORIGIN: `http://localhost:${String(PORT)}` },
   },
 })

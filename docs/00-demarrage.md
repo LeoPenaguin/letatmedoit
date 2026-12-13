@@ -125,7 +125,7 @@ Dans cet ordre, chacun dans sa branche :
 2. `reader/` : extraction texte (pdf.js, Tesseract.js français, modèle servi en fichier statique) puis champs d'un reçu, avec le jeu de reçus d'exemple.
 3. Mode sans compte de bout en bout (dépôt, lecture, résultat), stockage local.
 4. `crypto/` : code secret, dérivation Argon2id, chiffrement, clé de secours, format versionné. Testé avant toute donnée réelle. Fait : une clé de compte aléatoire chiffre les données (`crypto_secretbox`) ; le serveur ne la reçoit qu'enveloppée deux fois, par le code secret (Argon2id, 3 passes, 64 Mio) et par la clé de secours (32 octets en 13 groupes de 4 caractères Base32 Crockford). Un échantillon chiffré en version 1 doit s'ouvrir pour toujours (`keys.test.ts`).
-5. Better Auth (mail + mot de passe, Google), puis stockage objet compatible S3 et synchro chiffrée. Décidé : Garage comme stockage S3 en local (`compose.yaml`), Brevo pour les mails en production (SMTP standard), Mailpit pour capter les mails en local.
+5. Better Auth (mail + mot de passe, Google), puis stockage objet compatible S3 et synchro chiffrée. Décidé : Garage comme stockage S3 en local (`compose.yaml`), Brevo pour les mails en production (SMTP standard), Mailpit pour capter les mails en local. Fait : mail et mot de passe (vérification d'adresse, mot de passe oublié), écrans du code secret et de la clé de secours, table `wrapped_keys` ; ni adresse IP ni navigateur gardés pour les sessions. Les tests serveur migrent eux-mêmes la base de test (`src/test/migrateDatabase.ts`).
 6. Rappels calendrier : fichier `.ics` généré sur l'appareil (mi-décembre, début avril), avec le lien du site.
 
 ## À proposer au propriétaire, sans l'installer d'office

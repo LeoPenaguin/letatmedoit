@@ -50,7 +50,7 @@ Dossiers créés au fur et à mesure, jamais vides. Garder la séparation : logi
 
 | Tâche                                         | Commande                                |
 | --------------------------------------------- | --------------------------------------- |
-| Services locaux (Postgres, stockage objet)    | `docker compose up -d`                  |
+| Services locaux (Postgres, mails, stockage)   | `docker compose up -d`                  |
 | Serveur de dev                                | `pnpm dev`                              |
 | Lint / correction auto                        | `pnpm lint` / `pnpm format`             |
 | Vérification des types                        | `pnpm check`                            |

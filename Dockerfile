@@ -7,7 +7,8 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY . .
 # SvelteKit validates the variables while building too; the real value is read when the container starts.
-RUN DATABASE_URL=postgres://build-placeholder pnpm build && pnpm prune --prod --ignore-scripts
+RUN DATABASE_URL=postgres://build-placeholder ORIGIN=http://build-placeholder BETTER_AUTH_SECRET=build-placeholder-build-placeholder-0 \
+  SMTP_URL=smtp://build-placeholder MAIL_FROM=build@placeholder pnpm build && pnpm prune --prod --ignore-scripts
 
 FROM node:26-alpine
 WORKDIR /app
