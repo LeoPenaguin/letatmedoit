@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { claimDeadline, rulesFor } from './index.ts'
+import { claimDeadline, declarationDeadline, rulesFor } from './index.ts'
 
 test.each([2023, 2024, 2025, 2026])('covers every day of %i with a 75 %% box', (taxYear) => {
   const { periods } = rulesFor(taxYear)!.personsInNeed
@@ -7,8 +7,10 @@ test.each([2023, 2024, 2025, 2026])('covers every day of %i with a 75 %% box', (
   expect(periods.at(-1)!.to).toBe(`${String(taxYear)}-12-31`)
 })
 
-test('has no rules for a year past its claim deadline', () => {
+test('has no rules nor declaration deadline for a year past its claim deadline', () => {
   expect(rulesFor(2022)).toBeUndefined()
+  expect(declarationDeadline(2022)).toBe('')
+  expect(declarationDeadline(2025)).toBe('2026-06-04')
 })
 
 test.each([2023, 2024, 2025, 2026])('sets the %i declaration deadline the next spring', (taxYear) => {

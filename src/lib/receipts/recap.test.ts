@@ -1,0 +1,62 @@
+import { expect, test } from 'vitest'
+import { recapByYear } from './recap.ts'
+import type { Receipt } from './store.ts'
+
+const receipt = (
+  id: string,
+  date: string,
+  amountCents: number,
+  kind: Receipt['kind'] = 'generalInterest',
+): Receipt => ({
+  id,
+  organization: 'Association',
+  kind,
+  amountCents,
+  date,
+})
+
+const TODAY = '2026-12-13' // the example of the brief
+
+test('groups receipts by year of donation, most recent first', () => {
+  const recaps = recapByYear(
+    [receipt('a', '2024-05-01', 1000), receipt('b', '2026-02-01', 3000), receipt('c', '2024-11-01', 500)],
+    [],
+    TODAY,
+  )
+  expect(recaps.map(({ taxYear, totalCents }) => ({ taxYear, totalCents }))).toEqual([
+    { taxYear: 2026, totalCents: 3000 },
+    { taxYear: 2024, totalCents: 1500 },
+  ])
+})
+
+test('estimates the reduction and the boxes of a year', () => {
+  const [recap] = recapByYear(
+    [receipt('a', '2025-03-01', 10_000), receipt('b', '2025-11-01', 4000, 'personsInNeed')],
+    [],
+    TODAY,
+  )
+  expect(recap.result).toEqual({
+    boxes: [
+      { box: '7UQ', amountCents: 4000 },
+      { box: '7UF', amountCents: 10_000 },
+    ],
+    reductionCents: 3000 + 6600,
+    carryOverCents: 0,
+  })
+})
+
+test('has no estimate for a year past its claim deadline', () => {
+  const [recap] = recapByYear([receipt('a', '2022-05-01', 1000)], [], TODAY)
+  expect(recap).toMatchObject({ status: 'tooLate', result: undefined })
+  expect(recap.message).toBe('Le délai est dépassé pour cette année. Tes reçus restent ici, en archive.')
+})
+
+test.each([
+  [2026, '2026-12-13', [], 'Dons à déclarer au printemps 2027.'],
+  [2025, '2026-04-10', [], 'À déclarer avant le 4 juin 2026.'],
+  [2025, '2026-04-10', [2025], 'Déclaré. Garde tes reçus en cas de contrôle.'],
+  [2023, '2026-12-13', [], "Pas encore déclaré ? Tu peux encore le réclamer jusqu'au 31 décembre 2026."],
+])('tells where the %i donations stand on %s', (taxYear, todayDate, declared, message) => {
+  const [recap] = recapByYear([receipt('a', `${String(taxYear)}-06-01`, 1000)], declared, todayDate)
+  expect(recap.message).toBe(message)
+})

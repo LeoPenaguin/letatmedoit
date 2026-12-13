@@ -1,0 +1,28 @@
+<script lang="ts">
+  import { Button } from '#lib/components/ui/button/index.ts'
+  import { formatEuros } from '#lib/format.ts'
+  import type { YearRecap } from '#lib/receipts/recap.ts'
+
+  let { recap, ondeclared }: { recap: YearRecap; ondeclared: () => void } = $props()
+  // Boxes to copy and the "declared" button only while there is something to do.
+  const toDo = $derived(recap.status === 'toDeclare' || recap.status === 'claimable')
+</script>
+
+<article class="rounded-lg border p-4">
+  <h2 class="text-xl font-bold">{`Dons ${String(recap.taxYear)}`}</h2>
+  <p class="mt-1">{`${formatEuros(recap.totalCents)} donnés`}</p>
+  {#if recap.result}
+    <p>{`Réduction estimée : ${formatEuros(recap.result.reductionCents)}`}</p>
+  {/if}
+  <p class="mt-3 font-medium">{recap.message}</p>
+  {#if toDo && recap.result}
+    <ul class="mt-3 grid gap-1">
+      {#each recap.result.boxes as { box, amountCents } (box)}
+        <li>{`Case ${box} : ${formatEuros(amountCents)}`}</li>
+      {/each}
+    </ul>
+  {/if}
+  {#if toDo}
+    <Button variant="outline" class="mt-4" onclick={ondeclared}>J'ai déclaré ces dons</Button>
+  {/if}
+</article>
