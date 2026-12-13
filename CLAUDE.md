@@ -59,7 +59,7 @@ Dossiers créés au fur et à mesure, jamais vides. Garder la séparation : logi
 | Migrations : générer depuis le schéma / jouer | `pnpm db:generate` / `pnpm db:migrate`  |
 | Build de production / le lancer               | `pnpm build` / `node build`             |
 
-Hooks (Husky) : **pre-commit** = lint + types ; **commit-msg** = commitlint ; **pre-push** = nom de branche + tests unitaires (100 %) + e2e (services Docker démarrés). Ne jamais les contourner (`--no-verify`) : corriger la cause.
+Hooks (Husky) : **pre-commit** = lint + types ; **commit-msg** = commitlint ; **pre-push** = nom de branche. Les tests unitaires (100 %) et e2e tournent dans la CI, pas dans les hooks : lance-les en local quand tu en as besoin. Ne jamais contourner les hooks (`--no-verify`) : corriger la cause.
 
 ## Langues
 

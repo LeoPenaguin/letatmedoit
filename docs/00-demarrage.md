@@ -74,7 +74,7 @@ Modèle : `../Volt/.husky/` et `../Volt/commitlint.config.js`.
 - **Husky**, installé par `pnpm install` (script `prepare`).
 - **pre-commit** : `pnpm lint && pnpm check`.
 - **commit-msg** : commitlint, `@commitlint/config-conventional`, scopes `app`, `auth`, `receipts`, `reader`, `tax`, `crypto`, `db`, `ui`, `e2e`, `deps`, `repo`.
-- **pre-push** : nom de branche `<type>/<kebab-case>` (sauf `main`), puis `pnpm test && pnpm test:e2e`. Postgres doit tourner (`docker compose up -d`) ; le message d'échec le rappelle.
+- **pre-push** : nom de branche `<type>/<kebab-case>` (sauf `main`). Les tests unitaires et e2e sont la responsabilité de la CI (job `web`, obligatoire pour fusionner dans `main`).
 
 **Vérification :** un commit au message invalide est refusé ; un push depuis une branche mal nommée est refusé.
 

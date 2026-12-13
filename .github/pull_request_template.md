@@ -18,7 +18,7 @@ Rien.
 
 ## Vérifications
 
-- [ ] Hook pre-push vert (tests unitaires à 100 % de couverture, e2e)
+- [ ] CI verte (tests unitaires à 100 % de couverture, e2e)
 - [ ] Docs de `docs/` à jour si le comportement ou la configuration a changé
 - [ ] Aucune donnée de reçu ni aucune clé envoyée en clair au serveur, ni dans les journaux
 - [ ] Essayé dans le navigateur (ordinateur et téléphone) si l'interface a changé

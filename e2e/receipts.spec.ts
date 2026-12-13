@@ -68,3 +68,34 @@ test('corrects then deletes a receipt', async ({ page }) => {
   await page.getByRole('button', { name: 'Supprimer ce reçu' }).click()
   await expect(page.getByText(/^Dépose ton premier reçu de don/)).toBeVisible()
 })
+
+test('fills the form from a PDF receipt', async ({ page }) => {
+  await page.goto('/recu/nouveau')
+  await page
+    .getByLabel('Ton reçu : photo, PDF ou capture')
+    .setInputFiles('src/test/receipts/cerfa-general-interest.pdf')
+  await expect(page.getByRole('status')).toHaveText(
+    "J'ai prérempli ce que j'ai lu sur ton reçu : vérifie avant d'enregistrer.",
+  )
+  await expect(page.getByLabel('Organisme')).toHaveValue('Association Les Amis du Square')
+  await expect(page.getByLabel('Montant du don, en euros')).toHaveValue('50,00')
+  await expect(page.getByLabel('Date du don')).toHaveValue('2026-03-12')
+  await expectNoWcagViolation(page)
+})
+
+test('fills the form from a photo of a receipt', async ({ page }) => {
+  test.slow() // text recognition takes a few seconds
+  await page.goto('/recu/nouveau')
+  await page
+    .getByLabel('Ton reçu : photo, PDF ou capture')
+    .setInputFiles('src/test/receipts/screenshot-persons-in-need.png')
+  await expect(page.getByRole('status')).toHaveText(
+    "J'ai prérempli ce que j'ai lu sur ton reçu : vérifie avant d'enregistrer.",
+    {
+      timeout: 30_000,
+    },
+  )
+  await expect(page.getByLabel('Organisme')).toHaveValue('Les Paniers Solidaires')
+  await expect(page.getByLabel('Montant du don, en euros')).toHaveValue('120,00')
+  await expect(page.getByRole('radio', { name: 'Aide aux personnes en difficulté (75 %)' })).toBeChecked()
+})

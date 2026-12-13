@@ -5,6 +5,7 @@
   import { Input } from '#lib/components/ui/input/index.ts'
   import { Label } from '#lib/components/ui/label/index.ts'
   import { formatAmountInput, parseEuros, today } from '#lib/format.ts'
+  import { readReceipt } from '#lib/reader/readReceipt.ts'
   import { toStoredFile, type Receipt } from '#lib/receipts/store.ts'
   import type { DonationKind } from '#lib/tax/types.ts'
 
@@ -29,6 +30,29 @@
   let kind = $state<DonationKind>(initial?.kind ?? 'generalInterest')
   let amountError = $state('')
   let saveError = $state('')
+  let readStatus = $state('')
+
+  // Reads the chosen file on the device and fills the empty fields; the person checks them before saving.
+  async function read() {
+    const file = files?.[0]
+    if (!file) return
+    readStatus = 'Je lis ton reçu…'
+    const fields = await readReceipt(file).catch(() => undefined)
+    if (!fields) {
+      readStatus = "Je n'arrive pas à lire ce fichier : remplis les champs à la main."
+      return
+    }
+    if (!organization) organization = fields.organization ?? ''
+    if (!amount && fields.amountCents !== undefined) amount = formatAmountInput(fields.amountCents)
+    if (!date) date = fields.date ?? ''
+    if (fields.kind) kind = fields.kind
+    const found = [fields.organization, fields.amountCents, fields.date, fields.kind].some(
+      (value) => value !== undefined,
+    )
+    readStatus = found
+      ? "J'ai prérempli ce que j'ai lu sur ton reçu : vérifie avant d'enregistrer."
+      : "Je n'ai rien trouvé à lire dans ce fichier : remplis les champs à la main."
+  }
 
   async function save(event: SubmitEvent) {
     event.preventDefault()
@@ -58,7 +82,15 @@
 <form class="mt-6 grid gap-5" onsubmit={save}>
   <div class="grid gap-2">
     <Label for="file">Ton reçu : photo, PDF ou capture</Label>
-    <Input id="file" type="file" accept="image/*,application/pdf" aria-describedby="file-current" bind:files />
+    <Input
+      id="file"
+      type="file"
+      accept="image/*,application/pdf"
+      aria-describedby="file-current read-status"
+      bind:files
+      onchange={() => void read()}
+    />
+    <p id="read-status" class="text-sm" role="status">{readStatus}</p>
     {#if initial?.file}
       <p id="file-current" class="text-sm text-muted-foreground">
         {`Fichier actuel : ${initial.file.name}. Choisis-en un autre pour le remplacer.`}
