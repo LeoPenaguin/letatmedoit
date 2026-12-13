@@ -25,6 +25,8 @@ Les raccourcis assumés du code portent un commentaire `ponytail:` (`grep -rn "p
 
 ## À surveiller
 
+- **Mode sans compte, encore absent** : corriger ou supprimer un reçu, voir le fichier d'un reçu, export .zip et récap PDF, détection des doublons, compte à rebours, tutoriel de déclaration. Les montants par case s'affichent alors que la question de l'excédent au-delà du plafond de 75 % (voir plus haut) n'est pas tranchée.
+- **Interface** : thème shadcn-svelte neutre par défaut, en attendant une identité visuelle.
 - **Migrations en production** : le conteneur ne joue pas encore les migrations (drizzle-kit est une dépendance de dev). À brancher avec la première migration, par le migrateur de `drizzle-orm` au démarrage, et à documenter dans le README.
 - **CI** : l'étape `pnpm db:migrate` est sautée tant que `drizzle/` n'existe pas ; elle s'active seule avec la première migration.
 - **Icône** : provisoire (un « € » en SVG), à remplacer quand l'identité visuelle sera choisie. Les écrans d'accueil iOS préfèrent une icône PNG (`apple-touch-icon`).

@@ -11,6 +11,11 @@ export function rulesFor(taxYear: number): TaxYearRules | undefined {
   return RULES.get(taxYear)
 }
 
+// Empty for a year without rules: those are past their claim deadline, there is no declaration to wait for.
+export function declarationDeadline(taxYear: number): string {
+  return rulesFor(taxYear)?.declarationDeadline ?? ''
+}
+
 // A claim is possible until 31 December of the second year after the tax is collected (the year after the
 // donations): donations of 2023 can be claimed until 31 December 2026.
 // LPF art. R*196-1. https://www.impots.gouv.fr/particulier/delais-de-reclamation

@@ -119,6 +119,8 @@ Les fichiers de config font foi (`eslint.config.js`, `.prettierrc.json`, `.markd
 ## Conventions d'interface
 
 - Minimaliste : **un écran = une action**, compréhensible au premier coup d'œil. Mobile d'abord.
+- Pas de rendu serveur (`ssr = false` dans `src/routes/+layout.ts`) : les reçus vivent sur l'appareil et l'appli doit s'ouvrir hors ligne. Le serveur sert l'appli et les routes d'API.
+- Fichiers des reçus stockés en octets (`ArrayBuffer`), jamais en `File` ou `Blob` : WebKit les refuse dans IndexedDB en navigation privée. Tout échec d'enregistrement est dit à la personne, jamais silencieux.
 - Hauteur pleine écran en `100dvh` (jamais `100vh`), `safe-area-inset-*` respectés (PWA installée).
 - Jetons de thème plutôt que valeurs en dur, jamais `white` ou `black`.
 - Les statuts (à déclarer, réclamable, trop tard) ne reposent jamais sur la seule couleur : texte, icône ou bordure en plus.

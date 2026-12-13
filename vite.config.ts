@@ -68,6 +68,7 @@ export default defineConfig({
         'src/lib/components/ui/**',
         'src/app.d.ts',
         'src/service-worker/**', // runs in a worker: covered by the e2e tests
+        'src/routes/**/+layout.ts', // page options only
       ],
       thresholds: { 100: true },
     },
