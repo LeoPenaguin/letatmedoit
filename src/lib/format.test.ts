@@ -1,8 +1,14 @@
 import { expect, test, vi } from 'vitest'
-import { formatDate, formatEuros, parseEuros, today } from './format.ts'
+import { formatAmountInput, formatDate, formatEuros, parseEuros, today } from './format.ts'
 
 test('formats cents as French euros', () => {
   expect(formatEuros(123_456)).toBe('1 234,56 €')
+})
+
+test('writes cents back as typed in an amount field', () => {
+  expect(formatAmountInput(1250)).toBe('12,50')
+  expect(formatAmountInput(5000)).toBe('50,00')
+  expect(parseEuros(formatAmountInput(1999))).toBe(1999)
 })
 
 test('formats a date in long French form, without shifting the day', () => {

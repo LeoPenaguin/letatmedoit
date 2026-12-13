@@ -46,3 +46,25 @@ test('has no WCAG 2.2 AA violation on a recap with a year to claim', async ({ pa
   await expect(page.getByRole('heading', { level: 2, name: 'Dons 2024' })).toBeVisible()
   await expectNoWcagViolation(page)
 })
+
+test('corrects then deletes a receipt', async ({ page }) => {
+  await page.goto('/recu/nouveau')
+  await page.getByLabel('Organisme').fill('WWF')
+  await page.getByLabel('Montant du don, en euros').fill('25')
+  await page.getByLabel('Date du don').fill('2026-05-10')
+  await page.getByRole('button', { name: 'Enregistrer' }).click()
+
+  await page.getByText('1 reçu', { exact: true }).click()
+  await page.getByRole('link', { name: /^WWF · 25,00 €/ }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Modifie ton reçu' })).toBeVisible()
+  await expectNoWcagViolation(page)
+  await page.getByLabel('Montant du don, en euros').fill('40')
+  await page.getByRole('button', { name: 'Enregistrer' }).click()
+  await expect(page.getByText('40,00 € donnés')).toBeVisible()
+
+  await page.getByText('1 reçu', { exact: true }).click()
+  await page.getByRole('link', { name: /^WWF · 40,00 €/ }).click()
+  page.once('dialog', (dialog) => void dialog.accept())
+  await page.getByRole('button', { name: 'Supprimer ce reçu' }).click()
+  await expect(page.getByText(/^Dépose ton premier reçu de don/)).toBeVisible()
+})

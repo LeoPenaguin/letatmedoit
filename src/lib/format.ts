@@ -6,6 +6,9 @@ const LONG_DATE = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone
 
 export const formatEuros = (cents: number) => EUROS.format(cents / 100)
 
+// Cents as typed in an amount field: 1250 → "12,50".
+export const formatAmountInput = (cents: number) => (cents / 100).toFixed(2).replace('.', ',')
+
 export const formatDate = (date: string) => LONG_DATE.format(new Date(date))
 
 // Today as YYYY-MM-DD in the person's own time zone (the Swedish locale writes dates that way).
