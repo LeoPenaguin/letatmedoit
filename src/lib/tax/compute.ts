@@ -3,7 +3,10 @@ import type { BoxPeriod, Donation, TaxYearRules } from './types.ts'
 export type BoxAmount = { box: string; amountCents: number }
 
 export type TaxYearResult = {
-  boxes: BoxAmount[] // what to write in each box: the sum of the donations, ceilings are applied by the tax office
+  // What to write in each box: the full sum of the donations. The excess over a 75 % ceiling is not copied into the
+  // general-interest box: « l'excédent est automatiquement ajouté aux sommes inscrites ligne 7UF » (Brochure pratique
+  // IR 2026, 2042 RICI, dons).
+  boxes: BoxAmount[]
   reductionCents: number // estimate
   carryOverCents: number // general-interest base above the income limit, usable over the next 5 years
 }

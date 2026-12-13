@@ -15,17 +15,16 @@ Les raccourcis assumés du code portent un commentaire `ponytail:` (`grep -rn "p
 
 ## Règles fiscales à vérifier
 
-- [ ] **Excédent au-delà du plafond de 75 %** : le reporter soi-même en 7UF, ou l'administration le bascule-t-elle seule à 66 % ? Les sources lues (BOFiP, impots.gouv.fr) donnent la règle de calcul, pas la manière de remplir. À trancher avec la notice 2042-RICI avant d'afficher les montants à recopier.
 - [ ] **Dons 2026** : cases 7UF et 7UD et date limite du 3 juin 2027 supposées (`provisional: true`), à vérifier quand le calendrier et le formulaire 2027 sortent (avril 2027).
 - [ ] **Date limite de la déclaration 2024** (dons 2023) : 6 juin 2024, tirée du dossier de presse, à recouper avec impots.gouv.fr.
 - [ ] **Cases 2023 et 2024** (7UF, 7UD) : reprises de la pratique constante, pas encore recoupées avec les notices 2042-RICI de ces années.
 - [ ] **Dons non gérés** : partis politiques (7UH, 66 %, 7 500 € par personne et 15 000 € par foyer), patrimoine religieux (7UJ), Mayotte (7UO), organismes européens (7VA, 7VC). Le cadrage attribue à tort 7UH aux violences domestiques.
-- [ ] **Violences domestiques** : 75 % depuis le 15 février 2025, plafond commun avec l'aide aux personnes en difficulté (BOFiP, service-public.gouv.fr), mais impots.gouv.fr les range parmi les dons à 66 % sans case propre. Case à confirmer.
+- [ ] **Violences domestiques** : 66 % (7UF) jusqu'au 14 février 2025, puis 75 % avec l'aide aux personnes en difficulté (7UD jusqu'au 13 octobre 2025, 7UQ ensuite ; brochure pratique IR 2026). Le formulaire ne les distingue pas encore : il faudrait un type de don de plus, ou une aide qui les cite sous le 75 % avec la date.
 - [ ] **Revenu imposable** : le calcul applique la limite de 20 % si on le lui donne ; reste à décider si on le demande (donnée à minimiser). Le report de l'excédent sur 5 ans d'une année sur l'autre n'est pas calculé.
 
 ## À surveiller
 
-- **Mode sans compte, encore absent** : voir le fichier d'un reçu, export .zip et récap PDF, détection des doublons, compte à rebours, tutoriel de déclaration. Les montants par case s'affichent alors que la question de l'excédent au-delà du plafond de 75 % (voir plus haut) n'est pas tranchée.
+- **Mode sans compte, encore absent** : voir le fichier d'un reçu, export .zip et récap PDF, détection des doublons, compte à rebours, tutoriel de déclaration.
 - **Interface** : thème shadcn-svelte neutre par défaut, en attendant une identité visuelle.
 - **Migrations en production** : le conteneur ne joue pas encore les migrations (drizzle-kit est une dépendance de dev). À brancher avec la première migration, par le migrateur de `drizzle-orm` au démarrage, et à documenter dans le README.
 - **CI** : l'étape `pnpm db:migrate` est sautée tant que `drizzle/` n'existe pas ; elle s'active seule avec la première migration.
