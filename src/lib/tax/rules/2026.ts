@@ -6,9 +6,11 @@ import type { TaxYearRules } from '#lib/tax/types.ts'
 //   service-public.gouv.fr, checked 15 April 2026: « La limite de 2 000 € s'applique au montant total des dons
 //   effectués dans l'année. » https://www.service-public.gouv.fr/particuliers/vosdroits/F426
 // - Boxes: the 2027 form is not out yet. 7UF and 7UD assumed; check them when it is published (April 2027).
+// - Declaration deadline: not announced yet. 3 June 2027 assumed (first Thursday of June, as in recent years).
 export const rules2026: TaxYearRules = {
   taxYear: 2026,
   provisional: true,
+  declarationDeadline: '2027-06-03',
   generalInterest: { box: '7UF', ratePercent: 66, incomeLimitPercent: 20 },
   personsInNeed: {
     ratePercent: 75,

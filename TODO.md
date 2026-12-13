@@ -16,7 +16,8 @@ Les raccourcis assumés du code portent un commentaire `ponytail:` (`grep -rn "p
 ## Règles fiscales à vérifier
 
 - [ ] **Excédent au-delà du plafond de 75 %** : le reporter soi-même en 7UF, ou l'administration le bascule-t-elle seule à 66 % ? Les sources lues (BOFiP, impots.gouv.fr) donnent la règle de calcul, pas la manière de remplir. À trancher avec la notice 2042-RICI avant d'afficher les montants à recopier.
-- [ ] **Cases des dons 2026** : 7UF et 7UD supposées (`provisional: true`), à vérifier quand le formulaire 2027 sort (avril 2027).
+- [ ] **Dons 2026** : cases 7UF et 7UD et date limite du 3 juin 2027 supposées (`provisional: true`), à vérifier quand le calendrier et le formulaire 2027 sortent (avril 2027).
+- [ ] **Date limite de la déclaration 2024** (dons 2023) : 6 juin 2024, tirée du dossier de presse, à recouper avec impots.gouv.fr.
 - [ ] **Cases 2023 et 2024** (7UF, 7UD) : reprises de la pratique constante, pas encore recoupées avec les notices 2042-RICI de ces années.
 - [ ] **Dons non gérés** : partis politiques (7UH, 66 %, 7 500 € par personne et 15 000 € par foyer), patrimoine religieux (7UJ), Mayotte (7UO), organismes européens (7VA, 7VC). Le cadrage attribue à tort 7UH aux violences domestiques.
 - [ ] **Violences domestiques** : 75 % depuis le 15 février 2025, plafond commun avec l'aide aux personnes en difficulté (BOFiP, service-public.gouv.fr), mais impots.gouv.fr les range parmi les dons à 66 % sans case propre. Case à confirmer.
