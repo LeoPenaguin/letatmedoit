@@ -24,6 +24,8 @@ Les raccourcis assumés du code portent un commentaire `ponytail:` (`grep -rn "p
 
 - **Lecture des reçus, encore absente** : reçus sur plusieurs dons ou plusieurs années, scans de plusieurs pages (seule la première est lue), photos tournées d'un quart de tour (le redressement ne corrige qu'une légère inclinaison), formats d'image que le navigateur ne sait pas ouvrir (HEIC hors Safari). Les tests ne tournent que sur des reçus fictifs : ajouter de vrais reçus anonymisés dès qu'il y en a, chaque reçu mal lu devient un cas de test.
 - **Poids de la lecture** : pdf.js environ 1,3 Mo, Tesseract.js environ 4 Mo (cœur 3,9 Mo, modèle français 0,7 Mo). Chargés seulement au premier fichier déposé, mais le service worker met tout en cache dès l'installation (environ 6 Mo) pour lire hors ligne. À revoir avec le budget de performance.
+- **Compte, encore absent** : aucun lien vers le compte depuis l'accueil tant que la synchro n'existe pas (les écrans sont sous `/compte/…`) ; la clé de compte déverrouillée n'est gardée nulle part (elle servira à la synchro) ; déconnexion ; suppression du compte (RGPD) ; connexion Google ; changer de mail ou de mot de passe une fois connecté.
+- **CSP** : `script-src` autorise `'wasm-unsafe-eval'`, nécessaire à libsodium (WebAssembly dans la page). Le `eval` JavaScript reste interdit.
 - **Mode sans compte, encore absent** : export .zip et récap PDF, compte à rebours, tutoriel de déclaration.
 - **Interface** : thème shadcn-svelte neutre par défaut, en attendant une identité visuelle.
 - **Migrations en production** : le conteneur ne joue pas encore les migrations (drizzle-kit est une dépendance de dev). À brancher avec la première migration, par le migrateur de `drizzle-orm` au démarrage, et à documenter dans le README.

@@ -18,7 +18,8 @@ export default defineConfig({
         mode: 'auto',
         directives: {
           'default-src': ['self'],
-          'script-src': ['self'],
+          // wasm-unsafe-eval: compiles WebAssembly (libsodium) only; JavaScript eval stays forbidden.
+          'script-src': ['self', 'wasm-unsafe-eval'],
           'style-src': ['self', 'unsafe-inline'], // Svelte transitions write inline styles
           'img-src': ['self', 'data:', 'blob:'],
           'connect-src': ['self'],
@@ -56,6 +57,7 @@ export default defineConfig({
           name: 'server',
           include: ['src/**/*.server.test.ts'],
           environment: 'node', // database: the one of .env.test
+          globalSetup: ['src/test/migrateDatabase.ts'],
         },
       },
     ],

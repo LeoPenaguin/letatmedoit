@@ -10,4 +10,33 @@ export const variables = defineEnvVars({
       return value
     },
   },
+  ORIGIN: {
+    description:
+      'Public URL of the app, without trailing slash: links in mails, and the only origin allowed to sign in',
+    schema: (value) => {
+      if (!value || !URL.canParse(value)) throw new Error('ORIGIN must be the public URL of the app')
+      return value
+    },
+  },
+  BETTER_AUTH_SECRET: {
+    description: 'Secret signing the session cookies: 32 random characters at least (openssl rand -base64 32)',
+    schema: (value) => {
+      if (!value || value.length < 32) throw new Error('BETTER_AUTH_SECRET must hold 32 characters at least')
+      return value
+    },
+  },
+  SMTP_URL: {
+    description: 'SMTP server sending the mails: Mailpit locally, Brevo in production',
+    schema: (value) => {
+      if (!value?.startsWith('smtp')) throw new Error('SMTP_URL must be an smtp:// or smtps:// URL')
+      return value
+    },
+  },
+  MAIL_FROM: {
+    description: 'Sender of the mails, e.g. "L\'État me doit <bonjour@example.org>"',
+    schema: (value) => {
+      if (!value?.includes('@')) throw new Error('MAIL_FROM must hold an address')
+      return value
+    },
+  },
 })

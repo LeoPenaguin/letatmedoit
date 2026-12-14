@@ -2,3 +2,6 @@ engineStrict: true
 allowBuilds:
   esbuild: true
   tesseract.js: false # postinstall only prints a funding banner
+  # Optional peers pulled in by Better Auth and Drizzle; the app uses Postgres, never Prisma nor SQLite.
+  '@prisma/client': false
+  better-sqlite3: false

@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "imports": {
-    "#lib/*": "./src/lib/*"
+    "#lib/*": "./src/lib/*",
+    "#test/*": "./src/test/*"
   },
   "scripts": {
     "dev": "vite dev",
@@ -32,6 +33,7 @@
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.12",
+    "@types/nodemailer": "^8.0.2",
     "@vitest/browser-playwright": "^5.1.2",
     "@vitest/coverage-v8": "^5.1.2",
     "bits-ui": "^2.24.1",
@@ -61,9 +63,11 @@
   },
   "dependencies": {
     "@scure/base": "^2.5.1",
+    "better-auth": "^1.7.30",
     "drizzle-orm": "^0.45.4",
     "idb-keyval": "^6.3.0",
     "libsodium-wrappers-sumo": "^0.8.4",
+    "nodemailer": "^10.6.6",
     "pdfjs-dist": "^6.5.438",
     "postgres": "^4.3.0",
     "tesseract.js": "^7.0.0",

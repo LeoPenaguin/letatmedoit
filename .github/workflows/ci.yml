@@ -42,6 +42,9 @@ jobs:
         ports: ['5432:5432']
         options: >-
           --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 15
+      mail: # catches the account mails, read back by the tests (same image as compose.yaml)
+        image: axllent/mailpit:v1.29
+        ports: ['1025:1025', '8025:8025']
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6

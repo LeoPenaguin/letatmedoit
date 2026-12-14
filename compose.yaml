@@ -12,6 +12,10 @@ services:
       # A separate database for the unit tests, so they never touch development data.
       - source: test-database
         target: /docker-entrypoint-initdb.d/test-database.sql
+  # Catches every mail sent locally: read them at http://localhost:8025.
+  mail:
+    image: axllent/mailpit:v1.29
+    ports: ['1025:1025', '8025:8025']
 
 configs:
   test-database:
