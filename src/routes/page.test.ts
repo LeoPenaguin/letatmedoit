@@ -82,9 +82,7 @@ test('says when the sync failed, the receipts staying on the device', async () =
 test('signs out and forgets the account key', async () => {
   setAccountKey(new Uint8Array(32))
   await renderEmpty()
-  await expect
-    .element(page.getByRole('link', { name: 'Supprimer mon compte' }))
-    .toHaveAttribute('href', '/compte/supprimer')
+  await expect.element(page.getByRole('link', { name: 'Mon compte' })).toHaveAttribute('href', '/compte')
   await page.getByRole('button', { name: 'Me déconnecter' }).click()
   await expect.element(page.getByRole('link', { name: 'Retrouver mes reçus sur tous mes appareils' })).toBeVisible()
   expect(authClient.signOut).toHaveBeenCalledOnce()

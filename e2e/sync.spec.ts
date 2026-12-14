@@ -1,35 +1,7 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { expectNoWcagViolation } from './a11y.ts'
-import { linkInLastMailTo, PASSWORD } from './mail.ts'
-
-const SECRET_CODE = 'ma phrase secrète à moi'
-
-async function createAccount(page: Page, email: string) {
-  await page.goto('/compte/creer')
-  await page.getByLabel('Ton mail').fill(email)
-  await page.getByLabel('Ton mot de passe').fill(PASSWORD)
-  await page.getByRole('button', { name: 'Créer mon compte' }).click()
-  await expect(page.getByRole('status')).toContainText(email)
-  await page.goto(await linkInLastMailTo(email))
-  await page.getByLabel('Ton code secret').fill(SECRET_CODE)
-  await page.getByLabel('Retape-le').fill(SECRET_CODE)
-  await page.getByRole('button', { name: 'Continuer' }).click()
-  await page.getByLabel("J'ai noté ma clé de secours dans un endroit sûr.").check()
-  await page.getByRole('button', { name: 'Continuer' }).click()
-}
-
-async function signIn(page: Page, email: string) {
-  await page.goto('/')
-  await page.getByRole('link', { name: 'Retrouver mes reçus sur tous mes appareils' }).click()
-  await page.getByLabel('Ton mail').fill(email)
-  await page.getByLabel('Ton mot de passe').fill(PASSWORD)
-  await page.getByRole('button', { name: 'Me connecter' }).click()
-}
-
-async function unlock(page: Page) {
-  await page.getByLabel('Ton code secret').fill(SECRET_CODE)
-  await page.getByRole('button', { name: 'Ouvrir mes reçus' }).click()
-}
+import { PASSWORD } from './mail.ts'
+import { createAccount, signIn, unlock } from './session.ts'
 
 test('finds on a second device the receipt added on the first, never sent in clear', async ({ browser, page }) => {
   test.slow() // Argon2id, and two devices
@@ -63,6 +35,9 @@ test('finds on a second device the receipt added on the first, never sent in cle
   await expect(other.getByRole('link', { name: 'Retrouver mes reçus sur tous mes appareils' })).toBeVisible()
 
   // The first device deletes the account: its receipts stay, the account is gone.
+  await page.getByRole('link', { name: 'Mon compte' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Ton compte' })).toBeVisible()
+  await expectNoWcagViolation(page)
   await page.getByRole('link', { name: 'Supprimer mon compte' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Supprimer ton compte' })).toBeVisible()
   await expectNoWcagViolation(page)
