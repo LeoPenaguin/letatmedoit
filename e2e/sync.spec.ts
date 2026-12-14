@@ -24,6 +24,9 @@ async function signIn(page: Page, email: string) {
   await page.getByLabel('Ton mail').fill(email)
   await page.getByLabel('Ton mot de passe').fill(PASSWORD)
   await page.getByRole('button', { name: 'Me connecter' }).click()
+}
+
+async function unlock(page: Page) {
   await page.getByLabel('Ton code secret').fill(SECRET_CODE)
   await page.getByRole('button', { name: 'Ouvrir mes reçus' }).click()
 }
@@ -51,10 +54,22 @@ test('finds on a second device the receipt added on the first, never sent in cle
   // Another device: an empty browser.
   const other = await (await browser.newContext()).newPage()
   await signIn(other, email)
+  await unlock(other)
   await expect(other.getByText('80,00 € donnés')).toBeVisible()
   await other.getByText('1 reçu', { exact: true }).click()
   await expect(other.getByRole('link', { name: /^Les Amis du Square/u })).toBeVisible()
 
   await other.getByRole('button', { name: 'Me déconnecter' }).click()
   await expect(other.getByRole('link', { name: 'Retrouver mes reçus sur tous mes appareils' })).toBeVisible()
+
+  // The first device deletes the account: its receipts stay, the account is gone.
+  await page.getByRole('link', { name: 'Supprimer mon compte' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Supprimer ton compte' })).toBeVisible()
+  await expectNoWcagViolation(page)
+  await page.getByLabel('Ton mot de passe, pour confirmer').fill(PASSWORD)
+  await page.getByRole('button', { name: 'Supprimer mon compte' }).click()
+  await expect(page.getByRole('link', { name: 'Retrouver mes reçus sur tous mes appareils' })).toBeVisible()
+  await expect(page.getByText('80,00 € donnés')).toBeVisible()
+  await signIn(other, email)
+  await expect(other.getByRole('alert')).toHaveText('Mail ou mot de passe incorrect.')
 })

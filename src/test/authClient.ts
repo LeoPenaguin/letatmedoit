@@ -6,7 +6,8 @@ export const authClientMock = {
   signIn: { email: vi.fn() },
   requestPasswordReset: vi.fn(),
   resetPassword: vi.fn(),
+  deleteUser: vi.fn(),
 }
 
 export const succeeds = () => Promise.resolve({ data: {}, error: null })
-export const fails = (status: number) => Promise.resolve({ data: null, error: { status } })
+export const fails = (status: number, code?: string) => Promise.resolve({ data: null, error: { status, code } })

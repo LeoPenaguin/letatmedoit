@@ -68,6 +68,7 @@
   <p role="status" class="text-sm">{syncStatus}</p>
   {#if accountKey}
     <Button variant="ghost" onclick={() => void signOut()}>Me déconnecter</Button>
+    <Button href={resolve('/compte/supprimer')} variant="ghost">Supprimer mon compte</Button>
   {:else}
     <Button href={resolve('/compte/code-secret')} variant="outline">Retrouver mes reçus sur tous mes appareils</Button>
     <p class="text-sm text-muted-foreground">
