@@ -3,7 +3,8 @@ import { expect, test } from 'vitest'
 import { linkIn, ORIGIN_HEADERS, sentMails, signedIn } from '#test/auth.ts'
 import { auth } from './auth.ts'
 import { db } from './db/index.ts'
-import { account, session, user } from './db/schema.ts'
+import { account, session, syncedItems, user } from './db/schema.ts'
+import { getObject, putObject } from './storage/index.ts'
 
 test('sends a mail to check the address, whose link signs in', async () => {
   const { email, cookie } = await signedIn()
@@ -44,4 +45,29 @@ test('sends a link to choose a new password', async () => {
   const mail = sentMails.findLast((sent) => sent.to === email)
   expect(mail?.subject).toBe('Ton nouveau mot de passe')
   expect(linkIn(mail)).toMatch(/^http:\/\/localhost:5193\/api\/auth\/reset-password\/\w+\?callbackURL=/u)
+})
+
+test('deletes the account with its password, its encrypted receipts with it', async () => {
+  const { email, cookie } = await signedIn()
+  const [{ id }] = await db.select({ id: user.id }).from(user).where(eq(user.email, email))
+  await putObject(`${id}/receipt`, new Uint8Array([1]))
+  await db.insert(syncedItems).values({ userId: id, id: 'receipt', updatedAt: new Date() })
+  // Through the handler, as the browser does: the direct API would set cookies outside of a request.
+  const deleteUser = (password: string) =>
+    auth.handler(
+      new Request('http://localhost:5193/api/auth/delete-user', {
+        method: 'POST',
+        headers: { ...ORIGIN_HEADERS, cookie },
+        body: JSON.stringify({ password }),
+      }),
+    )
+
+  const refused = await deleteUser('pas le bon')
+  expect(await refused.json()).toMatchObject({ code: 'INVALID_PASSWORD' })
+  expect(await getObject(`${id}/receipt`)).toEqual(new Uint8Array([1]))
+
+  expect((await deleteUser('un mot de passe solide')).status).toBe(200)
+  expect(await db.select().from(user).where(eq(user.id, id))).toEqual([])
+  expect(await db.select().from(syncedItems).where(eq(syncedItems.userId, id))).toEqual([])
+  await expect(getObject(`${id}/receipt`)).rejects.toThrow()
 })

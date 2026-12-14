@@ -8,6 +8,7 @@ import { sveltekitCookies } from 'better-auth/svelte-kit'
 import { db } from './db/index.ts'
 import * as schema from './db/schema.ts'
 import { sendMail } from './mail.ts'
+import { deleteObjectsUnder } from './storage/index.ts'
 
 export const auth = betterAuth({
   baseURL: ORIGIN,
@@ -33,6 +34,13 @@ export const auth = betterAuth({
         subject: 'Confirme ton adresse',
         text: `Bonjour,\n\nPour confirmer ton adresse et finir de créer ton compte, ouvre ce lien :\n${url}\n\nTu n'as rien demandé ? Ignore ce mail.\n\nL'État me doit`,
       }),
+  },
+  user: {
+    deleteUser: {
+      enabled: true,
+      // The encrypted receipts first: the database forgets the rest in cascade, the object storage would not.
+      beforeDelete: (user) => deleteObjectsUnder(`${user.id}/`),
+    },
   },
   advanced: { ipAddress: { disableIpTracking: true } },
   databaseHooks: {
