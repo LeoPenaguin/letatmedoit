@@ -32,10 +32,20 @@ export const auth = betterAuth({
       sendMail({
         to: user.email,
         subject: 'Confirme ton adresse',
-        text: `Bonjour,\n\nPour confirmer ton adresse et finir de créer ton compte, ouvre ce lien :\n${url}\n\nTu n'as rien demandé ? Ignore ce mail.\n\nL'État me doit`,
+        text: `Bonjour,\n\nPour confirmer cette adresse, ouvre ce lien :\n${url}\n\nTu n'as rien demandé ? Ignore ce mail.\n\nL'État me doit`,
       }),
   },
   user: {
+    // The current address approves first, then the new one is checked: a stolen session cannot take the account.
+    changeEmail: {
+      enabled: true,
+      sendChangeEmailConfirmation: ({ user, newEmail, url }) =>
+        sendMail({
+          to: user.email,
+          subject: 'Confirme le changement de ton mail',
+          text: `Bonjour,\n\nTu veux utiliser ${newEmail} pour ton compte. Pour confirmer, ouvre ce lien :\n${url}\n\nOn enverra ensuite un lien à ta nouvelle adresse.\n\nTu n'as rien demandé ? Ignore ce mail : rien ne change.\n\nL'État me doit`,
+        }),
+    },
     deleteUser: {
       enabled: true,
       // The encrypted receipts first: the database forgets the rest in cascade, the object storage would not.

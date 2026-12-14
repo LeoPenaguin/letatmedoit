@@ -71,3 +71,26 @@ test('deletes the account with its password, its encrypted receipts with it', as
   expect(await db.select().from(syncedItems).where(eq(syncedItems.userId, id))).toEqual([])
   await expect(getObject(`${id}/receipt`)).rejects.toThrow()
 })
+
+test('changes the mail once the current address approved and the new one is checked', async () => {
+  const { email, cookie } = await signedIn()
+  const newEmail = `${crypto.randomUUID()}@example.org`
+  const response = await auth.handler(
+    new Request('http://localhost:5193/api/auth/change-email', {
+      method: 'POST',
+      headers: { ...ORIGIN_HEADERS, cookie },
+      body: JSON.stringify({ newEmail, callbackURL: '/' }),
+    }),
+  )
+  expect(response.status).toBe(200)
+
+  const approval = sentMails.findLast((mail) => mail.to === email)
+  expect(approval?.subject).toBe('Confirme le changement de ton mail')
+  expect(approval?.text).toContain(newEmail)
+  await auth.handler(new Request(linkIn(approval), { headers: { cookie } }))
+
+  const check = sentMails.findLast((mail) => mail.to === newEmail)
+  expect(check?.subject).toBe('Confirme ton adresse')
+  await auth.handler(new Request(linkIn(check), { headers: { cookie } }))
+  expect(await db.select({ email: user.email }).from(user).where(eq(user.email, newEmail))).toHaveLength(1)
+})
