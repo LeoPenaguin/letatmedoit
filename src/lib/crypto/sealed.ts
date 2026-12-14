@@ -10,7 +10,7 @@ export class UnreadableDataError extends Error {
   override name = 'UnreadableDataError'
 }
 
-export async function seal(key: Uint8Array, data: Uint8Array): Promise<Uint8Array> {
+export async function seal(key: Uint8Array, data: Uint8Array): Promise<Uint8Array<ArrayBuffer>> {
   await sodium.ready
   const nonce = sodium.randombytes_buf(sodium.crypto_secretbox_NONCEBYTES)
   const ciphertext = sodium.crypto_secretbox_easy(data, nonce, key)

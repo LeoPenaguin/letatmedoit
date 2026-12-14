@@ -43,3 +43,11 @@ test('wants an SMTP URL and a sender address for the mails', () => {
   expect(check('MAIL_FROM', 'personne')).toMatchObject({ issues: [{ message: 'MAIL_FROM must hold an address' }] })
   expect(check('MAIL_FROM', undefined)).toMatchObject({ issues: [{}] })
 })
+
+test('wants the address, region, bucket and keys of the object storage', () => {
+  expect(check('S3_ENDPOINT', 'http://localhost:3900')).toEqual({ value: 'http://localhost:3900' })
+  expect(check('S3_ENDPOINT', 'garage')).toMatchObject({ issues: [{ message: 'S3_ENDPOINT must be a URL' }] })
+  expect(check('S3_ENDPOINT', undefined)).toMatchObject({ issues: [{}] })
+  expect(check('S3_BUCKET', 'receipts')).toEqual({ value: 'receipts' })
+  expect(check('S3_BUCKET', '')).toMatchObject({ issues: [{ message: 'S3_BUCKET is not set' }] })
+})

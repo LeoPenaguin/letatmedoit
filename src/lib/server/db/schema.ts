@@ -1,6 +1,6 @@
 // Tables of Better Auth (its core schema) and the wrapped account keys. Nothing here can reveal a donation: no receipt
 // data is stored in clear, ever.
-import { boolean, customType, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core'
+import { boolean, customType, integer, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core'
 
 const bytes = customType<{ data: Uint8Array; driverData: Buffer }>({
   dataType: () => 'bytea',
@@ -78,3 +78,16 @@ export const wrappedKeys = pgTable('wrapped_keys', {
   byRecoveryKey: bytes('by_recovery_key').notNull(),
   updatedAt: updatedAt(),
 })
+
+// What each person has synced: random ids only. The encrypted content lives in the object storage, under
+// `<userId>/<id>`. A deleted item stays as a tombstone so that the other devices delete it too.
+export const syncedItems = pgTable(
+  'synced_items',
+  {
+    userId: userId(),
+    id: text('id').notNull(),
+    deleted: boolean('deleted').notNull().default(false),
+    updatedAt: timestamp('updated_at', { precision: 3 }).notNull(), // server time: devices compare with it
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.id] })],
+)

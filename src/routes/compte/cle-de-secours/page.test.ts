@@ -4,6 +4,7 @@ import { beforeAll, beforeEach, expect, test, vi } from 'vitest'
 import { goto } from '$app/navigation'
 import { storeWrappedKeys } from '#lib/account/keys.ts'
 import { createKeys, unlockWithSecretCode, type NewKeys, type WrappedKeys } from '#lib/crypto/keys.ts'
+import { getAccountKey } from '#lib/sync/accountKey.ts'
 import Page from './+page.svelte'
 
 vi.mock('$app/navigation', () => ({ goto: vi.fn() }))
@@ -38,6 +39,7 @@ test(
     await vi.waitFor(() => expect(goto).toHaveBeenCalledWith('/'))
     const [[wrapped]] = vi.mocked(storeWrappedKeys).mock.calls
     expect(await unlockWithSecretCode(wrapped, 'mon nouveau code')).toEqual(existing.accountKey)
+    expect(getAccountKey()).toEqual(existing.accountKey)
   },
   KDF_TIMEOUT_MS,
 )

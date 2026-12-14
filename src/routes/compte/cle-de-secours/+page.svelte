@@ -6,6 +6,7 @@
   import { storeWrappedKeys } from '#lib/account/keys.ts'
   import { SECRET_CODE_HINT, secretCodeError } from '#lib/account/secretCode.ts'
   import { changeSecretCode, unlockWithRecoveryKey, type WrappedKeys } from '#lib/crypto/keys.ts'
+  import { setAccountKey } from '#lib/sync/accountKey.ts'
   import type { PageProps } from './$types'
 
   let { data }: PageProps = $props()
@@ -29,6 +30,7 @@
       error = "Ton nouveau code n'a pas pu être enregistré. Vérifie ta connexion, puis réessaie."
       return
     }
+    setAccountKey(accountKey)
     await goto(resolve('/'))
   }
 

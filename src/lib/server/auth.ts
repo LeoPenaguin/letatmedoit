@@ -1,4 +1,5 @@
 // Sign-in only identifies a person: it never decrypts anything (see src/lib/crypto/keys.ts).
+import { error } from '@sveltejs/kit'
 import { getRequestEvent } from '$app/server'
 import { BETTER_AUTH_SECRET, ORIGIN } from '$app/env/private'
 import { betterAuth } from 'better-auth'
@@ -42,3 +43,10 @@ export const auth = betterAuth({
   },
   plugins: [sveltekitCookies(getRequestEvent)], // must stay last
 })
+
+// The id of the signed-in person, or a 401 answer.
+export async function signedInUserId(request: Request) {
+  const session = await auth.api.getSession({ headers: request.headers })
+  if (!session) error(401, 'Connecte-toi pour continuer.')
+  return session.user.id
+}

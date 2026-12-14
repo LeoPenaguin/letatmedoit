@@ -10,6 +10,7 @@ export type Receipt = Donation & {
   organization: string
   number?: string // the receipt number when it was read, to spot duplicates
   file?: StoredFile // the receipt itself, kept in case of a tax audit
+  updatedAt?: string // ISO date of the last change: the most recent copy wins when devices sync
 }
 
 export const toStoredFile = async (file: File): Promise<StoredFile> => ({
@@ -21,6 +22,7 @@ export const toStoredFile = async (file: File): Promise<StoredFile> => ({
 const store = createStore('letatmedoit', 'local')
 const RECEIPT_PREFIX = 'receipt:'
 const DECLARED_YEARS = 'declaredYears'
+const PENDING_DELETIONS = 'pendingDeletions'
 
 export async function listReceipts(): Promise<Receipt[]> {
   const all = await entries<string, Receipt>(store)
@@ -32,7 +34,26 @@ export const getReceipt = (id: string) => get<Receipt>(`${RECEIPT_PREFIX}${id}`,
 // Adds the receipt, or replaces the one with the same id.
 export const saveReceipt = (receipt: Receipt) => set(`${RECEIPT_PREFIX}${receipt.id}`, receipt, store)
 
-export const deleteReceipt = (id: string) => del(`${RECEIPT_PREFIX}${id}`, store)
+// Removes the copy on this device only: a deletion that came from another device.
+export const forgetReceipt = (id: string) => del(`${RECEIPT_PREFIX}${id}`, store)
+
+// Deletes the receipt, and remembers it until the other devices hear of it at the next sync.
+export async function deleteReceipt(id: string) {
+  await forgetReceipt(id)
+  await set(PENDING_DELETIONS, [...(await listPendingDeletions()), id], store)
+}
+
+export async function listPendingDeletions(): Promise<string[]> {
+  return (await get<string[]>(PENDING_DELETIONS, store)) ?? []
+}
+
+export async function clearPendingDeletion(id: string) {
+  await set(
+    PENDING_DELETIONS,
+    (await listPendingDeletions()).filter((pending) => pending !== id),
+    store,
+  )
+}
 
 // Years the person said they declared: the site cannot know it otherwise.
 export async function listDeclaredYears(): Promise<number[]> {

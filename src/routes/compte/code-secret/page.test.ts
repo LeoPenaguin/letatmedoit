@@ -10,6 +10,7 @@ import {
   type NewKeys,
   type WrappedKeys,
 } from '#lib/crypto/keys.ts'
+import { getAccountKey } from '#lib/sync/accountKey.ts'
 import Page from './+page.svelte'
 
 vi.mock('$app/navigation', () => ({ goto: vi.fn() }))
@@ -52,6 +53,7 @@ test(
     await vi.waitFor(() => expect(goto).toHaveBeenCalledWith('/'))
     const [[wrapped]] = vi.mocked(storeWrappedKeys).mock.calls
     const accountKey = await unlockWithSecretCode(wrapped, 'mon code secret à moi')
+    expect(getAccountKey()).toEqual(accountKey)
     expect(await unlockWithRecoveryKey(wrapped, recoveryKey)).toEqual(accountKey)
   },
   KDF_TIMEOUT_MS,
@@ -89,6 +91,7 @@ test(
     await page.getByLabelText('Ton code secret').fill('une petite phrase')
     await page.getByRole('button', { name: 'Ouvrir mes reçus' }).click()
     await vi.waitFor(() => expect(goto).toHaveBeenCalledWith('/'))
+    expect(getAccountKey()).toEqual(existing.accountKey)
   },
   KDF_TIMEOUT_MS,
 )

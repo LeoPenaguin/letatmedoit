@@ -74,7 +74,9 @@ test('starts from the receipt being corrected and keeps its id and file', async 
 
   await page.getByLabelText('Montant du don, en euros').fill('15')
   await submit()
-  await vi.waitFor(() => expect(onsave).toHaveBeenCalledWith({ ...existing, amountCents: 1500 }))
+  await vi.waitFor(() =>
+    expect(onsave).toHaveBeenCalledWith({ ...existing, amountCents: 1500, updatedAt: expect.any(String) as string }),
+  )
 })
 
 test('replaces the file of the receipt being corrected', async () => {

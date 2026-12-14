@@ -31,7 +31,7 @@ test('corrects the receipt in place, then goes back to the recap', async () => {
   await page.getByLabelText('Montant du don, en euros').fill('35')
   await page.getByRole('button', { name: 'Enregistrer' }).click()
   await vi.waitFor(() => expect(goto).toHaveBeenCalledWith('/'))
-  expect(await listReceipts()).toEqual([{ ...receipt, amountCents: 3500 }])
+  expect(await listReceipts()).toEqual([{ ...receipt, amountCents: 3500, updatedAt: expect.any(String) as string }])
 })
 
 test('deletes the receipt once confirmed', async () => {
