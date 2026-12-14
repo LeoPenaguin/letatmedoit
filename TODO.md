@@ -32,5 +32,4 @@ Les raccourcis assumés du code portent un commentaire `ponytail:` (`grep -rn "p
 - **Migrations en production** : le conteneur ne joue pas encore les migrations (drizzle-kit est une dépendance de dev). À brancher avec la première migration, par le migrateur de `drizzle-orm` au démarrage, et à documenter dans le README.
 - **CI** : l'étape `pnpm db:migrate` est sautée tant que `drizzle/` n'existe pas ; elle s'active seule avec la première migration.
 - **Icône** : provisoire (un « € » en SVG), à remplacer quand l'identité visuelle sera choisie. Les écrans d'accueil iOS préfèrent une icône PNG (`apple-touch-icon`).
-- **AGPL, article 13** : l'interface doit offrir un lien vers le code source.
 - **Cadrage** : la partie connexion cite encore lien magique, passkeys et Apple ; décision actuelle dans `CLAUDE.md` (mail + mot de passe, Google).
