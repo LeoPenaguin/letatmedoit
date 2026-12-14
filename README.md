@@ -10,7 +10,7 @@ Prérequis : Node 26, pnpm et Docker.
 pnpm install
 pnpm exec playwright install chromium webkit # navigateurs des tests
 cp .env.example .env
-docker compose up -d # Postgres, and Mailpit for the mails: http://localhost:8025
+docker compose up -d # Postgres, Mailpit for the mails (http://localhost:8025), Garage for the encrypted receipts
 pnpm db:migrate
 pnpm dev
 ```

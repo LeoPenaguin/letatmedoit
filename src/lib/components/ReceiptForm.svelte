@@ -77,6 +77,7 @@
         date,
         kind,
         number,
+        updatedAt: new Date().toISOString(),
         file: newFile ? await toStoredFile(newFile) : initial?.file,
       })
     } catch {

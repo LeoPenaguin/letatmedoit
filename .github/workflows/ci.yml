@@ -55,6 +55,9 @@ jobs:
           node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # The object storage needs a command and a config file, which job services cannot take: same as locally.
+      - run: docker compose up -d storage
+        if: env.CODE == 'true'
       # The dev server of the e2e tests reads .env: in CI it uses the test database too.
       - run: cp .env.test .env
         if: env.CODE == 'true'

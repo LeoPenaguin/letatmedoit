@@ -7,6 +7,7 @@
   import { storeWrappedKeys } from '#lib/account/keys.ts'
   import { SECRET_CODE_HINT, secretCodeError } from '#lib/account/secretCode.ts'
   import { createKeys, unlockWithSecretCode, type NewKeys, type WrappedKeys } from '#lib/crypto/keys.ts'
+  import { setAccountKey } from '#lib/sync/accountKey.ts'
   import type { PageProps } from './$types'
 
   let { data }: PageProps = $props()
@@ -30,13 +31,14 @@
       error = "Tes clés n'ont pas pu être enregistrées. Vérifie ta connexion, puis réessaie."
       return
     }
+    setAccountKey(keys.accountKey)
     await goto(resolve('/'))
   }
 
   async function unlock(event: SubmitEvent, wrapped: WrappedKeys) {
     event.preventDefault()
     try {
-      await unlockWithSecretCode(wrapped, code)
+      setAccountKey(await unlockWithSecretCode(wrapped, code))
     } catch {
       error = "Ce n'est pas le bon code secret."
       return

@@ -3,16 +3,10 @@ import { error } from '@sveltejs/kit'
 import { base64 } from '@scure/base'
 import { eq } from 'drizzle-orm'
 import type { WrappedKeysBody } from '#lib/account/keys.ts'
-import { auth } from '#lib/server/auth.ts'
+import { signedInUserId } from '#lib/server/auth.ts'
 import { db } from '#lib/server/db/index.ts'
 import { wrappedKeys } from '#lib/server/db/schema.ts'
 import type { RequestHandler } from './$types'
-
-async function signedInUserId(request: Request) {
-  const session = await auth.api.getSession({ headers: request.headers })
-  if (!session) error(401, 'Connecte-toi pour continuer.')
-  return session.user.id
-}
 
 export const GET: RequestHandler = async ({ request }) => {
   const userId = await signedInUserId(request)

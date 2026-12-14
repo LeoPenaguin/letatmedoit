@@ -1,6 +1,13 @@
 import { defineEnvVars } from '@sveltejs/kit/env'
 
 // Every variable the app reads, checked when it starts. Each one is also listed in .env.example.
+function requireValue(name: string) {
+  return (value: string | undefined) => {
+    if (!value) throw new Error(`${name} is not set`)
+    return value
+  }
+}
+
 export const variables = defineEnvVars({
   DATABASE_URL: {
     description: 'PostgreSQL connection string',
@@ -38,5 +45,19 @@ export const variables = defineEnvVars({
       if (!value?.includes('@')) throw new Error('MAIL_FROM must hold an address')
       return value
     },
+  },
+  S3_ENDPOINT: {
+    description: 'S3-compatible object storage holding the encrypted receipts: Garage locally, OVH in production',
+    schema: (value) => {
+      if (!value || !URL.canParse(value)) throw new Error('S3_ENDPOINT must be a URL')
+      return value
+    },
+  },
+  S3_REGION: { description: 'Region of the object storage', schema: requireValue('S3_REGION') },
+  S3_BUCKET: { description: 'Bucket of the encrypted receipts', schema: requireValue('S3_BUCKET') },
+  S3_ACCESS_KEY_ID: { description: 'Access key of the object storage', schema: requireValue('S3_ACCESS_KEY_ID') },
+  S3_SECRET_ACCESS_KEY: {
+    description: 'Secret key of the object storage',
+    schema: requireValue('S3_SECRET_ACCESS_KEY'),
   },
 })

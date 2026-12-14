@@ -1,9 +1,12 @@
 import { clear, createStore } from 'idb-keyval'
 import { beforeEach, expect, test } from 'vitest'
 import {
+  clearPendingDeletion,
   deleteReceipt,
+  forgetReceipt,
   getReceipt,
   listDeclaredYears,
+  listPendingDeletions,
   listReceipts,
   markDeclared,
   saveReceipt,
@@ -50,4 +53,15 @@ test('remembers each declared year once', async () => {
   await markDeclared(2025)
   await markDeclared(2024)
   expect(await listDeclaredYears()).toEqual([2025, 2024])
+})
+
+test('remembers the receipts deleted here until the other devices hear of it, not those deleted elsewhere', async () => {
+  await saveReceipt(receipt)
+  await saveReceipt({ ...receipt, id: 'b' })
+  await deleteReceipt('a')
+  await forgetReceipt('b')
+  expect(await listReceipts()).toEqual([])
+  expect(await listPendingDeletions()).toEqual(['a'])
+  await clearPendingDeletion('a')
+  expect(await listPendingDeletions()).toEqual([])
 })
