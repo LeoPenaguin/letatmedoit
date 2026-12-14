@@ -112,8 +112,10 @@ test('opens the file of a receipt, and asks before adding it twice', async ({ pa
   await addReceipt()
   await expect(page.getByText('50,00 € donnés')).toBeVisible()
 
+  // Listened to before the click: a dialog nobody listens to yet is dismissed by Playwright at once.
+  const asked = page.waitForEvent('dialog')
   await addReceipt()
-  const dialog = await page.waitForEvent('dialog')
+  const dialog = await asked
   expect(dialog.message()).toMatch(/^Tu as déjà enregistré ce reçu : Association Les Amis du Square/u)
   await dialog.dismiss()
   await expect(page.getByRole('heading', { level: 1, name: 'Ajoute un reçu' })).toBeVisible()
