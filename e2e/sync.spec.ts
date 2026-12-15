@@ -12,7 +12,9 @@ test('finds on a second device the receipt added on the first, never sent in cle
   })
 
   await createAccount(page, email)
-  await expect(page.getByRole('status')).toHaveText('Tes reçus sont à jour sur tous tes appareils.')
+  await expect(page.getByRole('region', { name: 'Ton compte' }).getByRole('status')).toHaveText(
+    'Tes reçus sont à jour sur tous tes appareils.',
+  )
   await expectNoWcagViolation(page)
   // By the link, not by goto: a reload forgets the account key, as it should.
   await page.getByRole('link', { name: 'Ajouter un reçu' }).click()
@@ -20,7 +22,9 @@ test('finds on a second device the receipt added on the first, never sent in cle
   await page.getByLabel('Montant du don, en euros').fill('80')
   await page.getByLabel('Date du don').fill('2026-03-12')
   await page.getByRole('button', { name: 'Enregistrer' }).click()
-  await expect(page.getByRole('status')).toHaveText('Tes reçus sont à jour sur tous tes appareils.')
+  await expect(page.getByRole('region', { name: 'Ton compte' }).getByRole('status')).toHaveText(
+    'Tes reçus sont à jour sur tous tes appareils.',
+  )
   expect(bodies.join('\n')).not.toContain('Les Amis du Square')
 
   // Another device: an empty browser.

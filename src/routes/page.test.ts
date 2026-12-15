@@ -6,10 +6,12 @@ import { refreshAll } from '$app/navigation'
 import { listDeclaredYears, type Receipt } from '#lib/receipts/store.ts'
 import { setAccountKey } from '#lib/sync/accountKey.ts'
 import { sync } from '#lib/sync/sync.ts'
+import { downloadFile } from '#lib/download.ts'
 import Page from './+page.svelte'
 
 vi.mock('$app/navigation', () => ({ refreshAll: vi.fn() }))
 vi.mock('#lib/sync/sync.ts', () => ({ sync: vi.fn() }))
+vi.mock('#lib/download.ts', () => ({ downloadFile: vi.fn() }))
 
 const receipt: Receipt = {
   id: 'a',
@@ -77,7 +79,9 @@ test('syncs once the secret code is entered, then refreshes the recap', async ()
   const key = new Uint8Array(32)
   setAccountKey(key)
   await renderEmpty('camille@example.org')
-  await expect.element(page.getByRole('status')).toHaveTextContent('Tes reçus sont à jour sur tous tes appareils.')
+  await expect
+    .element(page.getByRole('region', { name: 'Ton compte' }).getByRole('status'))
+    .toHaveTextContent('Tes reçus sont à jour sur tous tes appareils.')
   await expect.element(page.getByRole('link', { name: 'Taper mon code secret' })).not.toBeInTheDocument()
   expect(sync).toHaveBeenCalledWith(key)
   expect(refreshAll).toHaveBeenCalledOnce()
@@ -88,7 +92,18 @@ test('says when the sync failed, the receipts staying on the device', async () =
   setAccountKey(new Uint8Array(32))
   await renderEmpty()
   await expect
-    .element(page.getByRole('status'))
+    .element(page.getByRole('region', { name: 'Ton compte' }).getByRole('status'))
     .toHaveTextContent("La synchro n'a pas marché : tes reçus restent sur cet appareil. Réessaie plus tard.")
   expect(refreshAll).not.toHaveBeenCalled()
+})
+
+test('downloads the yearly reminders for the calendar', async () => {
+  await renderEmpty()
+  await page.getByRole('button', { name: 'Ajouter les rappels à mon calendrier' }).click()
+  const [[name, type, calendar]] = vi.mocked(downloadFile).mock.calls
+  expect([name, type]).toEqual(['rappels-letatmedoit.ics', 'text/calendar'])
+  expect(calendar).toContain(`URL:${location.origin}/`)
+  await expect
+    .element(page.getByRole('region', { name: 'Rappels' }).getByRole('status'))
+    .toHaveTextContent('Ouvre le fichier téléchargé pour ajouter les rappels à ton calendrier.')
 })
