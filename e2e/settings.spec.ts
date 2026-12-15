@@ -41,5 +41,7 @@ test('changes the password, then the mail, and signs in with both', async ({ pag
   if (!other) throw new Error('No second device')
   await signIn(other, newEmail, NEW_PASSWORD)
   await unlock(other)
-  await expect(other.getByRole('status')).toHaveText('Tes reçus sont à jour sur tous tes appareils.')
+  await expect(other.getByRole('region', { name: 'Ton compte' }).getByRole('status')).toHaveText(
+    'Tes reçus sont à jour sur tous tes appareils.',
+  )
 })

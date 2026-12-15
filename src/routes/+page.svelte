@@ -7,7 +7,9 @@
   import { resolve } from '$app/paths'
   import YearCard from '#lib/components/YearCard.svelte'
   import { Button } from '#lib/components/ui/button/index.ts'
+  import { downloadFile } from '#lib/download.ts'
   import { today } from '#lib/format.ts'
+  import { remindersCalendar } from '#lib/reminders/calendar.ts'
   import { recapByYear } from '#lib/receipts/recap.ts'
   import { markDeclared } from '#lib/receipts/store.ts'
   import { getAccountKey } from '#lib/sync/accountKey.ts'
@@ -19,6 +21,16 @@
 
   const accountKey = getAccountKey()
   let syncStatus = $state('')
+  let remindersStatus = $state('')
+
+  function addReminders() {
+    downloadFile(
+      'rappels-letatmedoit.ics',
+      'text/calendar',
+      remindersCalendar(today(), new Date(), `${location.origin}/`),
+    )
+    remindersStatus = 'Ouvre le fichier téléchargé pour ajouter les rappels à ton calendrier.'
+  }
 
   const STEPS = [
     {
@@ -92,6 +104,13 @@
   </ul>
 {/if}
 <Button href={resolve('/recu/nouveau')} size="lg" class="mt-6 w-full">Ajouter un reçu</Button>
+<section class="mt-8 grid gap-2" aria-label="Rappels">
+  <Button variant="outline" onclick={addReminders}>Ajouter les rappels à mon calendrier</Button>
+  <p class="text-sm text-muted-foreground">
+    Le 15 décembre pour tes derniers dons de l'année, le 10 avril pour ta déclaration. Chaque année.
+  </p>
+  <p role="status" class="text-sm">{remindersStatus}</p>
+</section>
 <section class="mt-10 grid gap-3 border-t pt-6" aria-label="Ton compte">
   <p role="status" class="text-sm">{syncStatus}</p>
   {#if data.email}
