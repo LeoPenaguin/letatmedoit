@@ -21,3 +21,14 @@ test('lets Better Auth answer its own routes', async () => {
   expect(resolve).not.toHaveBeenCalled()
   expect(response.headers.get('Referrer-Policy')).toBe('no-referrer')
 })
+
+test('brings the database to the latest migration at start, again without harm', async () => {
+  const { init } = await import('./hooks.server.ts')
+  const { db } = await import('#lib/server/db/index.ts')
+  const { sql } = await import('drizzle-orm')
+  const journal = (await import('../drizzle/meta/_journal.json')).default
+  await init()
+  await init()
+  const applied = await db.execute(sql`select count(*)::int as count from drizzle.__drizzle_migrations`)
+  expect(applied[0]).toEqual({ count: journal.entries.length })
+})
