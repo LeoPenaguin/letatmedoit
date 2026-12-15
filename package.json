@@ -67,6 +67,7 @@
     "@scure/base": "^2.5.1",
     "better-auth": "^1.7.30",
     "drizzle-orm": "^0.45.4",
+    "fflate": "^0.8.4",
     "idb-keyval": "^6.3.0",
     "libsodium-wrappers-sumo": "^0.8.4",
     "nodemailer": "^10.6.6",

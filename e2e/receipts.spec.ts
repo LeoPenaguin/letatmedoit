@@ -157,3 +157,31 @@ test('guides the claim of a forgotten year, step by step', async ({ page }) => {
   await expect(page.getByRole('blockquote')).toContainText('case 7UF : 40,00 €')
   await expectNoWcagViolation(page)
 })
+
+test('exports the receipts in a .zip, and a recap to print', async ({ page }) => {
+  await page.goto('/recu/nouveau')
+  await page.getByLabel('Ton reçu : photo, PDF ou capture').setInputFiles({
+    name: 'recu.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('%PDF-1.7'),
+  })
+  await page.getByLabel('Organisme').fill('Les Paniers Solidaires')
+  await page.getByLabel('Montant du don, en euros').fill('40')
+  await page.getByLabel('Date du don').fill('2025-11-20')
+  await page.getByRole('button', { name: 'Enregistrer' }).click()
+
+  await page.getByRole('link', { name: 'Exporter mes reçus' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Exporter tes reçus' })).toBeVisible()
+  await expectNoWcagViolation(page)
+  await expect(page.getByRole('cell', { name: 'Les Paniers Solidaires' })).toBeVisible()
+
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Télécharger mes reçus (.zip)' }).click()
+  expect((await download).suggestedFilename()).toBe('recus-letatmedoit.zip')
+
+  // On paper, only the recap: no bar, no buttons.
+  await page.emulateMedia({ media: 'print' })
+  await expect(page.getByRole('button', { name: 'Télécharger mes reçus (.zip)' })).toBeHidden()
+  await expect(page.getByRole('link', { name: "L'État me doit" })).toBeHidden()
+  await expect(page.getByRole('heading', { level: 3, name: 'Dons 2025' })).toBeVisible()
+})

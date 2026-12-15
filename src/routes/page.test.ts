@@ -107,3 +107,10 @@ test('downloads the yearly reminders for the calendar', async () => {
     .element(page.getByRole('region', { name: 'Rappels' }).getByRole('status'))
     .toHaveTextContent('Ouvre le fichier téléchargé pour ajouter les rappels à ton calendrier.')
 })
+
+test('leads to the export once there are receipts', async () => {
+  await renderEmpty()
+  await expect.element(page.getByRole('link', { name: 'Exporter mes reçus' })).not.toBeInTheDocument()
+  await render(Page, { props: { data: { receipts: [receipt], declaredYears: [], email: undefined }, params: {} } })
+  await expect.element(page.getByRole('link', { name: 'Exporter mes reçus' })).toHaveAttribute('href', '/export')
+})
