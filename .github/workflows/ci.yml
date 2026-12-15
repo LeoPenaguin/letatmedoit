@@ -70,9 +70,6 @@ jobs:
         run: pnpm exec markdownlint-cli2
       - run: pnpm check
         if: env.CODE == 'true'
-      # Skipped until the first migration exists (drizzle-kit fails without one).
-      - run: pnpm db:migrate
-        if: env.CODE == 'true' && hashFiles('drizzle/meta/_journal.json') != ''
       - run: pnpm test
         if: env.CODE == 'true'
       - run: pnpm test:e2e

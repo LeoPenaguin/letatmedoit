@@ -19,6 +19,8 @@ ENV BODY_SIZE_LIMIT=20M
 COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules node_modules
 COPY --from=build /app/build build
+# Played by the server when it starts (src/hooks.server.ts).
+COPY --from=build /app/drizzle drizzle
 USER node
 EXPOSE 3000
 CMD ["node", "build"]

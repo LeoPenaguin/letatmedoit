@@ -82,7 +82,7 @@ Modèle : `../Volt/.husky/` et `../Volt/commitlint.config.js`.
 
 Modèle : `../Volt/.github/`, et le service Redis de `../pixelnul/.github/workflows/ci.yml` pour la base en CI.
 
-- **CI** (`ci.yml`) : mêmes vérifications que les hooks (install figé, lint, check, migrations, test, e2e), avec un **service Postgres**. Les PR qui ne touchent que du Markdown sautent les vérifications de code (filtre de chemins), Markdown toujours linté.
+- **CI** (`ci.yml`) : mêmes vérifications que les hooks (install figé, lint, check, test, e2e ; les tests serveur et le serveur des e2e jouent eux-mêmes les migrations), avec un **service Postgres**. Les PR qui ne touchent que du Markdown sautent les vérifications de code (filtre de chemins), Markdown toujours linté.
 - **release-please** : comme Volt (`release-please-config.json`, `.release-please-manifest.json`, jeton `RELEASE_PLEASE_TOKEN`). Dépôt réglé en fusion squash seule, titre de PR comme message, branches supprimées après fusion.
 - **Dependabot** hebdomadaire, groupé : npm (minor + patch), GitHub Actions, et Docker (image de base du `Dockerfile`), préfixe `chore` avec scope.
 - **Modèle de PR** : Pourquoi / Ce qui change / Hors de cette PR / Vérifications, avec une case « aucune donnée de reçu stockée en clair ni dans les journaux ».
