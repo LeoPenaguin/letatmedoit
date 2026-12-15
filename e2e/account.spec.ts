@@ -38,7 +38,7 @@ test('creates an account, chooses a secret code and keeps the recovery key off t
   const recoveryKey = (await page.getByText(/^(?:[\dA-Z]{4}-){12}[\dA-Z]{4}$/u).textContent())?.trim() ?? ''
   await page.getByLabel("J'ai noté ma clé de secours dans un endroit sûr.").check()
   await page.getByRole('button', { name: 'Continuer' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: "L'État me doit" })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: /^Tes dons/u })).toBeVisible()
 
   // Signed in again from the start: the secret code opens the receipts, a wrong one does not.
   await page.goto('/compte/code-secret')
@@ -49,7 +49,7 @@ test('creates an account, chooses a secret code and keeps the recovery key off t
   await expect(page.getByRole('alert')).toHaveText("Ce n'est pas le bon code secret.")
   await page.getByLabel('Ton code secret').fill(SECRET_CODE)
   await page.getByRole('button', { name: 'Ouvrir mes reçus' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: "L'État me doit" })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: /^Tes dons/u })).toBeVisible()
 
   const sent = bodies.join('\n')
   expect(recoveryKey).not.toBe('')

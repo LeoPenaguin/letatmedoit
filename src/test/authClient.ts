@@ -10,6 +10,7 @@ export const authClientMock = {
   changeEmail: vi.fn(),
   changePassword: vi.fn(),
   listAccounts: vi.fn(),
+  signOut: vi.fn(),
 }
 
 export const succeeds = () => Promise.resolve({ data: {}, error: null })

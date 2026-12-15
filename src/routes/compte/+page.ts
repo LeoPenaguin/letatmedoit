@@ -1,3 +1,3 @@
-import { loadSignInMethods } from '#lib/account/signInMethods.ts'
+import { loadAccount } from '#lib/account/signedIn.ts'
 
-export const load = loadSignInMethods
+export const load = loadAccount
