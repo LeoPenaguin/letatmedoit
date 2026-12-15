@@ -1,7 +1,7 @@
 // Sign-in only identifies a person: it never decrypts anything (see src/lib/crypto/keys.ts).
 import { error } from '@sveltejs/kit'
 import { getRequestEvent } from '$app/server'
-import { BETTER_AUTH_SECRET, ORIGIN } from '$app/env/private'
+import { BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, ORIGIN } from '$app/env/private'
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { sveltekitCookies } from 'better-auth/svelte-kit'
@@ -9,6 +9,16 @@ import { db } from './db/index.ts'
 import * as schema from './db/schema.ts'
 import { sendMail } from './mail.ts'
 import { deleteObjectsUnder } from './storage/index.ts'
+
+// Minimization: Google only tells who signs in. Its tokens are never kept: the app never calls Google's APIs.
+const WITHOUT_TOKENS = {
+  accessToken: null,
+  refreshToken: null,
+  idToken: null,
+  accessTokenExpiresAt: null,
+  refreshTokenExpiresAt: null,
+  scope: null,
+}
 
 export const auth = betterAuth({
   baseURL: ORIGIN,
@@ -52,11 +62,25 @@ export const auth = betterAuth({
       beforeDelete: (user) => deleteObjectsUnder(`${user.id}/`),
     },
   },
+  socialProviders: {
+    google: {
+      clientId: GOOGLE_CLIENT_ID,
+      clientSecret: GOOGLE_CLIENT_SECRET,
+      // Neither the name nor the photo of the Google account: only its id and its (checked) mail.
+      mapProfileToUser: () => ({ name: '', image: undefined }),
+    },
+  },
+  // A Google sign-in with the mail of an existing account joins it, if that account checked its mail
+  // (requireLocalEmailVerified, on by default): an unchecked account cannot catch someone's Google sign-in.
   advanced: { ipAddress: { disableIpTracking: true } },
   databaseHooks: {
     // Minimization: neither the IP address nor the browser of a session is kept.
     session: {
       create: { before: (session) => Promise.resolve({ data: { ...session, ipAddress: null, userAgent: null } }) },
+    },
+    account: {
+      create: { before: (account) => Promise.resolve({ data: { ...account, ...WITHOUT_TOKENS } }) },
+      update: { before: (account) => Promise.resolve({ data: { ...account, ...WITHOUT_TOKENS } }) },
     },
   },
   plugins: [sveltekitCookies(getRequestEvent)], // must stay last

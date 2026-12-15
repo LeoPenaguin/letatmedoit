@@ -51,3 +51,8 @@ test('wants the address, region, bucket and keys of the object storage', () => {
   expect(check('S3_BUCKET', 'receipts')).toEqual({ value: 'receipts' })
   expect(check('S3_BUCKET', '')).toMatchObject({ issues: [{ message: 'S3_BUCKET is not set' }] })
 })
+
+test('wants the OAuth client of the Google sign-in', () => {
+  expect(check('GOOGLE_CLIENT_ID', 'id')).toEqual({ value: 'id' })
+  expect(check('GOOGLE_CLIENT_SECRET', '')).toMatchObject({ issues: [{ message: 'GOOGLE_CLIENT_SECRET is not set' }] })
+})

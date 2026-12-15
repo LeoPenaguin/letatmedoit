@@ -3,12 +3,13 @@ import { vi } from 'vitest'
 
 export const authClientMock = {
   signUp: { email: vi.fn() },
-  signIn: { email: vi.fn() },
+  signIn: { email: vi.fn(), social: vi.fn() },
   requestPasswordReset: vi.fn(),
   resetPassword: vi.fn(),
   deleteUser: vi.fn(),
   changeEmail: vi.fn(),
   changePassword: vi.fn(),
+  listAccounts: vi.fn(),
 }
 
 export const succeeds = () => Promise.resolve({ data: {}, error: null })
