@@ -1,11 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte'
-  import FileUp from '@lucide/svelte/icons/file-up'
-  import ListChecks from '@lucide/svelte/icons/list-checks'
-  import ScanText from '@lucide/svelte/icons/scan-text'
   import { refreshAll } from '$app/navigation'
   import { resolve } from '$app/paths'
-  import YearCard from '#lib/components/YearCard.svelte'
+  import YearSection from '#lib/components/YearSection.svelte'
   import { Button } from '#lib/components/ui/button/index.ts'
   import { downloadFile } from '#lib/download.ts'
   import { today } from '#lib/format.ts'
@@ -34,17 +31,14 @@
 
   const STEPS = [
     {
-      icon: FileUp,
       title: 'Dépose ton reçu',
       detail: 'Photo, PDF ou capture, depuis ton téléphone ou ton ordinateur.',
     },
     {
-      icon: ScanText,
       title: 'On le lit pour toi',
       detail: "Sur ton appareil : ton reçu n'est envoyé nulle part pour être lu.",
     },
     {
-      icon: ListChecks,
       title: 'On te dit quoi déclarer',
       detail: "Le montant, la case de ta déclaration, et jusqu'à quand.",
     },
@@ -78,33 +72,36 @@
 </svelte:head>
 
 {#if recaps.length === 0}
-  <h1 class="text-3xl font-bold text-balance">Tes dons te rapportent de l'argent.</h1>
-  <p class="mt-3 text-lg text-muted-foreground">On t'aide à le récupérer, sans rien comprendre aux impôts.</p>
+  <p class="font-mono text-xs tracking-wider text-muted-foreground uppercase">Cadre 1 · Tes dons</p>
+  <h1 class="mt-2 text-6xl">Tes dons te rapportent de l'argent.</h1>
+  <p class="mt-4 text-lg font-medium">On t'aide à le récupérer, sans rien comprendre aux impôts.</p>
   <ol class="mt-8 grid gap-5">
-    {#each STEPS as step (step.title)}
-      <li class="flex gap-4">
+    {#each STEPS as step, index (step.title)}
+      <li class="flex gap-3">
         <span
-          class="flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground"
+          aria-hidden="true"
+          class="grid size-9 shrink-0 place-items-center bg-primary font-mono text-sm font-extrabold text-primary-foreground"
         >
-          <step.icon class="size-5" aria-hidden="true" />
+          {`0${String(index + 1)}`}
         </span>
-        <span>
-          <span class="block font-semibold">{step.title}</span>
-          <span class="block text-muted-foreground">{step.detail}</span>
+        <span class="pt-1.5">
+          <span class="block font-mono font-extrabold uppercase">{step.title}</span>
+          <span class="mt-1 block text-muted-foreground">{step.detail}</span>
         </span>
       </li>
     {/each}
   </ol>
+  <Button href={resolve('/recu/nouveau')} size="lg" class="mt-8 w-full">Ajouter un reçu</Button>
 {:else}
-  <h1 class="text-3xl font-bold">Tes dons</h1>
-  <ul class="mt-6 grid gap-4">
+  <h1 class="text-6xl">Tes dons</h1>
+  <Button href={resolve('/recu/nouveau')} size="lg" class="mt-6 w-full">Ajouter un reçu</Button>
+  <ul class="mt-6 grid gap-8">
     {#each recaps as recap (recap.taxYear)}
-      <li><YearCard {recap} ondeclared={() => void declare(recap.taxYear)} /></li>
+      <li><YearSection {recap} ondeclared={() => void declare(recap.taxYear)} /></li>
     {/each}
   </ul>
 {/if}
-<Button href={resolve('/recu/nouveau')} size="lg" class="mt-6 w-full">Ajouter un reçu</Button>
-<section class="mt-8 grid gap-2" aria-label="Rappels">
+<section class="mt-10 grid gap-3" aria-label="Rappels">
   <Button variant="outline" onclick={addReminders}>Ajouter les rappels à mon calendrier</Button>
   <p class="text-sm text-muted-foreground">
     Le 15 décembre pour tes derniers dons de l'année, le 10 avril pour ta déclaration. Chaque année.
@@ -114,7 +111,7 @@
 {#if recaps.length > 0}
   <Button href={resolve('/export')} variant="ghost" class="mt-2 w-full">Exporter mes reçus</Button>
 {/if}
-<section class="mt-10 grid gap-3 border-t pt-6" aria-label="Ton compte">
+<section class="mt-10 grid gap-3 border-t-2 border-foreground pt-6" aria-label="Ton compte">
   <p role="status" class="text-sm">{syncStatus}</p>
   {#if data.email}
     {#if !accountKey}

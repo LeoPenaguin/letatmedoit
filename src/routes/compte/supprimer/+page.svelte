@@ -42,7 +42,7 @@
   <title>Supprimer ton compte · L'État me doit</title>
 </svelte:head>
 
-<h1 class="text-3xl font-bold">Supprimer ton compte</h1>
+<h1 class="text-5xl sm:text-6xl">Supprimer ton compte</h1>
 <p class="mt-4">
   On efface ton compte et tous tes reçus chiffrés de notre serveur, pour de bon. Les reçus déjà sur tes appareils y
   restent : tu peux continuer sans compte.

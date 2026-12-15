@@ -29,7 +29,7 @@
   <title>Changer ton mot de passe · L'État me doit</title>
 </svelte:head>
 
-<h1 class="text-3xl font-bold">Changer ton mot de passe</h1>
+<h1 class="text-5xl sm:text-6xl">Changer ton mot de passe</h1>
 <p role="status" class="mt-4 font-medium">{status}</p>
 {#if !status}
   <form class="mt-6 grid gap-5" onsubmit={changePassword}>

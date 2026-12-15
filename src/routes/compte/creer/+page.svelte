@@ -29,7 +29,7 @@
   <title>Crée ton compte · L'État me doit</title>
 </svelte:head>
 
-<h1 class="text-3xl font-bold">Crée ton compte</h1>
+<h1 class="text-5xl sm:text-6xl">Crée ton compte</h1>
 <p role="status" class="mt-4 font-medium">{status}</p>
 {#if !status}
   <p class="mt-2">

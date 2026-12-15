@@ -21,6 +21,12 @@ function periodOf(donation: Donation, periods: BoxPeriod[]): BoxPeriod {
   return period
 }
 
+// The box a single donation goes in, before any ceiling: what to show next to its receipt.
+export function boxOf(donation: Donation, rules: TaxYearRules): string {
+  if (donation.kind === 'generalInterest') return rules.generalInterest.box
+  return periodOf(donation, rules.personsInNeed.periods).box
+}
+
 // taxableIncomeCents: without it, the 20 % income limit is not applied (the estimate may then be too high).
 export function computeTaxYear(donations: Donation[], rules: TaxYearRules, taxableIncomeCents?: number): TaxYearResult {
   const { generalInterest, personsInNeed } = rules

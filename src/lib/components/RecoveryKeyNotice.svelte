@@ -17,7 +17,7 @@
     range-la avec tes papiers.
   </p>
   <p
-    class="rounded-lg border p-4 text-center font-mono text-lg tracking-wider wrap-break-word"
+    class="border-2 border-dashed border-foreground bg-accent p-4 text-center font-mono text-lg font-bold tracking-wider wrap-break-word"
     aria-label={`Ta clé de secours : ${recoveryKey.replaceAll('-', ' ')}`}
   >
     {recoveryKey}

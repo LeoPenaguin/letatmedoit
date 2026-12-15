@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { computeTaxYear } from './compute.ts'
+import { boxOf, computeTaxYear } from './compute.ts'
 import { rulesFor } from './rules/index.ts'
 import type { Donation, DonationKind } from './types.ts'
 
@@ -73,4 +73,15 @@ test('refuses a 75 % donation paid outside the tax year', () => {
   expect(() => computeTaxYear([donation('personsInNeed', 10, '2024-01-01')], rules(2025))).toThrow(
     'No box for a donation paid on 2024-01-01',
   )
+})
+
+describe('boxOf', () => {
+  test('puts a general-interest donation in the general-interest box', () => {
+    expect(boxOf(donation('generalInterest', 50, '2025-03-01'), rules(2025))).toBe('7UF')
+  })
+
+  test('puts a donation to persons in need in the box of its period', () => {
+    expect(boxOf(donation('personsInNeed', 50, '2025-10-13'), rules(2025))).toBe('7UD')
+    expect(boxOf(donation('personsInNeed', 50, '2025-10-14'), rules(2025))).toBe('7UQ')
+  })
 })

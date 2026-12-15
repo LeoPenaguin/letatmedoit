@@ -21,5 +21,5 @@
   <title>Ajoute un reçu · L'État me doit</title>
 </svelte:head>
 
-<h1 class="text-3xl font-bold">Ajoute un reçu</h1>
+<h1 class="text-5xl sm:text-6xl">Ajoute un reçu</h1>
 <ReceiptForm onsave={save} />

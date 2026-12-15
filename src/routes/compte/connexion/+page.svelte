@@ -30,7 +30,7 @@
   <title>Connecte-toi · L'État me doit</title>
 </svelte:head>
 
-<h1 class="text-3xl font-bold">Connecte-toi</h1>
+<h1 class="text-5xl sm:text-6xl">Connecte-toi</h1>
 <form class="mt-6 grid gap-5" onsubmit={signIn}>
   <TextField id="email" label="Ton mail" type="email" autocomplete="email" bind:value={email} />
   <TextField

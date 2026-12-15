@@ -105,9 +105,9 @@
     <div
       role="group"
       aria-label="Dépôt du reçu"
-      class="grid gap-3 rounded-lg border-2 border-dashed p-4"
+      class="grid gap-3 border-2 border-dashed border-foreground bg-card p-4"
       class:border-primary={dragging}
-      class:bg-secondary={dragging}
+      class:bg-accent={dragging}
       ondragover={(event) => {
         event.preventDefault()
         dragging = true
@@ -115,7 +115,9 @@
       ondragleave={() => (dragging = false)}
       ondrop={drop}
     >
-      <p class="hidden text-sm text-muted-foreground pointer-fine:block">Glisse ton fichier ici, ou choisis-le :</p>
+      <p class="hidden font-mono text-xs text-muted-foreground uppercase pointer-fine:block">
+        Glisse ton fichier ici, ou choisis-le :
+      </p>
       <Input
         id="file"
         type="file"
@@ -172,9 +174,11 @@
     <Input id="date" type="date" required max={today()} bind:value={date} />
   </div>
   <fieldset class="grid gap-3">
-    <legend class="mb-2 text-sm font-medium">Type d'organisme (écrit sur le reçu)</legend>
+    <legend class="mb-2 font-mono text-xs font-extrabold tracking-wider uppercase">
+      Type d'organisme (écrit sur le reçu)
+    </legend>
     {#each KINDS as option (option.kind)}
-      <div class="flex gap-3 rounded-lg border p-3">
+      <div class="flex gap-3 border-2 border-foreground bg-card p-3 has-checked:bg-accent">
         <input
           id={option.kind}
           type="radio"
@@ -185,7 +189,7 @@
           onchange={() => (kind = option.kind)}
         />
         <div>
-          <label for={option.kind} class="block font-medium">{option.label}</label>
+          <label for={option.kind} class="block font-mono text-sm font-extrabold uppercase">{option.label}</label>
           <p id={`${option.kind}-hint`} class="text-sm text-muted-foreground">{option.hint}</p>
         </div>
       </div>

@@ -31,8 +31,7 @@ test('finds on a second device the receipt added on the first, never sent in cle
   const other = await (await browser.newContext()).newPage()
   await signIn(other, email)
   await unlock(other)
-  await expect(other.getByText('80,00 € donnés')).toBeVisible()
-  await other.getByText('1 reçu', { exact: true }).click()
+  await expect(other.getByText('80,00 €', { exact: true })).toBeVisible()
   await expect(other.getByRole('link', { name: /^Les Amis du Square/u })).toBeVisible()
 
   // A reload forgets the account key, not the sign-in: the home screen says so and asks for the secret code.
@@ -56,7 +55,7 @@ test('finds on a second device the receipt added on the first, never sent in cle
   await page.getByLabel('Ton mot de passe, pour confirmer').fill(PASSWORD)
   await page.getByRole('button', { name: 'Supprimer mon compte' }).click()
   await expect(page.getByRole('link', { name: 'Retrouver mes reçus sur tous mes appareils' })).toBeVisible()
-  await expect(page.getByText('80,00 € donnés')).toBeVisible()
+  await expect(page.getByText('80,00 €', { exact: true })).toBeVisible()
   await signIn(other, email)
   await expect(other.getByRole('alert')).toHaveText('Mail ou mot de passe incorrect.')
 })

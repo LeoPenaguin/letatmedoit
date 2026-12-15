@@ -45,7 +45,7 @@
   <title>Code secret oublié · L'État me doit</title>
 </svelte:head>
 
-<h1 class="text-3xl font-bold">Code secret oublié</h1>
+<h1 class="text-5xl sm:text-6xl">Code secret oublié</h1>
 {#if data.wrapped}
   {@const wrapped = data.wrapped}
   <p class="mt-4">Ta clé de secours te permet de choisir un nouveau code secret. Tes reçus restent tels quels.</p>
