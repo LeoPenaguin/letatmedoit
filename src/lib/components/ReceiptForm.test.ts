@@ -196,3 +196,61 @@ test('keeps the number read on the receipt', async () => {
   await submit()
   await vi.waitFor(() => expect(onsave).toHaveBeenCalledWith(expect.objectContaining({ number: 'PS-2025-11873' })))
 })
+
+const dropZone = () => page.getByRole('group', { name: 'Dépôt du reçu' }).element()
+
+function dragEvent(type: string, files: File[] = []) {
+  const dataTransfer = new DataTransfer()
+  for (const file of files) dataTransfer.items.add(file)
+  return new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer })
+}
+
+test('reads a receipt dropped on the zone, as if it were chosen', async () => {
+  const onsave = vi.fn(() => Promise.resolve())
+  await render(ReceiptForm, { props: { onsave } })
+  dropZone().dispatchEvent(dragEvent('dragover'))
+  await vi.waitFor(() => expect(dropZone()).toHaveClass('border-primary'))
+  dropZone().dispatchEvent(dragEvent('drop', [await pdf(generalInterestUrl)]))
+  await expect
+    .element(page.getByLabelText('Organisme'), { timeout: 30_000 })
+    .toHaveValue('Association Les Amis du Square')
+  expect(dropZone()).not.toHaveClass('border-primary')
+  await submit()
+  await vi.waitFor(() =>
+    expect(onsave).toHaveBeenCalledWith(
+      expect.objectContaining({ file: expect.objectContaining({ name: 'recu.pdf' }) as unknown }),
+    ),
+  )
+})
+
+test('ignores a drop without file, and stops highlighting when the file leaves', async () => {
+  await render(ReceiptForm, { props: { onsave: vi.fn() } })
+  dropZone().dispatchEvent(dragEvent('dragover'))
+  await vi.waitFor(() => expect(dropZone()).toHaveClass('border-primary'))
+  dropZone().dispatchEvent(dragEvent('dragleave'))
+  await vi.waitFor(() => expect(dropZone()).not.toHaveClass('border-primary'))
+  const empty = dragEvent('drop')
+  dropZone().dispatchEvent(empty)
+  expect(empty.defaultPrevented).toBe(true)
+  await expect.element(page.getByRole('status')).toHaveTextContent('')
+})
+
+test('opens the camera, whose photo is read like a chosen file', async () => {
+  await render(ReceiptForm, { props: { onsave: vi.fn() } })
+  const camera = document.querySelector<HTMLInputElement>('input[capture="environment"]')
+  expect(camera?.accept).toBe('image/*')
+  const click = vi.spyOn(camera!, 'click').mockImplementation(() => undefined)
+  // Hidden where the pointer is fine (this desktop browser): clicked through the DOM.
+  const button = [...document.querySelectorAll('button')].find(
+    (element) => element.textContent.trim() === 'Prendre une photo',
+  )
+  button?.click()
+  expect(click).toHaveBeenCalledOnce()
+  const dataTransfer = new DataTransfer()
+  dataTransfer.items.add(await pdf(notAReceiptUrl))
+  camera!.files = dataTransfer.files
+  camera?.dispatchEvent(new Event('change', { bubbles: true }))
+  await expect
+    .element(page.getByRole('status'), { timeout: 30_000 })
+    .toHaveTextContent("Je n'ai rien trouvé à lire dans ce fichier : remplis les champs à la main.")
+})

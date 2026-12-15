@@ -37,6 +37,17 @@
   let amountError = $state('')
   let saveError = $state('')
   let readStatus = $state('')
+  let dragging = $state(false)
+  let camera = $state<HTMLInputElement>()
+
+  // A file dropped on the zone counts as a file chosen in the field.
+  function drop(event: DragEvent) {
+    event.preventDefault()
+    dragging = false
+    if (!event.dataTransfer?.files.length) return
+    files = event.dataTransfer.files
+    void read()
+  }
 
   // Reads the chosen file on the device and fills the empty fields; the person checks them before saving.
   async function read() {
@@ -91,14 +102,44 @@
 <form class="mt-6 grid gap-5" onsubmit={save}>
   <div class="grid gap-2">
     <Label for="file">Ton reçu : photo, PDF ou capture</Label>
-    <Input
-      id="file"
-      type="file"
-      accept="image/*,application/pdf"
-      aria-describedby="file-current read-status"
-      bind:files
-      onchange={() => void read()}
-    />
+    <div
+      role="group"
+      aria-label="Dépôt du reçu"
+      class="grid gap-3 rounded-lg border-2 border-dashed p-4"
+      class:border-primary={dragging}
+      class:bg-secondary={dragging}
+      ondragover={(event) => {
+        event.preventDefault()
+        dragging = true
+      }}
+      ondragleave={() => (dragging = false)}
+      ondrop={drop}
+    >
+      <p class="hidden text-sm text-muted-foreground pointer-fine:block">Glisse ton fichier ici, ou choisis-le :</p>
+      <Input
+        id="file"
+        type="file"
+        accept="image/*,application/pdf"
+        aria-describedby="file-current read-status"
+        bind:files
+        onchange={() => void read()}
+      />
+      <!-- On a phone, straight to the camera; the field above keeps the keyboard path. -->
+      <Button type="button" variant="outline" class="pointer-fine:hidden" onclick={() => camera?.click()}>
+        Prendre une photo
+      </Button>
+      <input
+        bind:this={camera}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        class="hidden"
+        tabindex="-1"
+        aria-hidden="true"
+        bind:files
+        onchange={() => void read()}
+      />
+    </div>
     <p id="read-status" class="text-sm" role="status">{readStatus}</p>
     {#if initial?.file}
       <p id="file-current" class="text-sm text-muted-foreground">
