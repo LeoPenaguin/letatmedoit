@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 import { expectNoWcagViolation } from './a11y'
 
@@ -129,4 +130,17 @@ test('opens the file of a receipt, and asks before adding it twice', async ({ pa
   const popup = page.waitForEvent('popup')
   await link.click()
   await popup
+})
+
+test('reads a receipt dropped on the zone', async ({ page }) => {
+  await page.goto('/recu/nouveau')
+  const bytes = (await readFile('src/test/receipts/cerfa-general-interest.pdf')).toString('base64')
+  const dataTransfer = await page.evaluateHandle((base64) => {
+    const transfer = new DataTransfer()
+    const content = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0))
+    transfer.items.add(new File([content], 'recu.pdf', { type: 'application/pdf' }))
+    return transfer
+  }, bytes)
+  await page.getByRole('group', { name: 'Dépôt du reçu' }).dispatchEvent('drop', { dataTransfer })
+  await expect(page.getByLabel('Organisme')).toHaveValue('Association Les Amis du Square', { timeout: 30_000 })
 })
