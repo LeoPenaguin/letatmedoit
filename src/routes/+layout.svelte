@@ -18,7 +18,7 @@
 <div
   class="mx-auto flex min-h-dvh max-w-xl flex-col pt-[max(env(safe-area-inset-top),1rem)] pr-[max(env(safe-area-inset-right),1.5rem)] pb-[max(env(safe-area-inset-bottom),2rem)] pl-[max(env(safe-area-inset-left),1.5rem)]"
 >
-  <header class="mb-8 flex min-h-12 items-center justify-between gap-4">
+  <header class="mb-8 flex print:hidden min-h-12 items-center justify-between gap-4">
     <a href={resolve('/')} class="flex items-center gap-2 font-semibold">
       <img src="/icon.svg" alt="" class="size-8" />
       L'État me doit
@@ -39,7 +39,7 @@
   <main class="flex-1">
     {@render children()}
   </main>
-  <footer class="mt-10 text-sm text-muted-foreground">
+  <footer class="mt-10 text-sm text-muted-foreground print:hidden">
     <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- an outside address, not a route of the app -->
     Logiciel libre (AGPL) : <a class="underline underline-offset-4" href={SOURCE_URL}>lis son code source</a>.
   </footer>

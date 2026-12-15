@@ -111,6 +111,9 @@
   </p>
   <p role="status" class="text-sm">{remindersStatus}</p>
 </section>
+{#if recaps.length > 0}
+  <Button href={resolve('/export')} variant="ghost" class="mt-2 w-full">Exporter mes reçus</Button>
+{/if}
 <section class="mt-10 grid gap-3 border-t pt-6" aria-label="Ton compte">
   <p role="status" class="text-sm">{syncStatus}</p>
   {#if data.email}
