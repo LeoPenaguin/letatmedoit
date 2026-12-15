@@ -9,7 +9,7 @@ COPY . .
 # SvelteKit validates the variables while building too; the real value is read when the container starts.
 RUN DATABASE_URL=postgres://build-placeholder ORIGIN=http://build-placeholder BETTER_AUTH_SECRET=build-placeholder-build-placeholder-0 \
   SMTP_URL=smtp://build-placeholder MAIL_FROM=build@placeholder S3_ENDPOINT=http://build-placeholder S3_REGION=build \
-  S3_BUCKET=build S3_ACCESS_KEY_ID=build S3_SECRET_ACCESS_KEY=build pnpm build && pnpm prune --prod --ignore-scripts
+  S3_BUCKET=build S3_ACCESS_KEY_ID=build S3_SECRET_ACCESS_KEY=build GOOGLE_CLIENT_ID=build GOOGLE_CLIENT_SECRET=build pnpm build && pnpm prune --prod --ignore-scripts
 
 FROM node:26-alpine
 WORKDIR /app

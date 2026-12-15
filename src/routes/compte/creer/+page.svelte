@@ -2,7 +2,7 @@
   import { resolve } from '$app/paths'
   import TextField from '#lib/components/TextField.svelte'
   import { Button } from '#lib/components/ui/button/index.ts'
-  import { authClient, authErrorMessage } from '#lib/account/client.ts'
+  import { authClient, authErrorMessage, signInWithGoogle } from '#lib/account/client.ts'
 
   let email = $state('')
   let password = $state('')
@@ -19,6 +19,9 @@
       return
     }
     status = `C'est presque fini : clique sur le lien qu'on vient d'envoyer à ${email.trim()} pour confirmer ton adresse.`
+  }
+  async function continueWithGoogle() {
+    error = await signInWithGoogle(resolve('/compte/code-secret'))
   }
 </script>
 
@@ -46,6 +49,7 @@
     />
     <p class="text-sm text-destructive" role="alert">{error}</p>
     <Button type="submit" size="lg">Créer mon compte</Button>
+    <Button variant="outline" size="lg" onclick={() => void continueWithGoogle()}>Continuer avec Google</Button>
     <Button href={resolve('/compte/connexion')} variant="ghost">Déjà un compte ? Connecte-toi</Button>
   </form>
 {/if}

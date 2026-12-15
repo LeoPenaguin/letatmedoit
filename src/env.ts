@@ -60,4 +60,6 @@ export const variables = defineEnvVars({
     description: 'Secret key of the object storage',
     schema: requireValue('S3_SECRET_ACCESS_KEY'),
   },
+  GOOGLE_CLIENT_ID: { description: 'OAuth client of the Google sign-in', schema: requireValue('GOOGLE_CLIENT_ID') },
+  GOOGLE_CLIENT_SECRET: { description: 'Secret of that OAuth client', schema: requireValue('GOOGLE_CLIENT_SECRET') },
 })

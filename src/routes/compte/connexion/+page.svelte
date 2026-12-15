@@ -1,13 +1,14 @@
 <script lang="ts">
   import { goto } from '$app/navigation'
+  import { page } from '$app/state'
   import { resolve } from '$app/paths'
   import TextField from '#lib/components/TextField.svelte'
   import { Button } from '#lib/components/ui/button/index.ts'
-  import { authClient, authErrorMessage } from '#lib/account/client.ts'
+  import { authClient, authErrorMessage, googleErrorMessage, signInWithGoogle } from '#lib/account/client.ts'
 
   let email = $state('')
   let password = $state('')
-  let error = $state('')
+  let error = $state(googleErrorMessage(page.url.searchParams.get('error')))
 
   async function signIn(event: SubmitEvent) {
     event.preventDefault()
@@ -18,6 +19,10 @@
       return
     }
     await goto(resolve('/compte/code-secret'))
+  }
+
+  async function continueWithGoogle() {
+    error = await signInWithGoogle(resolve('/compte/code-secret'))
   }
 </script>
 
@@ -37,6 +42,7 @@
   />
   <p class="text-sm text-destructive" role="alert">{error}</p>
   <Button type="submit" size="lg">Me connecter</Button>
+  <Button variant="outline" size="lg" onclick={() => void continueWithGoogle()}>Continuer avec Google</Button>
   <Button href={resolve('/compte/mot-de-passe-oublie')} variant="ghost">Mot de passe oublié ?</Button>
   <Button href={resolve('/compte/creer')} variant="ghost">Pas encore de compte ? Crée-le</Button>
 </form>

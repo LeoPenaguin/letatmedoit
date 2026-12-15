@@ -94,3 +94,36 @@ test('changes the mail once the current address approved and the new one is chec
   await auth.handler(new Request(linkIn(check), { headers: { cookie } }))
   expect(await db.select({ email: user.email }).from(user).where(eq(user.email, newEmail))).toHaveLength(1)
 })
+
+test('signs in with Google, keeping neither the name nor the photo of the Google account', () => {
+  const google = auth.options.socialProviders.google
+  expect(google.clientId).toBe('placeholder')
+  expect(google.mapProfileToUser()).toEqual({ name: '', image: undefined })
+})
+
+test('keeps no token of Google, on a new account or an updated one', async () => {
+  const { create, update } = auth.options.databaseHooks.account
+  const fromGoogle = {
+    providerId: 'google',
+    accountId: '123',
+    userId: 'u',
+    accessToken: 'a',
+    refreshToken: 'r',
+    idToken: 'i',
+    scope: 'openid email',
+  }
+  const withoutTokens = { accessToken: null, refreshToken: null, idToken: null, scope: null }
+  expect((await create.before(fromGoogle as never)).data).toMatchObject({
+    providerId: 'google',
+    accountId: '123',
+    ...withoutTokens,
+  })
+  expect((await update.before({ accessToken: 'a' })).data).toMatchObject(withoutTokens)
+})
+
+test('keeps the hash of a password through the same hooks', async () => {
+  const { email } = await signedIn()
+  const [{ id }] = await db.select({ id: user.id }).from(user).where(eq(user.email, email))
+  const [credentials] = await db.select().from(account).where(eq(account.userId, id))
+  expect(credentials.password).toMatch(/^[0-9a-f]+:[0-9a-f]+$/u)
+})
