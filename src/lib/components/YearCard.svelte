@@ -17,6 +17,11 @@
     <p>{`Réduction estimée : ${formatEuros(recap.result.reductionCents)}`}</p>
   {/if}
   <p class="mt-3 font-medium">{recap.message}</p>
+  {#if recap.countdown}
+    <p class="mt-2 inline-block rounded-full border-2 border-primary px-3 py-0.5 text-sm font-semibold text-primary">
+      {recap.countdown}
+    </p>
+  {/if}
   {#if toDo && recap.result}
     <ul class="mt-3 grid gap-1">
       {#each recap.result.boxes as { box, amountCents } (box)}
