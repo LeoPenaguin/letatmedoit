@@ -61,8 +61,20 @@ jobs:
       # The dev server of the e2e tests reads .env: in CI it uses the test database too.
       - run: cp .env.test .env
         if: env.CODE == 'true'
-      - run: pnpm exec playwright install --with-deps chromium webkit
+      # The browsers are kept between runs, per Playwright version; their system packages cannot be, they are installed each time.
+      - id: playwright
         if: env.CODE == 'true'
+        run: echo "version=$(pnpm exec playwright --version)" >> "$GITHUB_OUTPUT"
+      - id: browsers
+        if: env.CODE == 'true'
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - run: pnpm exec playwright install --with-deps chromium webkit
+        if: env.CODE == 'true' && steps.browsers.outputs.cache-hit != 'true'
+      - run: pnpm exec playwright install-deps chromium webkit
+        if: env.CODE == 'true' && steps.browsers.outputs.cache-hit == 'true'
       - run: pnpm lint
         if: env.CODE == 'true'
       - name: Markdown only
