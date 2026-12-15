@@ -65,3 +65,24 @@ test.each([
   const [recap] = recapByYear([receipt('a', `${String(taxYear)}-06-01`, 1000)], declared, todayDate)
   expect(recap.message).toBe(message)
 })
+
+test.each([
+  [2025, '2026-04-10', 'Plus que 55 jours.'], // until the declaration deadline, 4 June 2026
+  [2023, '2026-12-14', 'Plus que 17 jours.'], // until the claim deadline, 31 December 2026
+  [2023, '2026-12-30', "Plus qu'un jour."],
+  [2023, '2026-12-31', "C'est le dernier jour."],
+])('counts the days left for the %i donations on %s', (taxYear, todayDate, countdown) => {
+  const [recap] = recapByYear([receipt('a', `${String(taxYear)}-06-01`, 1000)], [], todayDate)
+  expect(recap.countdown).toBe(countdown)
+})
+
+test('counts no days when there is nothing to do', () => {
+  for (const [taxYear, todayDate, declared] of [
+    [2026, '2026-12-13', []],
+    [2025, '2026-04-10', [2025]],
+    [2020, '2026-12-13', []],
+  ] as const) {
+    const [recap] = recapByYear([receipt('a', `${String(taxYear)}-06-01`, 1000)], [...declared], todayDate)
+    expect(recap.countdown).toBeUndefined()
+  }
+})

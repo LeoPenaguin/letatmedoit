@@ -57,3 +57,8 @@ test('shows no estimate for a year without rules', async () => {
   await expect.element(page.getByText('Réduction estimée')).not.toBeInTheDocument()
   await expect.element(page.getByRole('button', { name: "J'ai déclaré ces dons" })).toBeVisible()
 })
+
+test('shows how many days are left, in words', async () => {
+  await render(YearCard, { props: { recap: { ...recap, countdown: 'Plus que 17 jours.' }, ondeclared: vi.fn() } })
+  await expect.element(page.getByText('Plus que 17 jours.')).toBeVisible()
+})
