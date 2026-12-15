@@ -11,7 +11,7 @@ vi.mock('$app/navigation', () => ({ goto: vi.fn() }))
 vi.mock('#lib/account/client.ts', () => ({ authClient: authClientMock, signInWithGoogle: vi.fn() }))
 
 async function deleteAccount() {
-  await render(Page, { props: { data: { hasPassword: true }, params: {} } })
+  await render(Page, { props: { data: { email: 'camille@example.org', hasPassword: true }, params: {} } })
   await page.getByLabelText('Ton mot de passe, pour confirmer').fill('un mot de passe solide')
   await page.getByRole('button', { name: 'Supprimer mon compte' }).click()
 }
@@ -26,7 +26,7 @@ test('deletes the account with its password, forgets the key and goes back home'
 })
 
 test('says that the receipts on the devices stay, and offers to keep the account', async () => {
-  await render(Page, { props: { data: { hasPassword: true }, params: {} } })
+  await render(Page, { props: { data: { email: 'camille@example.org', hasPassword: true }, params: {} } })
   await expect.element(page.getByText('tu peux continuer sans compte', { exact: false })).toBeVisible()
   await expect.element(page.getByRole('link', { name: 'Garder mon compte' })).toHaveAttribute('href', '/')
 })
@@ -45,7 +45,8 @@ test('says when the deletion failed for another reason', async () => {
     .toHaveTextContent("Ton compte n'a pas pu être supprimé. Vérifie ta connexion, puis réessaie.")
 })
 
-const renderWithGoogle = () => render(Page, { props: { data: { hasPassword: false }, params: {} } })
+const renderWithGoogle = () =>
+  render(Page, { props: { data: { email: 'camille@example.org', hasPassword: false }, params: {} } })
 
 test('deletes an account made with Google without asking for a password', async () => {
   authClientMock.deleteUser.mockImplementation(succeeds)

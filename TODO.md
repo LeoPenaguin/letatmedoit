@@ -28,6 +28,6 @@ Les raccourcis assumés du code portent un commentaire `ponytail:` (`grep -rn "p
 - **Synchro, limites connues** : la copie la plus récente d'un reçu gagne en entier (pas de fusion champ par champ si le même reçu change sur deux appareils entre deux synchros) ; elle ne tourne qu'à l'ouverture de l'accueil, rien en arrière-plan ni de nouvel essai automatique hors ligne ; les marques de suppression restent dans `synced_items`. Taille d'un reçu envoyé limitée par `BODY_SIZE_LIMIT` (20 Mo, `Dockerfile`).
 - **CSP** : `script-src` autorise `'wasm-unsafe-eval'`, nécessaire à libsodium (WebAssembly dans la page). Le `eval` JavaScript reste interdit.
 - **Mode sans compte, encore absent** : export .zip et récap PDF, compte à rebours, tutoriel de déclaration.
-- **Interface** : thème shadcn-svelte neutre par défaut, en attendant une identité visuelle.
-- **Icône** : provisoire (un « € » en SVG), à remplacer quand l'identité visuelle sera choisie. Les écrans d'accueil iOS préfèrent une icône PNG (`apple-touch-icon`).
+- **Interface** : premier thème « argent rendu » (vert profond sur blanc chaud, `src/routes/layout.css`), sans identité visuelle travaillée : typographie et illustrations restent celles par défaut.
+- **Icône** : provisoire (un « € » blanc sur le vert du thème, en SVG), à remplacer quand l'identité visuelle sera choisie. Les écrans d'accueil iOS préfèrent une icône PNG (`apple-touch-icon`).
 - **Cadrage** : la partie connexion cite encore lien magique, passkeys et Apple ; décision actuelle dans `CLAUDE.md` (mail + mot de passe, Google).

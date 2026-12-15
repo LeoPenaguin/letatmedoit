@@ -4,14 +4,12 @@ import { render } from 'vitest-browser-svelte'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { refreshAll } from '$app/navigation'
 import { listDeclaredYears, type Receipt } from '#lib/receipts/store.ts'
-import { authClient } from '#lib/account/client.ts'
-import { getAccountKey, setAccountKey } from '#lib/sync/accountKey.ts'
+import { setAccountKey } from '#lib/sync/accountKey.ts'
 import { sync } from '#lib/sync/sync.ts'
 import Page from './+page.svelte'
 
 vi.mock('$app/navigation', () => ({ refreshAll: vi.fn() }))
 vi.mock('#lib/sync/sync.ts', () => ({ sync: vi.fn() }))
-vi.mock('#lib/account/client.ts', () => ({ authClient: { signOut: vi.fn() } }))
 
 const receipt: Receipt = {
   id: 'a',
@@ -30,32 +28,47 @@ beforeEach(async () => {
   return () => vi.useRealTimers()
 })
 
-test('invites to add a first receipt', async () => {
-  await render(Page, { props: { data: { receipts: [], declaredYears: [] }, params: {} } })
-  await expect.element(page.getByRole('heading', { level: 1, name: "L'État me doit" })).toBeVisible()
-  await expect.element(page.getByText(/^Dépose ton premier reçu de don/)).toBeVisible()
+test('explains the app in three steps before the first receipt', async () => {
+  await render(Page, { props: { data: { receipts: [], declaredYears: [], email: undefined }, params: {} } })
+  await expect
+    .element(page.getByRole('heading', { level: 1, name: "Tes dons te rapportent de l'argent." }))
+    .toBeVisible()
+  for (const step of ['Dépose ton reçu', 'On le lit pour toi', 'On te dit quoi déclarer']) {
+    await expect.element(page.getByText(step)).toBeVisible()
+  }
   await expect.element(page.getByRole('link', { name: 'Ajouter un reçu' })).toHaveAttribute('href', '/recu/nouveau')
 })
 
 test('shows a card per year of donation', async () => {
-  await render(Page, { props: { data: { receipts: [receipt], declaredYears: [] }, params: {} } })
+  await render(Page, { props: { data: { receipts: [receipt], declaredYears: [], email: undefined }, params: {} } })
+  await expect.element(page.getByRole('heading', { level: 1, name: 'Tes dons' })).toBeVisible()
   await expect.element(page.getByRole('heading', { level: 2, name: 'Dons 2025' })).toBeVisible()
   await expect.element(page.getByText('Case 7UQ : 100,00 €')).toBeVisible()
 })
 
 test('remembers a year declared and refreshes the recap', async () => {
-  await render(Page, { props: { data: { receipts: [receipt], declaredYears: [] }, params: {} } })
+  await render(Page, { props: { data: { receipts: [receipt], declaredYears: [], email: undefined }, params: {} } })
   await page.getByRole('button', { name: "J'ai déclaré ces dons" }).click()
   await vi.waitFor(() => expect(refreshAll).toHaveBeenCalled())
   expect(await listDeclaredYears()).toEqual([2025])
 })
 
-const renderEmpty = () => render(Page, { props: { data: { receipts: [], declaredYears: [] }, params: {} } })
+const renderEmpty = (email?: string) =>
+  render(Page, { props: { data: { receipts: [], declaredYears: [], email }, params: {} } })
 
 test('offers to find the receipts on every device, without syncing', async () => {
   await renderEmpty()
   await expect
     .element(page.getByRole('link', { name: 'Retrouver mes reçus sur tous mes appareils' }))
+    .toHaveAttribute('href', '/compte/connexion')
+  await expect.element(page.getByRole('link', { name: 'Taper mon code secret' })).not.toBeInTheDocument()
+  expect(sync).not.toHaveBeenCalled()
+})
+
+test('asks the signed-in person for the secret code once per launch', async () => {
+  await renderEmpty('camille@example.org')
+  await expect
+    .element(page.getByRole('link', { name: 'Taper mon code secret' }))
     .toHaveAttribute('href', '/compte/code-secret')
   expect(sync).not.toHaveBeenCalled()
 })
@@ -63,8 +76,9 @@ test('offers to find the receipts on every device, without syncing', async () =>
 test('syncs once the secret code is entered, then refreshes the recap', async () => {
   const key = new Uint8Array(32)
   setAccountKey(key)
-  await renderEmpty()
+  await renderEmpty('camille@example.org')
   await expect.element(page.getByRole('status')).toHaveTextContent('Tes reçus sont à jour sur tous tes appareils.')
+  await expect.element(page.getByRole('link', { name: 'Taper mon code secret' })).not.toBeInTheDocument()
   expect(sync).toHaveBeenCalledWith(key)
   expect(refreshAll).toHaveBeenCalledOnce()
 })
@@ -77,14 +91,4 @@ test('says when the sync failed, the receipts staying on the device', async () =
     .element(page.getByRole('status'))
     .toHaveTextContent("La synchro n'a pas marché : tes reçus restent sur cet appareil. Réessaie plus tard.")
   expect(refreshAll).not.toHaveBeenCalled()
-})
-
-test('signs out and forgets the account key', async () => {
-  setAccountKey(new Uint8Array(32))
-  await renderEmpty()
-  await expect.element(page.getByRole('link', { name: 'Mon compte' })).toHaveAttribute('href', '/compte')
-  await page.getByRole('button', { name: 'Me déconnecter' }).click()
-  await expect.element(page.getByRole('link', { name: 'Retrouver mes reçus sur tous mes appareils' })).toBeVisible()
-  expect(authClient.signOut).toHaveBeenCalledOnce()
-  expect(getAccountKey()).toBeUndefined()
 })

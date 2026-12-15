@@ -11,7 +11,7 @@ test('changes the password, then the mail, and signs in with both', async ({ pag
   const newEmail = `${crypto.randomUUID()}@example.org`
   await createAccount(page, email)
 
-  await page.getByRole('link', { name: 'Mon compte' }).click()
+  await page.getByRole('link', { name: `Mon compte : ${email}` }).click()
   await page.getByRole('link', { name: 'Changer mon mot de passe' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Changer ton mot de passe' })).toBeVisible()
   await expectNoWcagViolation(page)
@@ -31,7 +31,7 @@ test('changes the password, then the mail, and signs in with both', async ({ pag
   await expect(page.getByRole('status')).toContainText('ton adresse actuelle')
 
   // Each link leads home: waited for, so that the next navigation does not cut its loading short.
-  const home = page.getByRole('heading', { level: 1, name: "L'État me doit" })
+  const home = page.getByRole('heading', { level: 1, name: /^Tes dons/u })
   await page.goto(await linkInLastMailTo(email)) // the current address approves
   await expect(home).toBeVisible()
   await page.goto(await linkInLastMailTo(newEmail)) // the new one is checked

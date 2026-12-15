@@ -66,7 +66,7 @@ test('corrects then deletes a receipt', async ({ page }) => {
   await page.getByRole('link', { name: /^WWF · 40,00 €/ }).click()
   page.once('dialog', (dialog) => void dialog.accept())
   await page.getByRole('button', { name: 'Supprimer ce reçu' }).click()
-  await expect(page.getByText(/^Dépose ton premier reçu de don/)).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: "Tes dons te rapportent de l'argent." })).toBeVisible()
 })
 
 test('fills the form from a PDF receipt', async ({ page }) => {

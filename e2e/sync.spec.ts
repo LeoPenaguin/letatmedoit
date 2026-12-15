@@ -31,11 +31,19 @@ test('finds on a second device the receipt added on the first, never sent in cle
   await other.getByText('1 reçu', { exact: true }).click()
   await expect(other.getByRole('link', { name: /^Les Amis du Square/u })).toBeVisible()
 
+  // A reload forgets the account key, not the sign-in: the home screen says so and asks for the secret code.
+  await other.reload()
+  await expect(other.getByRole('link', { name: `Mon compte : ${email}` })).toBeVisible()
+  await expect(other.getByRole('link', { name: 'Taper mon code secret' })).toBeVisible()
+  await expectNoWcagViolation(other)
+
+  await other.getByRole('link', { name: `Mon compte : ${email}` }).click()
+  await expect(other.getByText(email)).toBeVisible()
   await other.getByRole('button', { name: 'Me déconnecter' }).click()
   await expect(other.getByRole('link', { name: 'Retrouver mes reçus sur tous mes appareils' })).toBeVisible()
 
   // The first device deletes the account: its receipts stay, the account is gone.
-  await page.getByRole('link', { name: 'Mon compte' }).click()
+  await page.getByRole('link', { name: `Mon compte : ${email}` }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Ton compte' })).toBeVisible()
   await expectNoWcagViolation(page)
   await page.getByRole('link', { name: 'Supprimer mon compte' }).click()

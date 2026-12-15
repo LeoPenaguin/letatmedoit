@@ -2,27 +2,27 @@
 @import 'tw-animate-css';
 @import 'shadcn-svelte/tailwind.css';
 
-/* Neutral shadcn-svelte tokens until the visual identity is chosen. */
+/* « Money given back »: a deep green on a slightly warm white. Every text pair keeps WCAG AA contrast (axe checks it). */
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --radius: 0.75rem;
+  --background: oklch(0.985 0.006 95);
+  --foreground: oklch(0.2 0.02 160);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.2 0.02 160);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.2 0.02 160);
+  --primary: oklch(0.46 0.1 158);
+  --primary-foreground: oklch(0.985 0.006 95);
+  --secondary: oklch(0.95 0.03 158);
+  --secondary-foreground: oklch(0.3 0.07 158);
+  --muted: oklch(0.955 0.008 95);
+  --muted-foreground: oklch(0.47 0.02 150);
+  --accent: oklch(0.95 0.03 158);
+  --accent-foreground: oklch(0.3 0.07 158);
   --destructive: oklch(0.505 0.213 27.518); /* darker than shadcn's default: WCAG AA contrast on its tinted button */
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: oklch(0.9 0.012 120);
+  --input: oklch(0.88 0.012 120);
+  --ring: oklch(0.6 0.1 158);
 }
 
 @theme inline {
