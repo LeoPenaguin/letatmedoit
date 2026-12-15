@@ -24,3 +24,18 @@ const CLAIM_YEARS_AFTER_TAX_YEAR = 3
 export function claimDeadline(taxYear: number): string {
   return `${String(taxYear + CLAIM_YEARS_AFTER_TAX_YEAR)}-12-31`
 }
+
+// The online correction of the last declaration opens each summer, its dates announced every year
+// (29 July to 30 November 2026). Inside the months it was always open, it is the simpler way; outside,
+// a claim through the secure messaging always works until the claim deadline.
+// https://www.impots.gouv.fr/particulier/questions/je-veux-corriger-la-declaration-que-jai-deja-deposee-comment-proceder
+const ONLINE_CORRECTION_MONTHS = { from: '08', to: '11' }
+
+export function canCorrectOnline(taxYear: number, today: string): boolean {
+  const month = today.slice(5, 7)
+  return (
+    today.startsWith(`${String(taxYear + 1)}-`) &&
+    month >= ONLINE_CORRECTION_MONTHS.from &&
+    month <= ONLINE_CORRECTION_MONTHS.to
+  )
+}

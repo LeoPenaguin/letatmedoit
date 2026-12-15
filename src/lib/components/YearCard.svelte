@@ -30,7 +30,10 @@
     </ul>
   {/if}
   {#if toDo}
-    <Button variant="outline" class="mt-4" onclick={ondeclared}>J'ai déclaré ces dons</Button>
+    <div class="mt-4 flex flex-wrap gap-2">
+      <Button href={resolve('/annee/[taxYear]', { taxYear: String(recap.taxYear) })}>Comment faire, pas à pas</Button>
+      <Button variant="outline" onclick={ondeclared}>J'ai déclaré ces dons</Button>
+    </div>
   {/if}
   <details class="mt-4">
     <summary class="cursor-pointer">{receiptCount}</summary>

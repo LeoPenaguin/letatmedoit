@@ -144,3 +144,16 @@ test('reads a receipt dropped on the zone', async ({ page }) => {
   await page.getByRole('group', { name: 'Dépôt du reçu' }).dispatchEvent('drop', { dataTransfer })
   await expect(page.getByLabel('Organisme')).toHaveValue('Association Les Amis du Square', { timeout: 30_000 })
 })
+
+test('guides the claim of a forgotten year, step by step', async ({ page }) => {
+  await page.goto('/recu/nouveau')
+  await page.getByLabel('Organisme').fill('Les Paniers Solidaires')
+  await page.getByLabel('Montant du don, en euros').fill('40')
+  await page.getByLabel('Date du don').fill('2025-11-20')
+  await page.getByRole('button', { name: 'Enregistrer' }).click()
+
+  await page.getByRole('link', { name: 'Comment faire, pas à pas' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Déclarer tes dons 2025, pas à pas' })).toBeVisible()
+  await expect(page.getByRole('blockquote')).toContainText('case 7UF : 40,00 €')
+  await expectNoWcagViolation(page)
+})

@@ -86,7 +86,7 @@ Le site ne peut pas savoir seul si une année a été déclarée : il pose la qu
 | Encore rattrapable | Non déclaré, jusqu'au 31 décembre N+3    | « Tu peux encore récupérer X €, tu as jusqu'au 31 décembre N+3 », avec compte à rebours et tutoriel de réclamation |
 | Trop tard          | Non déclaré, après le 31 décembre N+3    | « Le délai est dépassé pour cette année », reçus gardés en archive                                                 |
 
-Pour un don non déclaré, le tutoriel choisit la bonne voie : correction en ligne si on est entre août et début décembre de l'année N+1, réclamation par la messagerie sécurisée sinon.
+Pour un don non déclaré, le tutoriel choisit la bonne voie : correction en ligne si on est entre août et novembre de l'année N+1 (ses dates changent chaque année : du 29 juillet au 30 novembre en 2026), réclamation par la messagerie sécurisée sinon.
 
 Exemple au 13 décembre 2026 : les dons de 2023 sont encore rattrapables jusqu'au 31 décembre 2026, ceux de 2022 sont trop tard.
 
@@ -113,7 +113,7 @@ Règles en vigueur pour les dons faits en 2026, déclarés au printemps 2027. El
 | Versement                                              | Avance de 60 % mi-janvier (sur les dons de l'année précédente), solde l'été suivant |      |
 | Justificatifs                                          | Pas envoyés aux impôts, à conserver en cas de contrôle                              |      |
 
-**Rattrapage des années précédentes.** Une réclamation est possible jusqu'au 31 décembre de la 2e année qui suit la mise en recouvrement. Exemple : les dons de 2023 se réclament jusqu'au 31 décembre 2026. La correction en ligne n'est ouverte que d'août à début décembre et pour la dernière déclaration ; sinon, réclamation par la messagerie sécurisée d'impots.gouv.
+**Rattrapage des années précédentes.** Une réclamation est possible jusqu'au 31 décembre de la 2e année qui suit la mise en recouvrement. Exemple : les dons de 2023 se réclament jusqu'au 31 décembre 2026. La correction en ligne n'est ouverte que l'été et l'automne (du 29 juillet au 30 novembre en 2026) et pour la dernière déclaration ; sinon, réclamation par la messagerie sécurisée d'impots.gouv.
 
 **Les numéros de cases changent selon les années.** Par exemple, les dons à 75 % faits après le 14 octobre 2025 passaient en case 7UQ, et les dons aux organismes d'aide aux victimes de violences domestiques ont leur propre case (7UH). Le site doit vérifier ces cases chaque année.
 
