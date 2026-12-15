@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { claimDeadline, declarationDeadline, rulesFor } from './index.ts'
+import { canCorrectOnline, claimDeadline, declarationDeadline, rulesFor } from './index.ts'
 
 test.each([2023, 2024, 2025, 2026])('covers every day of %i with a 75 %% box', (taxYear) => {
   const { periods } = rulesFor(taxYear)!.personsInNeed
@@ -24,4 +24,15 @@ test('marks only the year whose form is not out as provisional', () => {
 test('lets donations be claimed until 31 December, three years later', () => {
   expect(claimDeadline(2023)).toBe('2026-12-31')
   expect(claimDeadline(2022)).toBe('2025-12-31')
+})
+
+// 2026: open from 29 July to 30 November. https://www.impots.gouv.fr/actualite/ouverture-du-service-de-correction-des-declarations-de-revenus-en-ligne-1
+test.each([
+  ['2026-08-01', true],
+  ['2026-11-30', true],
+  ['2026-07-31', false],
+  ['2026-12-01', false],
+  ['2027-09-15', false],
+])('corrects the 2025 declaration online on %s: %s', (today, expected) => {
+  expect(canCorrectOnline(2025, today)).toBe(expected)
 })

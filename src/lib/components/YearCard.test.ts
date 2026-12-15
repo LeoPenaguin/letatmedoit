@@ -62,3 +62,10 @@ test('shows how many days are left, in words', async () => {
   await render(YearCard, { props: { recap: { ...recap, countdown: 'Plus que 17 jours.' }, ondeclared: vi.fn() } })
   await expect.element(page.getByText('Plus que 17 jours.')).toBeVisible()
 })
+
+test('leads to the step-by-step guide while there is something to do', async () => {
+  await render(YearCard, { props: { recap, ondeclared: vi.fn() } })
+  await expect
+    .element(page.getByRole('link', { name: 'Comment faire, pas à pas' }))
+    .toHaveAttribute('href', '/annee/2023')
+})
