@@ -22,7 +22,7 @@ test('adds a receipt without an account and sees what to claim', async ({ page }
 
   await expect(page.getByRole('heading', { level: 2, name: 'Dons 2023' })).toBeVisible()
   await expect(page.getByText("Tu peux encore le réclamer jusqu'au 31 décembre 2026.")).toBeVisible()
-  await expect(page.getByText('Case 7UD : 80,00 €')).toBeVisible()
+  await expect(page.getByText('7UD', { exact: true })).toBeVisible()
 
   await page.getByRole('button', { name: "J'ai déclaré ces dons" }).click()
   await expect(page.getByText('Déclaré. Garde tes reçus en cas de contrôle.')).toBeVisible()
@@ -55,16 +55,14 @@ test('corrects then deletes a receipt', async ({ page }) => {
   await page.getByLabel('Date du don').fill('2026-05-10')
   await page.getByRole('button', { name: 'Enregistrer' }).click()
 
-  await page.getByText('1 reçu', { exact: true }).click()
-  await page.getByRole('link', { name: /^WWF · 25,00 €/ }).click()
+  await page.getByRole('link', { name: 'WWF' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Modifie ton reçu' })).toBeVisible()
   await expectNoWcagViolation(page)
   await page.getByLabel('Montant du don, en euros').fill('40')
   await page.getByRole('button', { name: 'Enregistrer' }).click()
-  await expect(page.getByText('40,00 € donnés')).toBeVisible()
+  await expect(page.getByText('40,00 €', { exact: true })).toBeVisible()
 
-  await page.getByText('1 reçu', { exact: true }).click()
-  await page.getByRole('link', { name: /^WWF · 40,00 €/ }).click()
+  await page.getByRole('link', { name: 'WWF' }).click()
   page.once('dialog', (dialog) => void dialog.accept())
   await page.getByRole('button', { name: 'Supprimer ce reçu' }).click()
   await expect(page.getByRole('heading', { level: 1, name: "Tes dons te rapportent de l'argent." })).toBeVisible()
@@ -111,7 +109,7 @@ test('opens the file of a receipt, and asks before adding it twice', async ({ pa
     await page.getByRole('button', { name: 'Enregistrer' }).click()
   }
   await addReceipt()
-  await expect(page.getByText('50,00 € donnés')).toBeVisible()
+  await expect(page.getByText('50,00 €', { exact: true })).toBeVisible()
 
   // Listened to before the click: a dialog nobody listens to yet is dismissed by Playwright at once.
   const asked = page.waitForEvent('dialog')
@@ -122,7 +120,6 @@ test('opens the file of a receipt, and asks before adding it twice', async ({ pa
   await expect(page.getByRole('heading', { level: 1, name: 'Ajoute un reçu' })).toBeVisible()
 
   await page.goto('/')
-  await page.getByText('1 reçu', { exact: true }).click()
   await page.getByRole('link', { name: /^Association Les Amis du Square/u }).click()
   const link = page.getByRole('link', { name: 'Ouvrir ton reçu' })
   await expect(link).toHaveAttribute('href', /^blob:/u)

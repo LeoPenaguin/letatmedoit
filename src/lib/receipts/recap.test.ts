@@ -86,3 +86,17 @@ test('counts no days when there is nothing to do', () => {
     expect(recap.countdown).toBeUndefined()
   }
 })
+
+test('gives each receipt the box its donation goes in, when the year has rules', () => {
+  const [recap] = recapByYear(
+    [receipt('a', '2025-10-20', 1000, 'personsInNeed'), receipt('b', '2025-01-05', 1000)],
+    [],
+    TODAY,
+  )
+  expect(recap.receipts.map(({ id, box }) => ({ id, box }))).toEqual([
+    { id: 'a', box: '7UQ' },
+    { id: 'b', box: '7UF' },
+  ])
+  const [tooLate] = recapByYear([receipt('c', '2022-05-01', 1000)], [], TODAY)
+  expect(tooLate.receipts[0].box).toBeUndefined()
+})

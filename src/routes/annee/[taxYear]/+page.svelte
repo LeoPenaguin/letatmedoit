@@ -21,12 +21,14 @@
   </li>
   <li>
     Remplis ces cases :
-    <ul class="mt-1 list-disc pl-5 font-medium">
+    <ul class="my-3 flex flex-wrap gap-2">
       {#each data.result.boxes as { box, amountCents } (box)}
-        <li>{`Case ${box} : ${formatEuros(amountCents)}`}</li>
+        <li class="bg-primary px-3 py-1.5 font-mono font-extrabold text-primary-foreground">
+          {`Case ${box} : ${formatEuros(amountCents)}`}
+        </li>
       {/each}
     </ul>
-    <p class="text-sm text-muted-foreground">
+    <p class="border-2 border-foreground bg-accent p-3 font-mono text-sm text-accent-foreground">
       Astuce : tape le nom de la case dans la barre de recherche en haut de la page.
     </p>
   </li>
@@ -36,10 +38,10 @@
   <title>{`Déclarer tes dons ${year} · L'État me doit`}</title>
 </svelte:head>
 
-<h1 class="text-3xl font-bold">{`Déclarer tes dons ${year}, pas à pas`}</h1>
-<p class="mt-2">{data.recap.message}</p>
+<h1 class="text-5xl sm:text-6xl">{`Déclarer tes dons ${year}, pas à pas`}</h1>
+<p class="mt-4 font-mono text-sm">{data.recap.message}</p>
 
-<ol class="mt-6 grid list-decimal gap-4 pl-5">
+<ol class="mt-6 grid list-[decimal-leading-zero] gap-4 pl-8 marker:font-mono marker:font-extrabold marker:text-primary">
   {#if route === 'declaration'}
     <li>Connecte-toi à ton espace particulier sur impots.gouv.fr et ouvre ta déclaration de revenus en ligne.</li>
     {@render boxSteps()}
@@ -57,7 +59,7 @@
     <li>{`Choisis l'année des revenus ${year}.`}</li>
     <li>
       Écris ta demande, par exemple :
-      <blockquote class="mt-2 rounded-lg border-l-4 border-primary bg-secondary p-3">
+      <blockquote class="mt-2 border-2 border-foreground bg-card p-3 font-mono text-sm">
         {`Bonjour, j'ai oublié de déclarer des dons faits en ${year}. Je demande la réduction d'impôt correspondante : ${boxes.join(', ')}. Mes reçus sont joints. Merci.`}
       </blockquote>
     </li>

@@ -20,7 +20,7 @@
   <title>Ton compte · L'État me doit</title>
 </svelte:head>
 
-<h1 class="text-3xl font-bold">Ton compte</h1>
+<h1 class="text-5xl sm:text-6xl">Ton compte</h1>
 <dl class="mt-6 grid gap-1">
   <dt class="text-sm text-muted-foreground">Ton mail</dt>
   <dd class="font-medium break-all">{data.email}</dd>

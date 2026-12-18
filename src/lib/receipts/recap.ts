@@ -1,8 +1,11 @@
-import { computeTaxYear, type TaxYearResult } from '#lib/tax/compute.ts'
+import { boxOf, computeTaxYear, type TaxYearResult } from '#lib/tax/compute.ts'
 import { claimDeadline, declarationDeadline, rulesFor } from '#lib/tax/rules/index.ts'
 import { taxYearStatus, type TaxYearStatus } from '#lib/tax/status.ts'
 import { formatDate } from '#lib/format.ts'
 import type { Receipt } from './store.ts'
+
+// A receipt with the box its donation goes in: none for a year without rules.
+export type RecapReceipt = Receipt & { box?: string }
 
 export type YearRecap = {
   taxYear: number
@@ -11,7 +14,7 @@ export type YearRecap = {
   result?: TaxYearResult // none for a year without rules (past its claim deadline)
   message: string
   countdown?: string // while there is still time to declare or claim: how many days are left
-  receipts: Receipt[] // most recent first
+  receipts: RecapReceipt[] // most recent first
 }
 
 function statusMessage(taxYear: number, status: TaxYearStatus): string {
@@ -64,7 +67,7 @@ export function recapByYear(receipts: Receipt[], declaredYears: number[], todayD
       result: rules && computeTaxYear(donations, rules),
       message: statusMessage(taxYear, status),
       countdown: deadline && countdown(todayDate, deadline),
-      receipts: donations,
+      receipts: donations.map((donation) => ({ ...donation, box: rules && boxOf(donation, rules) })),
     }
   })
 }

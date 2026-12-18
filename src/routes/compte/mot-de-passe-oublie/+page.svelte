@@ -26,7 +26,7 @@
   <title>Mot de passe oublié · L'État me doit</title>
 </svelte:head>
 
-<h1 class="text-3xl font-bold">Mot de passe oublié</h1>
+<h1 class="text-5xl sm:text-6xl">Mot de passe oublié</h1>
 <p role="status" class="mt-4 font-medium">{status}</p>
 {#if !status}
   <p class="mt-2">Tes reçus ne changent pas : ils restent protégés par ton code secret, pas par ton mot de passe.</p>

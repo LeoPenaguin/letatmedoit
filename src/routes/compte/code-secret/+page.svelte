@@ -53,7 +53,7 @@
 
 {#if data.wrapped}
   {@const wrapped = data.wrapped}
-  <h1 class="text-3xl font-bold">Entre ton code secret</h1>
+  <h1 class="text-5xl sm:text-6xl">Entre ton code secret</h1>
   <form class="mt-6 grid gap-5" onsubmit={(event) => void unlock(event, wrapped)}>
     <TextField id="code" label="Ton code secret" type="password" autocomplete="off" bind:value={code} />
     <p class="text-sm text-destructive" role="alert">{error}</p>
@@ -62,12 +62,12 @@
   </form>
 {:else if newKeys}
   {@const keys = newKeys}
-  <h1 class="text-3xl font-bold">Ta clé de secours</h1>
+  <h1 class="text-5xl sm:text-6xl">Ta clé de secours</h1>
   <div class="mt-6">
     <RecoveryKeyNotice recoveryKey={newKeys.recoveryKey} {error} onconfirm={() => void keep(keys)} />
   </div>
 {:else}
-  <h1 class="text-3xl font-bold">Choisis ton code secret</h1>
+  <h1 class="text-5xl sm:text-6xl">Choisis ton code secret</h1>
   <p class="mt-4">
     Ton code secret chiffre tes reçus sur ton appareil, avant tout envoi : sans lui, personne ne peut les lire, pas même
     nous. Il est différent de ton mot de passe, qui sert seulement à te connecter.

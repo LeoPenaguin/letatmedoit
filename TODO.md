@@ -10,6 +10,11 @@ Les raccourcis assumés du code portent un commentaire `ponytail:` (`grep -rn "p
 - [ ] **Budget de performance** automatisé (Lighthouse CI ou équivalent), surtout pour Tesseract.js et son modèle.
 - [ ] **Déploiement** sur le VPS depuis les releases, et sauvegardes vers un autre datacenter.
 - [ ] **`FUNDING.yml`** quand le lien Liberapay existera.
+- [ ] **Réduction estimée sur l'accueil** : le thème « Cerfa sur papier » l'a retirée avec les totaux (elle ne reste que dans l'export). À remettre ; le cadrage (`docs/01-cadrage.md`, « Récap de l'année ») la garde comme cible.
+
+## Accessibilité
+
+- [ ] **Libellé « [X] Déclaré »** (`src/lib/components/YearSection.svelte`) : les crochets imitent une case cochée, mais un lecteur d'écran les lit tels quels (« crochet X crochet, déclaré »). Garder le visuel et donner un texte simple aux lecteurs d'écran (« Déclaré »).
 
 ## Règles fiscales à vérifier
 
@@ -28,6 +33,6 @@ Les raccourcis assumés du code portent un commentaire `ponytail:` (`grep -rn "p
 - **Synchro, limites connues** : la copie la plus récente d'un reçu gagne en entier (pas de fusion champ par champ si le même reçu change sur deux appareils entre deux synchros) ; elle ne tourne qu'à l'ouverture de l'accueil, rien en arrière-plan ni de nouvel essai automatique hors ligne ; les marques de suppression restent dans `synced_items`. Taille d'un reçu envoyé limitée par `BODY_SIZE_LIMIT` (20 Mo, `Dockerfile`).
 - **CSP** : `script-src` autorise `'wasm-unsafe-eval'`, nécessaire à libsodium (WebAssembly dans la page). Le `eval` JavaScript reste interdit.
 - **Mode sans compte, encore absent** : export .zip et récap PDF, compte à rebours, tutoriel de déclaration.
-- **Interface** : premier thème « argent rendu » (vert profond sur blanc chaud, `src/routes/layout.css`), sans identité visuelle travaillée : typographie et illustrations restent celles par défaut.
-- **Icône** : provisoire (un « € » blanc sur le vert du thème, en SVG), à remplacer quand l'identité visuelle sera choisie. Les écrans d'accueil iOS préfèrent une icône PNG (`apple-touch-icon`).
+- **Interface** : thème « Cerfa sur papier » (encre noire sur papier, bleu électrique pour les actions, jaune fluo pour les repères, cases carrées ; `src/routes/layout.css`). Polices Anton, Archivo et JetBrains Mono servies par l'appli (`static/fonts/`, licence OFL). Sur l'accueil, une fiche par reçu, rangées par année, sans total. Maquettes des pistes écartées gardées hors du dépôt.
+- **Icône** : provisoire (un « € » blanc sur une case bleue à ombre jaune, en SVG), sans identité visuelle travaillée. Les écrans d'accueil iOS préfèrent une icône PNG (`apple-touch-icon`).
 - **Cadrage** : la partie connexion cite encore lien magique, passkeys et Apple ; décision actuelle dans `CLAUDE.md` (mail + mot de passe, Google).

@@ -41,11 +41,12 @@ test('explains the app in three steps before the first receipt', async () => {
   await expect.element(page.getByRole('link', { name: 'Ajouter un reçu' })).toHaveAttribute('href', '/recu/nouveau')
 })
 
-test('shows a card per year of donation', async () => {
+test('shows the receipts year by year, one card each', async () => {
   await render(Page, { props: { data: { receipts: [receipt], declaredYears: [], email: undefined }, params: {} } })
   await expect.element(page.getByRole('heading', { level: 1, name: 'Tes dons' })).toBeVisible()
   await expect.element(page.getByRole('heading', { level: 2, name: 'Dons 2025' })).toBeVisible()
-  await expect.element(page.getByText('Case 7UQ : 100,00 €')).toBeVisible()
+  await expect.element(page.getByRole('link', { name: 'Restos du cœur' })).toHaveAttribute('href', '/recu/a')
+  await expect.element(page.getByText('7UQ', { exact: true })).toBeVisible()
 })
 
 test('remembers a year declared and refreshes the recap', async () => {

@@ -24,7 +24,7 @@
   <title>Modifie ton reçu · L'État me doit</title>
 </svelte:head>
 
-<h1 class="text-3xl font-bold">Modifie ton reçu</h1>
+<h1 class="text-5xl sm:text-6xl">Modifie ton reçu</h1>
 <!-- Keyed: going from one receipt to another starts a fresh form. -->
 {#key data.receipt.id}
   <ReceiptForm receipt={data.receipt} onsave={save} />
