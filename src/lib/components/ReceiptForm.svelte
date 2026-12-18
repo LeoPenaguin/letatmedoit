@@ -6,11 +6,13 @@
   import { Label } from '#lib/components/ui/label/index.ts'
   import { formatAmountInput, parseEuros, today } from '#lib/format.ts'
   import { readReceipt } from '#lib/reader/readReceipt.ts'
-  import { toStoredFile, type Receipt } from '#lib/receipts/store.ts'
+  import { toStoredFile, type Draft, type Receipt } from '#lib/receipts/store.ts'
   import type { DonationKind } from '#lib/tax/types.ts'
 
-  // receipt: the one being corrected, if any. onsave rejects when the receipt could not be kept.
-  let { receipt, onsave }: { receipt?: Receipt; onsave: (receipt: Receipt) => Promise<void> } = $props()
+  // receipt: the one being corrected, if any; draft: a file read beforehand, to check. onsave rejects when the receipt
+  // could not be kept.
+  let { receipt, draft, onsave }: { receipt?: Receipt; draft?: Draft; onsave: (receipt: Receipt) => Promise<void> } =
+    $props()
 
   const KINDS: { kind: DonationKind; label: string; hint: string }[] = [
     { kind: 'generalInterest', label: 'Intérêt général (66 %)', hint: 'La plupart des associations et fondations.' },
@@ -21,14 +23,16 @@
     },
   ]
 
-  // The fields start from the receipt being corrected; later changes of the prop do not reset what is typed.
-  const initial = untrack(() => receipt)
+  // The fields start from the receipt being corrected, or from what was read on the draft; later changes of the props
+  // do not reset what is typed.
+  const initial = untrack(() => receipt ?? (draft && { ...draft.fields, file: draft.file }))
   let files = $state<FileList>()
   let organization = $state(initial?.organization ?? '')
-  let amount = $state(initial ? formatAmountInput(initial.amountCents) : '')
+  let amount = $state(initial?.amountCents === undefined ? '' : formatAmountInput(initial.amountCents))
   let date = $state(initial?.date ?? '')
   let kind = $state<DonationKind>(initial?.kind ?? 'generalInterest')
   let number = $state(initial?.number)
+  const id = untrack(() => receipt?.id) ?? crypto.randomUUID()
   // The file kept with the receipt, opened in a new tab; the URL is released with the form.
   const fileUrl = initial?.file && URL.createObjectURL(new Blob([initial.file.bytes], { type: initial.file.type }))
   $effect(() => () => {
@@ -82,7 +86,7 @@
     const newFile = files?.[0]
     try {
       await onsave({
-        id: initial?.id ?? crypto.randomUUID(),
+        id,
         organization: organization.trim(),
         amountCents,
         date,

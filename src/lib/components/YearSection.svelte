@@ -7,7 +7,8 @@
 
   // A year of donations: a line that says what to do with it, then one card per receipt (no totals: one donation,
   // one receipt, one card).
-  let { recap, ondeclared }: { recap: YearRecap; ondeclared: () => void } = $props()
+  let { recap, ondeclared, onundeclared }: { recap: YearRecap; ondeclared: () => void; onundeclared: () => void } =
+    $props()
   // How to declare and the "declared" button only while there is something to do.
   const toDo = $derived(recap.status === 'toDeclare' || recap.status === 'claimable')
 
@@ -52,5 +53,9 @@
   </ul>
   {#if toDo}
     <Button variant="outline" onclick={ondeclared}>J'ai déclaré ces dons</Button>
+  {:else if recap.status === 'declared'}
+    <Button variant="ghost" size="sm" class="justify-self-start px-0" onclick={onundeclared}>
+      Finalement, pas encore déclaré
+    </Button>
   {/if}
 </section>

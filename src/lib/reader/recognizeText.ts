@@ -7,7 +7,8 @@ import { createWorker, OEM, type ImageLike } from 'tesseract.js'
 // The worker loads the core with importScripts, which needs full URLs.
 const absolute = (url: string) => new URL(url, location.href).href
 
-export async function recognizeText(image: ImageLike): Promise<string> {
+// Every picture is read by the same worker, one after the other: loading the model is the slow part.
+export async function recognizeText(images: ImageLike[]): Promise<string> {
   const worker = await createWorker('fra', OEM.LSTM_ONLY, {
     langPath: absolute('/tesseract'), // static/tesseract/fra.traineddata.gz
     workerPath: absolute(workerUrl),
@@ -18,9 +19,13 @@ export async function recognizeText(image: ImageLike): Promise<string> {
     errorHandler: () => undefined,
   })
   try {
-    // rotateAuto straightens a slightly tilted photo.
-    const { data } = await worker.recognize(image, { rotateAuto: true })
-    return data.text
+    let text = ''
+    for (const image of images) {
+      // rotateAuto straightens a slightly tilted photo.
+      const { data } = await worker.recognize(image, { rotateAuto: true })
+      text += `${data.text}\n`
+    }
+    return text
   } finally {
     await worker.terminate()
   }
