@@ -49,7 +49,7 @@ La V1 couvre tout le parcours, du dépôt du reçu au remboursement. Un seul sit
 
 | Fonction                | Ce qu'elle fait                                                                     | Note                                                                     |
 | ----------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Dépôt de reçus          | Photo, PDF ou capture, depuis le téléphone ou l'ordinateur                          | Glisser-déposer sur ordinateur, appareil photo sur mobile                |
+| Dépôt de reçus          | Photo, PDF ou capture, depuis le téléphone ou l'ordinateur ; plusieurs d'un coup    | Un fichier = un brouillon à vérifier ; appareil photo sur mobile         |
 | Lecture automatique     | Extrait organisme, montant, date et type (66 % ou 75 %) des PDF et des images       | Toujours validé par l'utilisateur ; saisie manuelle si la lecture échoue |
 | Récap de l'année        | Total donné, réduction estimée, reste avant les plafonds                            | L'écran principal, lisible en 3 secondes                                 |
 | Calculs                 | Répartition 66 % / 75 %, plafonds, montant à recopier par case                      | Règles fiscales versionnées par année                                    |
@@ -67,7 +67,8 @@ Le moteur de lecture est au cœur de la V1 : c'est lui qui transforme « dépose
 - **Entrées** : PDF générés (HelloAsso, sites d'associations), PDF scannés, photos prises au téléphone, captures d'écran de mails.
 - **Champs extraits** : organisme, montant, date du don, numéro d'ordre du reçu, article du CGI cité.
 - **Détection du taux** : un reçu qui cite l'article 200 du CGI va en 66 % ; s'il cite l'article 200-1 ter, c'est le taux de 75 %.
-- **Deux étapes** : extraction directe du texte quand le PDF en contient, reconnaissance de texte sur l'image sinon.
+- **Deux étapes** : extraction directe du texte quand le PDF en contient (y compris les champs d'un formulaire PDF rempli, et en remettant le texte dans l'ordre de la page), reconnaissance de texte sur l'image sinon, ou quand le texte du PDF ne donne rien.
+- **Pas de format national** : chaque organisme met en page son reçu comme il veut (le Cerfa 11580 n'est qu'un modèle) et choisit son numéro d'ordre, unique et chronologique. Chaque champ est cherché par ses libellés courants, puis par des indices plus faibles.
 - **Contrôle humain** : chaque champ affiche son niveau de confiance ; l'utilisateur valide ou corrige en un geste.
 - **Doublons** : le même reçu déposé deux fois est repéré.
 - **Jeu de test** : une collection de vrais reçus anonymisés pour mesurer la fiabilité avant le lancement.

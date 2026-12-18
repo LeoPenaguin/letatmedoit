@@ -254,3 +254,35 @@ test('opens the camera, whose photo is read like a chosen file', async () => {
     .element(page.getByRole('status'), { timeout: 30_000 })
     .toHaveTextContent("Je n'ai rien trouvé à lire dans ce fichier : remplis les champs à la main.")
 })
+
+test('starts from what was read on a draft, and keeps its file', async () => {
+  const onsave = vi.fn(() => Promise.resolve())
+  const draft = {
+    id: 'd1',
+    fields: {
+      organization: 'Les Paniers Solidaires',
+      amountCents: 12_000,
+      date: '2025-11-05',
+      kind: 'personsInNeed' as const,
+      number: 'PS-1',
+    },
+    file: { name: 'paniers.pdf', type: 'application/pdf', bytes: new ArrayBuffer(4) },
+    createdAt: '2026-12-18T10:00:00Z',
+  }
+  await render(ReceiptForm, { props: { draft, onsave } })
+  await expect
+    .element(page.getByText('Fichier actuel : paniers.pdf. Choisis-en un autre pour le remplacer.'))
+    .toBeVisible()
+  await submit()
+  await vi.waitFor(() => expect(onsave).toHaveBeenCalledOnce())
+  const [[receipt]] = onsave.mock.calls as unknown as [[Receipt]]
+  expect(receipt).toMatchObject({
+    organization: 'Les Paniers Solidaires',
+    amountCents: 12_000,
+    date: '2025-11-05',
+    kind: 'personsInNeed',
+    number: 'PS-1',
+    file: { name: 'paniers.pdf' },
+  })
+  expect(receipt.id).not.toBe('d1')
+})

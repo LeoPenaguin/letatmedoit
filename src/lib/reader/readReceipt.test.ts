@@ -6,6 +6,9 @@ import personsInNeedUrl from '../../test/receipts/cerfa-persons-in-need.pdf?url'
 import photoTiltedUrl from '../../test/receipts/photo-tilted.jpg?url'
 import scannedUrl from '../../test/receipts/scanned-general-interest.pdf?url'
 import screenshotUrl from '../../test/receipts/screenshot-persons-in-need.png?url'
+import annualSummaryUrl from '../../test/receipts/annual-summary.pdf?url'
+import formFieldsUrl from '../../test/receipts/cerfa-form-fields.pdf?url'
+import softwareOverlayUrl from '../../test/receipts/software-overlay.pdf?url'
 import { readReceipt } from './readReceipt.ts'
 
 async function fileFrom(url: string, type = 'application/pdf') {
@@ -40,6 +43,36 @@ test('reads the receipt of an online donation platform', async () => {
     date: '2026-02-02',
     kind: 'generalInterest',
     number: '98765-2026',
+  })
+})
+
+test('reads a receipt whose values were stamped after the labels, away from them', async () => {
+  expect(await readReceipt(await fileFrom(softwareOverlayUrl))).toEqual({
+    organization: 'Fondation Les Ateliers du Lien',
+    amountCents: 7500,
+    date: '2026-09-08',
+    kind: 'generalInterest',
+    number: 'R-2026/00731',
+  })
+})
+
+test('reads the values typed in the fields of a PDF form', async () => {
+  expect(await readReceipt(await fileFrom(formFieldsUrl))).toEqual({
+    organization: 'Banque Alimentaire du Pays Basque',
+    amountCents: 25_000,
+    date: '2026-06-21',
+    kind: 'personsInNeed',
+    number: '00158',
+  })
+})
+
+test('reads a yearly receipt for the year it covers, without labels', async () => {
+  expect(await readReceipt(await fileFrom(annualSummaryUrl))).toEqual({
+    organization: 'Fondation Lumière du Nord',
+    amountCents: 24_000,
+    date: '2025-12-31',
+    kind: 'generalInterest',
+    number: 'R2025-00318',
   })
 })
 

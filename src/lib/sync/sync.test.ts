@@ -8,6 +8,7 @@ import {
   listPendingDeletions,
   listReceipts,
   markDeclared,
+  unmarkDeclared,
   saveReceipt,
   type Receipt,
 } from '#lib/receipts/store.ts'
@@ -158,4 +159,36 @@ test('sends no declared years when there are none, and leaves them when both sid
   })
   await sync(key)
   expect(server.items.get('declared-years')?.updatedAt).toBe('2026-01-01T00:00:00.000Z')
+})
+
+test('undoes here a year undone on another device', async () => {
+  await markDeclared(2024)
+  await markDeclared(2025)
+  server.items.set('declared-years', {
+    deleted: false,
+    updatedAt: tick(),
+    sealed: await seal(key, encodeYears([2024, 2025])),
+  })
+  await sync(key)
+  server.items.set('declared-years', {
+    deleted: false,
+    updatedAt: tick(),
+    sealed: await seal(key, encodeYears([2024])),
+  })
+  await sync(key)
+  expect(await listDeclaredYears()).toEqual([2024])
+})
+
+test('sends a year undone here, even when the server still has it', async () => {
+  server.items.set('declared-years', {
+    deleted: false,
+    updatedAt: tick(),
+    sealed: await seal(key, encodeYears([2024, 2025])),
+  })
+  await sync(key)
+  await unmarkDeclared(2025)
+  await sync(key)
+  const sealed = server.items.get('declared-years')?.sealed ?? new Uint8Array()
+  expect(decodeYears(await open(key, sealed))).toEqual([2024])
+  expect(await listDeclaredYears()).toEqual([2024])
 })

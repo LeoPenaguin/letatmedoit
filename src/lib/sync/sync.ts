@@ -5,16 +5,18 @@ import { open, seal } from '#lib/crypto/sealed.ts'
 import {
   clearPendingDeletion,
   forgetReceipt,
+  clearPendingYears,
   listDeclaredYears,
   listPendingDeletions,
+  listPendingYears,
   listReceipts,
-  markDeclared,
   saveReceipt,
+  setDeclaredYears,
 } from '#lib/receipts/store.ts'
 import { decodeReceipt, decodeYears, encodeReceipt, encodeYears } from './payload.ts'
 import { deleteRemoteItem, downloadItem, listRemoteItems, uploadItem, type SyncedItem } from './remote.ts'
 
-// The declared years travel as one item: a year once declared stays declared, so merging is a union.
+// The declared years travel as one item, a list of years.
 const DECLARED_YEARS_ID = 'declared-years'
 
 async function pushDeletions() {
@@ -47,12 +49,23 @@ async function pushReceipts(accountKey: Uint8Array, remote: SyncedItem[]) {
   }
 }
 
+const sameYears = (first: number[], second: number[]) =>
+  first.length === second.length && first.every((year) => second.includes(year))
+
+// The server's years, with the changes made here since the last sync on top: a year declared or undone on another
+// device reaches this one, and a change made here reaches the others. Without years on the server yet, this
+// device's ones are sent as they are.
 async function syncDeclaredYears(accountKey: Uint8Array, item: SyncedItem | undefined) {
   const local = await listDeclaredYears()
-  const remote = item ? decodeYears(await open(accountKey, await downloadItem(item.id))) : []
-  const merged = [...new Set([...local, ...remote])].toSorted((first, second) => first - second)
-  for (const year of merged) if (!local.includes(year)) await markDeclared(year)
-  if (merged.length > remote.length) await uploadItem(DECLARED_YEARS_ID, await seal(accountKey, encodeYears(merged)))
+  const pending = await listPendingYears()
+  const remote = item && decodeYears(await open(accountKey, await downloadItem(item.id)))
+  const merged = [...new Set([...(remote ?? local), ...pending.declared])]
+    .filter((year) => !pending.undeclared.includes(year))
+    .toSorted((first, second) => first - second)
+  if (!sameYears(merged, local)) await setDeclaredYears(merged)
+  if (remote ? !sameYears(merged, remote) : merged.length > 0)
+    await uploadItem(DECLARED_YEARS_ID, await seal(accountKey, encodeYears(merged)))
+  await clearPendingYears()
 }
 
 export async function sync(accountKey: Uint8Array) {

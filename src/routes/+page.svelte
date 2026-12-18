@@ -2,23 +2,54 @@
   import { onMount } from 'svelte'
   import { refreshAll } from '$app/navigation'
   import { resolve } from '$app/paths'
+  import DraftCard from '#lib/components/DraftCard.svelte'
+  import OwedFrame from '#lib/components/OwedFrame.svelte'
+  import ReceiptDrop from '#lib/components/ReceiptDrop.svelte'
   import YearSection from '#lib/components/YearSection.svelte'
   import { Button } from '#lib/components/ui/button/index.ts'
   import { downloadFile } from '#lib/download.ts'
   import { today } from '#lib/format.ts'
   import { remindersCalendar } from '#lib/reminders/calendar.ts'
+  import { importFiles } from '#lib/receipts/importFiles.ts'
+  import { owedSummary } from '#lib/receipts/owed.ts'
   import { recapByYear } from '#lib/receipts/recap.ts'
-  import { markDeclared } from '#lib/receipts/store.ts'
+  import { markDeclared, unmarkDeclared } from '#lib/receipts/store.ts'
   import { getAccountKey } from '#lib/sync/accountKey.ts'
   import { sync } from '#lib/sync/sync.ts'
   import type { PageProps } from './$types'
 
   let { data }: PageProps = $props()
   const recaps = $derived(recapByYear(data.receipts, data.declaredYears, today()))
+  const owed = $derived(owedSummary(recaps))
 
   const accountKey = getAccountKey()
   let syncStatus = $state('')
   let remindersStatus = $state('')
+  let importStatus = $state('')
+  let importing = $state(false)
+
+  const plural = (count: number, one: string, many: string) => `${String(count)} ${count > 1 ? many : one}`
+
+  function importSummary(created: number, skipped: number) {
+    const ignored = skipped ? ` ${plural(skipped, 'fichier ignoré', 'fichiers ignorés')} : ni PDF ni image.` : ''
+    if (!created) return `Je ne sais lire que les PDF et les images : aucun brouillon créé.`
+    return `${plural(created, 'brouillon créé', 'brouillons créés')} : vérifie-les avant de les enregistrer.${ignored}`
+  }
+
+  async function dropReceipts(files: File[]) {
+    importing = true
+    try {
+      const { created, skipped } = await importFiles(files, (done) => {
+        importStatus = `Je lis tes reçus : ${String(done + 1)} sur ${String(files.length)}…`
+      })
+      importStatus = importSummary(created, skipped)
+    } catch {
+      importStatus =
+        "Je n'ai pas pu garder tous tes brouillons sur cet appareil. Vérifie qu'il reste de la place, ou essaie hors navigation privée."
+    }
+    importing = false
+    await refreshAll()
+  }
 
   function addReminders() {
     downloadFile(
@@ -61,8 +92,8 @@
     if (accountKey) void syncReceipts(accountKey)
   })
 
-  async function declare(taxYear: number) {
-    await markDeclared(taxYear)
+  async function declare(taxYear: number, declared: boolean) {
+    await (declared ? markDeclared(taxYear) : unmarkDeclared(taxYear))
     await refreshAll()
   }
 </script>
@@ -70,6 +101,24 @@
 <svelte:head>
   <title>L'État me doit</title>
 </svelte:head>
+
+{#snippet addReceipts()}
+  <Button href={resolve('/recu/nouveau')} size="lg" class="mt-8 w-full">Ajouter un reçu</Button>
+  <div class="mt-4"><ReceiptDrop busy={importing} onfiles={(files: File[]) => void dropReceipts(files)} /></div>
+  <p role="status" class="mt-2 text-sm">{importStatus}</p>
+  {#if data.drafts.length > 0}
+    <section aria-labelledby="drafts" class="mt-6 grid gap-3">
+      <h2 id="drafts" class="border-b-2 border-foreground pb-2 text-base">
+        {`À vérifier (${String(data.drafts.length)})`}
+      </h2>
+      <ul class="grid gap-3">
+        {#each data.drafts as draft (draft.id)}
+          <li><DraftCard {draft} /></li>
+        {/each}
+      </ul>
+    </section>
+  {/if}
+{/snippet}
 
 {#if recaps.length === 0}
   <p class="font-mono text-xs tracking-wider text-muted-foreground uppercase">Cadre 1 · Tes dons</p>
@@ -91,13 +140,23 @@
       </li>
     {/each}
   </ol>
-  <Button href={resolve('/recu/nouveau')} size="lg" class="mt-8 w-full">Ajouter un reçu</Button>
+  {@render addReceipts()}
 {:else}
-  <h1 class="text-6xl">Tes dons</h1>
-  <Button href={resolve('/recu/nouveau')} size="lg" class="mt-6 w-full">Ajouter un reçu</Button>
-  <ul class="mt-6 grid gap-8">
+  {#if owed}
+    <OwedFrame summary={owed} />
+  {:else}
+    <h1 class="text-6xl">Tes dons</h1>
+  {/if}
+  {@render addReceipts()}
+  <ul class="mt-8 grid gap-8">
     {#each recaps as recap (recap.taxYear)}
-      <li><YearSection {recap} ondeclared={() => void declare(recap.taxYear)} /></li>
+      <li>
+        <YearSection
+          {recap}
+          ondeclared={() => void declare(recap.taxYear, true)}
+          onundeclared={() => void declare(recap.taxYear, false)}
+        />
+      </li>
     {/each}
   </ul>
 {/if}

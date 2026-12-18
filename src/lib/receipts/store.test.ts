@@ -2,15 +2,23 @@ import { clear, createStore } from 'idb-keyval'
 import { beforeEach, expect, test } from 'vitest'
 import {
   clearPendingDeletion,
+  deleteDraft,
   deleteReceipt,
   forgetReceipt,
+  getDraft,
   getReceipt,
   listDeclaredYears,
+  listDrafts,
   listPendingDeletions,
+  listPendingYears,
+  clearPendingYears,
+  unmarkDeclared,
   listReceipts,
   markDeclared,
+  saveDraft,
   saveReceipt,
   toStoredFile,
+  type Draft,
   type Receipt,
 } from './store.ts'
 
@@ -64,4 +72,50 @@ test('remembers the receipts deleted here until the other devices hear of it, no
   expect(await listPendingDeletions()).toEqual(['a'])
   await clearPendingDeletion('a')
   expect(await listPendingDeletions()).toEqual([])
+})
+
+const draft = (id: string, createdAt: string): Draft => ({
+  id,
+  fields: { amountCents: 2000 },
+  file: { name: `${id}.pdf`, type: 'application/pdf', bytes: new ArrayBuffer(4) },
+  createdAt,
+})
+
+test('keeps drafts apart from the receipts, oldest first', async () => {
+  await saveDraft(draft('late', '2026-12-18T10:00:01Z'))
+  await saveDraft(draft('early', '2026-12-18T10:00:00Z'))
+  await saveReceipt(receipt)
+  expect((await listDrafts()).map(({ id }) => id)).toEqual(['early', 'late'])
+  expect(await listReceipts()).toEqual([receipt])
+})
+
+test('finds and deletes a draft by its id', async () => {
+  await saveDraft(draft('d1', '2026-12-18T10:00:00Z'))
+  expect(await getDraft('d1')).toMatchObject({ fields: { amountCents: 2000 } })
+  await deleteDraft('d1')
+  expect(await getDraft('d1')).toBeUndefined()
+})
+
+test('undoes a declared year, and remembers both changes until the next sync', async () => {
+  await markDeclared(2024)
+  await markDeclared(2025)
+  await unmarkDeclared(2025)
+  expect(await listDeclaredYears()).toEqual([2024])
+  expect(await listPendingYears()).toEqual({ declared: [2024], undeclared: [2025] })
+  await markDeclared(2025)
+  expect(await listPendingYears()).toEqual({ declared: [2024, 2025], undeclared: [] })
+  await clearPendingYears()
+  expect(await listPendingYears()).toEqual({ declared: [], undeclared: [] })
+})
+
+test('forgets that a year was declared once its last receipt is deleted', async () => {
+  await saveReceipt(receipt)
+  await saveReceipt({ ...receipt, id: 'b' })
+  await markDeclared(2026)
+  await deleteReceipt('a')
+  expect(await listDeclaredYears()).toEqual([2026])
+  await deleteReceipt('b')
+  expect(await listDeclaredYears()).toEqual([])
+  await deleteReceipt('missing')
+  expect(await listPendingDeletions()).toEqual(['a', 'b', 'missing'])
 })

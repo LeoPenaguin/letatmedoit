@@ -10,7 +10,6 @@ Les raccourcis assumés du code portent un commentaire `ponytail:` (`grep -rn "p
 - [ ] **Budget de performance** automatisé (Lighthouse CI ou équivalent), surtout pour Tesseract.js et son modèle.
 - [ ] **Déploiement** sur le VPS depuis les releases, et sauvegardes vers un autre datacenter.
 - [ ] **`FUNDING.yml`** quand le lien Liberapay existera.
-- [ ] **Réduction estimée sur l'accueil** : le thème « Cerfa sur papier » l'a retirée avec les totaux (elle ne reste que dans l'export). À remettre ; le cadrage (`docs/01-cadrage.md`, « Récap de l'année ») la garde comme cible.
 
 ## Accessibilité
 
@@ -27,12 +26,13 @@ Les raccourcis assumés du code portent un commentaire `ponytail:` (`grep -rn "p
 
 ## À surveiller
 
-- **Lecture des reçus, encore absente** : reçus sur plusieurs dons ou plusieurs années, scans de plusieurs pages (seule la première est lue), photos tournées d'un quart de tour (le redressement ne corrige qu'une légère inclinaison), formats d'image que le navigateur ne sait pas ouvrir (HEIC hors Safari). Les tests ne tournent que sur des reçus fictifs : ajouter de vrais reçus anonymisés dès qu'il y en a, chaque reçu mal lu devient un cas de test.
+- **Lecture des reçus, encore absente** : reçus sur plusieurs dons ou plusieurs années (un reçu récapitulatif annuel est daté du dernier jour de la période, avec son total), scans de plus de 3 pages, photos tournées d'un quart de tour (le redressement ne corrige qu'une légère inclinaison), formats d'image que le navigateur ne sait pas ouvrir (HEIC hors Safari). Les tests ne tournent que sur des reçus fictifs : ajouter de vrais reçus anonymisés dès qu'il y en a, chaque reçu mal lu devient un cas de test. Sans eux, les indices de repli (nom d'organisme deviné d'après « Association… » ou « X certifie avoir reçu », seul montant ou seule date du reçu) ne sont pas mesurés.
+- **Brouillons** (plusieurs reçus déposés d'un coup) : gardés sur l'appareil seulement, pas synchronisés ni exportés. Un brouillon commencé sur le téléphone ne se retrouve pas sur l'ordinateur.
 - **Poids de la lecture** : pdf.js environ 1,3 Mo, Tesseract.js environ 4 Mo (cœur 3,9 Mo, modèle français 0,7 Mo). Chargés seulement au premier fichier déposé, mais le service worker met tout en cache dès l'installation (environ 6 Mo) pour lire hors ligne. À revoir avec le budget de performance.
 - **Connexion Google, à essayer pour de vrai** : les tests ne peuvent pas passer par Google. Créer le client OAuth (voir `.env.example`), puis vérifier à la main la création de compte, la liaison avec un compte au même mail et la suppression d'un compte Google.
 - **Synchro, limites connues** : la copie la plus récente d'un reçu gagne en entier (pas de fusion champ par champ si le même reçu change sur deux appareils entre deux synchros) ; elle ne tourne qu'à l'ouverture de l'accueil, rien en arrière-plan ni de nouvel essai automatique hors ligne ; les marques de suppression restent dans `synced_items`. Taille d'un reçu envoyé limitée par `BODY_SIZE_LIMIT` (20 Mo, `Dockerfile`).
 - **CSP** : `script-src` autorise `'wasm-unsafe-eval'`, nécessaire à libsodium (WebAssembly dans la page). Le `eval` JavaScript reste interdit.
 - **Mode sans compte, encore absent** : export .zip et récap PDF, compte à rebours, tutoriel de déclaration.
-- **Interface** : thème « Cerfa sur papier » (encre noire sur papier, bleu électrique pour les actions, jaune fluo pour les repères, cases carrées ; `src/routes/layout.css`). Polices Anton, Archivo et JetBrains Mono servies par l'appli (`static/fonts/`, licence OFL). Sur l'accueil, une fiche par reçu, rangées par année, sans total. Maquettes des pistes écartées gardées hors du dépôt.
+- **Interface** : thème « Cerfa sur papier » (encre noire sur papier, bleu électrique pour les actions, jaune fluo pour les repères, cases carrées ; `src/routes/layout.css`). Polices Anton, Archivo et JetBrains Mono servies par l'appli (`static/fonts/`, licence OFL). Sur l'accueil, le cadre « L'État te doit » (réduction des années encore à déclarer ou à réclamer, total en cases), puis une fiche par reçu, rangées par année. Maquettes des pistes écartées gardées hors du dépôt.
 - **Icône** : provisoire (un « € » blanc sur une case bleue à ombre jaune, en SVG), sans identité visuelle travaillée. Les écrans d'accueil iOS préfèrent une icône PNG (`apple-touch-icon`).
 - **Cadrage** : la partie connexion cite encore lien magique, passkeys et Apple ; décision actuelle dans `CLAUDE.md` (mail + mot de passe, Google).

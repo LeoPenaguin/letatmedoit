@@ -22,7 +22,7 @@ test('adds a receipt without an account and sees what to claim', async ({ page }
 
   await expect(page.getByRole('heading', { level: 2, name: 'Dons 2023' })).toBeVisible()
   await expect(page.getByText("Tu peux encore le réclamer jusqu'au 31 décembre 2026.")).toBeVisible()
-  await expect(page.getByText('7UD', { exact: true })).toBeVisible()
+  await expect(page.getByRole('article').getByText('7UD', { exact: true })).toBeVisible()
 
   await page.getByRole('button', { name: "J'ai déclaré ces dons" }).click()
   await expect(page.getByText('Déclaré. Garde tes reçus en cas de contrôle.')).toBeVisible()
@@ -181,4 +181,30 @@ test('exports the receipts in a .zip, and a recap to print', async ({ page }) =>
   await expect(page.getByRole('button', { name: 'Télécharger mes reçus (.zip)' })).toBeHidden()
   await expect(page.getByRole('link', { name: "L'État me doit" })).toBeHidden()
   await expect(page.getByRole('heading', { level: 3, name: 'Dons 2025' })).toBeVisible()
+})
+
+test('drops several receipts at once, then checks each draft', async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel("Plusieurs reçus d'un coup ?").setInputFiles([
+    {
+      name: 'amis.pdf',
+      mimeType: 'application/pdf',
+      buffer: await readFile('src/test/receipts/cerfa-general-interest.pdf'),
+    },
+    { name: 'abime.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.7') },
+  ])
+  await expect(page.getByText('2 brouillons créés : vérifie-les avant de les enregistrer.')).toBeVisible({
+    timeout: 30_000,
+  })
+  await expect(page.getByRole('heading', { level: 2, name: 'À vérifier (2)' })).toBeVisible()
+  await expectNoWcagViolation(page)
+
+  await page.getByRole('link', { name: 'Association Les Amis du Square' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Vérifie ton reçu' })).toBeVisible()
+  await expectNoWcagViolation(page)
+  await page.getByRole('button', { name: 'Enregistrer' }).click()
+
+  await expect(page.getByRole('heading', { level: 2, name: 'Dons 2026' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 2, name: 'À vérifier (1)' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Organisme à compléter' })).toBeVisible()
 })
