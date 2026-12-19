@@ -5,6 +5,7 @@
   import CalendarPlus from '@lucide/svelte/icons/calendar-plus'
   import Download from '@lucide/svelte/icons/download'
   import MonitorSmartphone from '@lucide/svelte/icons/monitor-smartphone'
+  import PenLine from '@lucide/svelte/icons/pen-line'
   import FileCard from '#lib/components/FileCard.svelte'
   import OwedFrame from '#lib/components/OwedFrame.svelte'
   import ReceiptDrop from '#lib/components/ReceiptDrop.svelte'
@@ -111,8 +112,14 @@
 </svelte:head>
 
 {#snippet addReceipts()}
-  <Button href={resolve('/recu/nouveau')} size="lg" class="mt-8 w-full">Ajouter un reçu</Button>
-  <div class="mt-6"><ReceiptDrop busy={importing} onfiles={(files: File[]) => void dropReceipts(files)} /></div>
+  <div class="mt-10"><ReceiptDrop busy={importing} onfiles={(files: File[]) => void dropReceipts(files)} /></div>
+  <!-- Typed in from what one knows of the donation: the receipt need not be in the app, only kept somewhere. -->
+  <Button href={resolve('/recu/nouveau')} variant="outline" class="mt-6 min-h-14 w-full gap-3">
+    {@render iconTag(PenLine)}Remplir un reçu à la main
+  </Button>
+  <p class="mt-2 text-sm text-muted-foreground">
+    Pas de fichier sous la main ? Tape juste ce qui est écrit sur ton reçu.
+  </p>
   <p role="status" class="mt-2 text-sm">{importStatus}</p>
   {#if data.drafts.length > 0}
     <section aria-labelledby="drafts" class="mt-8 grid gap-3">

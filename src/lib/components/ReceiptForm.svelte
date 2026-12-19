@@ -106,6 +106,12 @@
 <form class="mt-6 grid gap-5" onsubmit={save}>
   <div class="grid gap-2">
     <Label for="file">Ton reçu : photo, PDF ou capture</Label>
+    <!-- Online, receipts are not sent with the return, but the tax office may ask for them (art. 200, 5 of the CGI;
+         BOI-IR-RICI-250-30): the file is optional here, keeping the receipt is not. -->
+    <p id="file-hint" class="text-sm text-muted-foreground">
+      Facultatif : tu peux enregistrer ton don sans fichier. Garde quand même le reçu fiscal que l'organisme t'a envoyé,
+      sur papier ou par mail : c'est lui qu'on peut te demander en cas de contrôle. S'il te manque, demande-le-lui.
+    </p>
     <div
       role="group"
       aria-label="Dépôt du reçu"
@@ -126,7 +132,7 @@
         id="file"
         type="file"
         accept="image/*,application/pdf"
-        aria-describedby="file-current read-status"
+        aria-describedby="file-hint file-current read-status"
         bind:files
         onchange={() => void read()}
       />

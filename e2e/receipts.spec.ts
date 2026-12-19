@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 
 test('adds a receipt without an account and sees what to claim', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('link', { name: 'Ajouter un reçu' }).click()
+  await page.getByRole('link', { name: 'Remplir un reçu à la main' }).click()
   await page.getByLabel('Ton reçu : photo, PDF ou capture').setInputFiles({
     name: 'recu.pdf',
     mimeType: 'application/pdf',
@@ -185,7 +185,7 @@ test('exports the receipts in a .zip, and a recap to print', async ({ page }) =>
 
 test('drops several receipts at once, then checks each draft', async ({ page }) => {
   await page.goto('/')
-  await page.getByLabel("Plusieurs reçus d'un coup").setInputFiles([
+  await page.getByLabel('Ajoute tes reçus').setInputFiles([
     {
       name: 'amis.pdf',
       mimeType: 'application/pdf',
