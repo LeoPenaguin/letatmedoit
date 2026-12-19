@@ -30,7 +30,7 @@
 
 <section aria-labelledby={id} class="grid gap-3">
   <div class="grid gap-1.5">
-    <div class="flex items-end justify-between gap-4 border-b-4 border-foreground pb-2">
+    <div class="wave-b flex items-end justify-between gap-4">
       <h2 {id} class="origin-bottom-left -rotate-1 font-display text-4xl/none font-normal tracking-normal">
         Dons <span class={['rounded-hand px-2', done ? 'bg-muted' : 'bg-accent text-accent-foreground']}>
           {String(recap.taxYear)}

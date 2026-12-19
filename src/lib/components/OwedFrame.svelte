@@ -40,7 +40,7 @@
       C'est une réduction d'impôt : elle baisse ce que tu paies, mais ne te rembourse rien si tu ne paies pas d'impôt.
     </p>
     {#if urgentText}
-      <p class="flex items-center gap-2 border-t-2 border-foreground pt-3 font-mono text-sm font-bold">
+      <p class="wave-t flex items-center gap-2 font-mono text-sm font-bold">
         <Clock aria-hidden="true" class="size-4 shrink-0" />{urgentText}
       </p>
     {/if}
