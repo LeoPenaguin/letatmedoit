@@ -13,6 +13,7 @@ Les raccourcis assumés du code portent un commentaire `ponytail:` (`grep -rn "p
 
 ## Accessibilité
 
+- [ ] **Mur des causes sans pause** (accueil) : contraire au critère WCAG 2.2.2, choix assumé (voir `CLAUDE.md`). À revoir si des personnes s'en plaignent.
 - [ ] **Libellé « [X] Déclaré »** (`src/lib/components/YearSection.svelte`) : les crochets imitent une case cochée, mais un lecteur d'écran les lit tels quels (« crochet X crochet, déclaré »). Garder le visuel et donner un texte simple aux lecteurs d'écran (« Déclaré »).
 
 ## Règles fiscales à vérifier
@@ -33,6 +34,6 @@ Les raccourcis assumés du code portent un commentaire `ponytail:` (`grep -rn "p
 - **Synchro, limites connues** : la copie la plus récente d'un reçu gagne en entier (pas de fusion champ par champ si le même reçu change sur deux appareils entre deux synchros) ; elle ne tourne qu'à l'ouverture de l'accueil, rien en arrière-plan ni de nouvel essai automatique hors ligne ; les marques de suppression restent dans `synced_items`. Taille d'un reçu envoyé limitée par `BODY_SIZE_LIMIT` (20 Mo, `Dockerfile`).
 - **CSP** : `script-src` autorise `'wasm-unsafe-eval'`, nécessaire à libsodium (WebAssembly dans la page). Le `eval` JavaScript reste interdit.
 - **Mode sans compte, encore absent** : export .zip et récap PDF, compte à rebours, tutoriel de déclaration.
-- **Interface** : thème « Cerfa sur papier » (encre noire sur papier, bleu électrique pour les actions, jaune fluo pour les repères, cases carrées ; `src/routes/layout.css`). Polices Anton, Archivo et JetBrains Mono servies par l'appli (`static/fonts/`, licence OFL). Sur l'accueil, le cadre « L'État te doit » (réduction des années encore à déclarer ou à réclamer, total en cases), puis une fiche par reçu, rangées par année. Maquettes des pistes écartées gardées hors du dépôt.
+- **Interface** : thème « Cerfa sur papier » (encre noire sur papier, bleu électrique pour les actions, jaune fluo pour les repères, cases carrées ; `src/routes/layout.css`). Polices Anton, Archivo et JetBrains Mono servies par l'appli (`static/fonts/`, licence OFL). Une règle : ce qui se clique a une ombre dure, un cadre épais, et souvent du bleu ou le chevron « › » ; l'information reste à plat, en encre ; le jaune marque ce qui compte le plus (ce que l'État doit, une échéance). Sur l'accueil, un bloc jaune qui félicite (« Tu as donné… ») et dit combien récupérer sur les années encore à déclarer ou à réclamer, avec l'échéance la plus proche, puis une section par année (sa réduction, quoi faire, ses cases) avec une petite fiche cornée par reçu. Maquettes des pistes écartées gardées hors du dépôt.
 - **Icône** : provisoire (un « € » blanc sur une case bleue à ombre jaune, en SVG), sans identité visuelle travaillée. Les écrans d'accueil iOS préfèrent une icône PNG (`apple-touch-icon`).
 - **Cadrage** : la partie connexion cite encore lien magique, passkeys et Apple ; décision actuelle dans `CLAUDE.md` (mail + mot de passe, Google).

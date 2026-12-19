@@ -2,13 +2,13 @@
   import { onMount } from 'svelte'
   import { refreshAll } from '$app/navigation'
   import { resolve } from '$app/paths'
-  import DraftCard from '#lib/components/DraftCard.svelte'
+  import FileCard from '#lib/components/FileCard.svelte'
   import OwedFrame from '#lib/components/OwedFrame.svelte'
   import ReceiptDrop from '#lib/components/ReceiptDrop.svelte'
   import YearSection from '#lib/components/YearSection.svelte'
   import { Button } from '#lib/components/ui/button/index.ts'
   import { downloadFile } from '#lib/download.ts'
-  import { today } from '#lib/format.ts'
+  import { formatDate, formatEuros, today } from '#lib/format.ts'
   import { remindersCalendar } from '#lib/reminders/calendar.ts'
   import { importFiles } from '#lib/receipts/importFiles.ts'
   import { owedSummary } from '#lib/receipts/owed.ts'
@@ -104,16 +104,24 @@
 
 {#snippet addReceipts()}
   <Button href={resolve('/recu/nouveau')} size="lg" class="mt-8 w-full">Ajouter un reçu</Button>
-  <div class="mt-4"><ReceiptDrop busy={importing} onfiles={(files: File[]) => void dropReceipts(files)} /></div>
+  <div class="mt-6"><ReceiptDrop busy={importing} onfiles={(files: File[]) => void dropReceipts(files)} /></div>
   <p role="status" class="mt-2 text-sm">{importStatus}</p>
   {#if data.drafts.length > 0}
-    <section aria-labelledby="drafts" class="mt-6 grid gap-3">
+    <section aria-labelledby="drafts" class="mt-8 grid gap-3">
       <h2 id="drafts" class="border-b-2 border-foreground pb-2 text-base">
         {`À vérifier (${String(data.drafts.length)})`}
       </h2>
-      <ul class="grid gap-3">
-        {#each data.drafts as draft (draft.id)}
-          <li><DraftCard {draft} /></li>
+      <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3">
+        {#each data.drafts as { id, fields, file } (id)}
+          <li>
+            <FileCard
+              dashed
+              href={resolve('/recu/brouillon/[id]', { id })}
+              title={fields.organization ?? 'Organisme à compléter'}
+              detail={`${file.name} · ${fields.date ? `don du ${formatDate(fields.date)}` : 'date à compléter'}`}
+              aside={fields.amountCents === undefined ? '? €' : formatEuros(fields.amountCents)}
+            />
+          </li>
         {/each}
       </ul>
     </section>
@@ -129,7 +137,7 @@
       <li class="flex gap-3">
         <span
           aria-hidden="true"
-          class="grid size-9 shrink-0 place-items-center bg-primary font-mono text-sm font-extrabold text-primary-foreground"
+          class="grid size-9 shrink-0 place-items-center bg-foreground font-mono text-sm font-extrabold text-background"
         >
           {`0${String(index + 1)}`}
         </span>
@@ -148,7 +156,7 @@
     <h1 class="text-6xl">Tes dons</h1>
   {/if}
   {@render addReceipts()}
-  <ul class="mt-8 grid gap-8">
+  <ul class="mt-10 grid gap-10">
     {#each recaps as recap (recap.taxYear)}
       <li>
         <YearSection
@@ -160,7 +168,7 @@
     {/each}
   </ul>
 {/if}
-<section class="mt-10 grid gap-3" aria-label="Rappels">
+<section class="mt-12 grid gap-2 border-t-2 border-foreground pt-6" aria-label="Rappels">
   <Button variant="outline" onclick={addReminders}>Ajouter les rappels à mon calendrier</Button>
   <p class="text-sm text-muted-foreground">
     Le 15 décembre pour tes derniers dons de l'année, le 10 avril pour ta déclaration. Chaque année.
@@ -168,9 +176,9 @@
   <p role="status" class="text-sm">{remindersStatus}</p>
 </section>
 {#if recaps.length > 0}
-  <Button href={resolve('/export')} variant="ghost" class="mt-2 w-full">Exporter mes reçus</Button>
+  <Button href={resolve('/export')} variant="outline" class="mt-4 w-full">Exporter mes reçus</Button>
 {/if}
-<section class="mt-10 grid gap-3 border-t-2 border-foreground pt-6" aria-label="Ton compte">
+<section class="mt-6 grid gap-2" aria-label="Ton compte">
   <p role="status" class="text-sm">{syncStatus}</p>
   {#if data.email}
     {#if !accountKey}

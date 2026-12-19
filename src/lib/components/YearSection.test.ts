@@ -23,22 +23,40 @@ const recap: YearRecap = {
   ],
 }
 
-test('says what to do with the year, with no totals', async () => {
+test('says what the year takes off the tax, what to do and in which box', async () => {
   await render(YearSection, { props: { recap, ondeclared: vi.fn(), onundeclared: vi.fn() } })
   await expect.element(page.getByRole('heading', { level: 2, name: 'Dons 2023' })).toBeVisible()
+  await expect.element(page.getByText('99,00 €')).toBeVisible()
+  await expect.element(page.getByText('de réduction')).toBeVisible()
   await expect.element(page.getByText(recap.message)).toBeVisible()
+  await expect.element(page.getByText('Case 7UF', { exact: true })).toBeVisible()
   await expect
     .element(page.getByRole('link', { name: 'Comment faire, pas à pas' }))
     .toHaveAttribute('href', '/annee/2023')
-  await expect.element(page.getByText('150,00 €')).not.toBeInTheDocument()
 })
 
-test('shows one card per receipt, each leading to its correction', async () => {
+test('lists every box of a year that has several', async () => {
+  const boxes = [
+    { box: '7UD', amountCents: 5000 },
+    { box: '7UF', amountCents: 10_000 },
+  ]
+  await render(YearSection, {
+    props: {
+      recap: { ...recap, result: { boxes, reductionCents: 9000, carryOverCents: 0 } },
+      ondeclared: vi.fn(),
+      onundeclared: vi.fn(),
+    },
+  })
+  await expect.element(page.getByText('Cases 7UD, 7UF')).toBeVisible()
+})
+
+test('shows one line per receipt, each leading to its correction', async () => {
   await render(YearSection, { props: { recap, ondeclared: vi.fn(), onundeclared: vi.fn() } })
   await expect.element(page.getByRole('link', { name: 'Croix-Rouge' })).toHaveAttribute('href', '/recu/r2')
   expect(page.getByRole('heading', { level: 3 }).elements()).toHaveLength(2)
   await expect.element(page.getByRole('link', { name: 'WWF' })).toHaveAttribute('href', '/recu/r1')
-  await expect.element(page.getByText('À réclamer').first()).toBeVisible()
+  await expect.element(page.getByText('Don du 2 novembre 2023')).toBeVisible()
+  await expect.element(page.getByText('100,00 €')).toBeVisible()
 })
 
 test('calls back when the year is declared', async () => {
@@ -52,10 +70,23 @@ test('has nothing to do once declared', async () => {
   await render(YearSection, {
     props: { recap: { ...recap, status: 'declared' }, ondeclared: vi.fn(), onundeclared: vi.fn() },
   })
-  await expect.element(page.getByText('[X] Déclaré').first()).toBeVisible()
-  await expect.element(page.getByText('7UF')).not.toBeInTheDocument()
+  await expect.element(page.getByText('99,00 €')).toBeVisible()
+  await expect.element(page.getByText('Case 7UF')).not.toBeInTheDocument()
   await expect.element(page.getByRole('link', { name: 'Comment faire, pas à pas' })).not.toBeInTheDocument()
   await expect.element(page.getByRole('button', { name: "J'ai déclaré ces dons" })).not.toBeInTheDocument()
+})
+
+test('keeps the receipts of a year too late, without reduction nor box', async () => {
+  await render(YearSection, {
+    props: {
+      recap: { ...recap, status: 'tooLate', result: undefined },
+      ondeclared: vi.fn(),
+      onundeclared: vi.fn(),
+    },
+  })
+  await expect.element(page.getByRole('link', { name: 'WWF' })).toBeVisible()
+  await expect.element(page.getByText(/de réduction/u)).not.toBeInTheDocument()
+  await expect.element(page.getByText(/^Cases? /u)).not.toBeInTheDocument()
 })
 
 test('shows how many days are left', async () => {

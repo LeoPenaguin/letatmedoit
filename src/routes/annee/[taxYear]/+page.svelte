@@ -23,7 +23,7 @@
     Remplis ces cases :
     <ul class="my-3 flex flex-wrap gap-2">
       {#each data.result.boxes as { box, amountCents } (box)}
-        <li class="bg-primary px-3 py-1.5 font-mono font-extrabold text-primary-foreground">
+        <li class="bg-muted px-3 py-1.5 font-mono font-extrabold">
           {`Case ${box} : ${formatEuros(amountCents)}`}
         </li>
       {/each}
@@ -41,7 +41,9 @@
 <h1 class="text-5xl sm:text-6xl">{`Déclarer tes dons ${year}, pas à pas`}</h1>
 <p class="mt-4 font-mono text-sm">{data.recap.message}</p>
 
-<ol class="mt-6 grid list-[decimal-leading-zero] gap-4 pl-8 marker:font-mono marker:font-extrabold marker:text-primary">
+<ol
+  class="mt-6 grid list-[decimal-leading-zero] gap-4 pl-8 marker:font-mono marker:font-extrabold marker:text-foreground"
+>
   {#if route === 'declaration'}
     <li>Connecte-toi à ton espace particulier sur impots.gouv.fr et ouvre ta déclaration de revenus en ligne.</li>
     {@render boxSteps()}

@@ -1,109 +1,48 @@
 <script lang="ts">
+  import Clock from '@lucide/svelte/icons/clock'
   import { formatEuros } from '#lib/format.ts'
   import type { OwedSummary } from '#lib/receipts/owed.ts'
-  import type { TaxYearStatus } from '#lib/tax/status.ts'
 
-  // The top of the home screen, as the stub of a tax form: what each open year takes off the tax, and the total.
+  // The top of the home screen, the good news on a yellow block: what was given, what comes back, the next deadline.
   let { summary }: { summary: OwedSummary } = $props()
 
-  const TO_DO: Partial<Record<TaxYearStatus, string>> = {
-    ongoing: 'Déclarer',
-    toDeclare: 'Déclarer',
-    claimable: 'Réclamer',
-  }
-  // Each figure of the total in its own box, as on a Cerfa; the comma, spaces and euro sign stand outside.
-  const characters = $derived(
-    Array.from(formatEuros(summary.totalCents), (character) => character).map((character, index) => ({
-      character,
-      index,
-      figure: /\d/u.test(character),
-    })),
-  )
   const urgentText = $derived(
     summary.urgent &&
       `${summary.urgent.status === 'claimable' ? 'Réclamer' : 'Déclarer'} ${String(summary.urgent.taxYear)} : ${summary.urgent.countdown.charAt(0).toLowerCase()}${summary.urgent.countdown.slice(1)}`,
   )
 </script>
 
-<section aria-labelledby="owed-title" class="border-2 border-foreground bg-card">
-  <p
-    class="flex justify-between bg-foreground px-3 py-2 font-mono text-xs font-extrabold tracking-wider text-background uppercase"
+<!-- Right under the causes wall (-mt-6 undoes the header's margin). The yellow runs the whole width of the screen; inside, the same padding as the page's, so the text stays where it
+     was, in the middle column. -->
+<section
+  aria-labelledby="owed-title"
+  class="relative left-1/2 -mt-6 w-dvw -translate-x-1/2 overflow-hidden bg-accent py-5 text-accent-foreground"
+>
+  <div
+    class="relative mx-auto grid max-w-xl gap-3 pr-[calc(max(env(safe-area-inset-right),1.5rem)+1.25rem)] pl-[calc(max(env(safe-area-inset-left),1.5rem)+1.25rem)]"
   >
-    <span>Cadre 0</span><span>Récapitulatif</span>
-  </p>
-  <div class="grid gap-1.5 px-3 pt-3.5 pb-3">
-    <h1 id="owed-title" class="text-5xl text-foreground" style:text-shadow="none">L'État te doit</h1>
-    <p class="text-sm text-muted-foreground">
-      Ce que tes dons retirent de tes impôts, pour les années encore ouvertes.
+    <!-- The big lines in the tags' font, each a little tilted its own way, like hand-stuck tags. -->
+    <h1 id="owed-title" class="text-4xl" style:rotate="-1.5deg">{`Tu as donné ${formatEuros(summary.givenCents)}.`}</h1>
+    <p class="font-display text-2xl uppercase" style:rotate="1deg">C'est vraiment génial ! Et tu peux en récupérer</p>
+    <!-- Behind the amount, centred on it: a huge 👍, a silhouette in a yellow barely turned to orange (a transparent
+         emoji casting a coloured shadow), cut by the top and bottom edges of the block. Its -z-10 puts it
+         under every line of the block: nothing between it and the section (a stacking context, translated) may make one. -->
+    <p class="relative w-fit font-display text-8xl/none">
+      <span
+        aria-hidden="true"
+        class="absolute top-1/2 left-1/2 -z-10 -translate-1/2 -rotate-12 text-[24rem]/none text-transparent select-none [text-shadow:0_0_0_oklch(from_var(--accent)_calc(l-0.03)_c_calc(h-12))]"
+      >
+        👍
+      </span><span class="inline-block" style:rotate="-2deg">{formatEuros(summary.totalCents)}</span>
     </p>
+    <p class="font-display text-2xl uppercase" style:rotate="0.5deg">sur tes impôts.</p>
+    <p class="text-sm">
+      C'est une réduction d'impôt : elle baisse ce que tu paies, mais ne te rembourse rien si tu ne paies pas d'impôt.
+    </p>
+    {#if urgentText}
+      <p class="flex items-center gap-2 border-t-2 border-foreground pt-3 font-mono text-sm font-bold">
+        <Clock aria-hidden="true" class="size-4 shrink-0" />{urgentText}
+      </p>
+    {/if}
   </div>
-  <table class="w-full border-collapse font-mono text-xs">
-    <thead>
-      <tr class="text-[0.65rem] tracking-wider text-muted-foreground uppercase">
-        <th scope="col" class="border-y-2 border-b border-foreground px-3 py-1.5 text-left">Année</th>
-        <th scope="col" class="border-y-2 border-b border-foreground px-1 py-1.5 text-left">À faire</th>
-        <th scope="col" class="border-y-2 border-b border-foreground px-1 py-1.5 text-left">Case</th>
-        <th scope="col" class="border-y-2 border-b border-foreground px-3 py-1.5 text-right">Réduction</th>
-      </tr>
-    </thead>
-    <tbody>
-      {#each summary.years as year (year.taxYear)}
-        {@const toDo = TO_DO[year.status]}
-        <tr class={['border-b border-dashed border-foreground', !toDo && 'text-muted-foreground']}>
-          <th scope="row" class={['px-3 py-2.5 text-left', toDo ? 'font-extrabold' : 'font-normal']}>
-            {String(year.taxYear)}
-          </th>
-          {#if toDo}
-            <td class="px-1 py-2.5">
-              <span
-                class={[
-                  'border-2 border-foreground px-1 font-extrabold uppercase',
-                  year.status === 'claimable' && 'bg-accent text-accent-foreground',
-                ]}
-              >
-                {toDo}
-              </span>
-            </td>
-            <td class="px-1 py-2.5">
-              <span class="flex flex-wrap gap-1">
-                {#each year.boxes as box (box)}
-                  <span class="bg-primary px-1 py-0.5 font-extrabold text-primary-foreground">{box}</span>
-                {/each}
-              </span>
-            </td>
-            <td class="px-3 py-2.5 text-right font-extrabold">{formatEuros(year.reductionCents)}</td>
-          {:else}
-            <td colspan="2" class="px-1 py-2.5 uppercase"><span aria-hidden="true">[X]&nbsp;</span>Déclaré</td>
-            <td class="px-3 py-2.5 text-right line-through">{formatEuros(year.reductionCents)}</td>
-          {/if}
-        </tr>
-      {/each}
-    </tbody>
-  </table>
-  <p class="flex items-center justify-between gap-3 px-3 py-3.5">
-    <span class="font-mono text-xs font-extrabold uppercase">Total</span>
-    <span class="sr-only">{formatEuros(summary.totalCents)}</span>
-    <span aria-hidden="true" class="flex gap-0.5 font-display text-3xl text-primary">
-      {#each characters as { character, index, figure } (index)}
-        <span
-          class={[
-            'grid h-11 place-items-center',
-            figure ? 'w-7.5 border-2 border-foreground bg-background' : 'min-w-2 text-foreground',
-          ]}
-        >
-          {character}
-        </span>
-      {/each}
-    </span>
-  </p>
-  {#if urgentText}
-    <p
-      class="border-t-2 border-foreground bg-accent px-3 py-2.5 font-mono text-xs font-extrabold text-accent-foreground"
-    >
-      {urgentText}
-    </p>
-  {/if}
 </section>
-<p class="mt-2 text-xs text-muted-foreground">
-  Une réduction d'impôt : elle baisse ce que tu paies, elle ne te rembourse rien si tu ne paies pas d'impôt.
-</p>

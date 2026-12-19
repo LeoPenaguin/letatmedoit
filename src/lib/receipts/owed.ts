@@ -1,19 +1,17 @@
-// What the State owes: the tax reduction of each year that can still be declared or claimed, and their total.
-// A declared year is listed apart, out of the total: its money is already on its way.
+// What the State owes: what was given in the years that can still be declared or claimed, the tax reduction it brings,
+// and the deadline that comes first. Each year says its own reduction in its section: here, only the total.
+import type { TaxYearResult } from '#lib/tax/compute.ts'
 import { claimDeadline, declarationDeadline } from '#lib/tax/rules/index.ts'
 import type { TaxYearStatus } from '#lib/tax/status.ts'
 import type { YearRecap } from './recap.ts'
 
-export type OwedYear = { taxYear: number; status: TaxYearStatus; boxes: string[]; reductionCents: number }
-
 export type OwedSummary = {
-  years: OwedYear[] // most recent first, like the recap
-  totalCents: number // of the open years only
+  givenCents: number
+  totalCents: number
   urgent?: { taxYear: number; status: TaxYearStatus; countdown: string } // the open year whose deadline comes first
 }
 
 const OPEN: TaxYearStatus[] = ['ongoing', 'toDeclare', 'claimable']
-const SHOWN: TaxYearStatus[] = [...OPEN, 'declared']
 
 const deadlineOf = ({ taxYear, status }: { taxYear: number; status: TaxYearStatus }) =>
   status === 'claimable' ? claimDeadline(taxYear) : declarationDeadline(taxYear)
@@ -25,18 +23,15 @@ function findUrgent(recaps: YearRecap[]): OwedSummary['urgent'] {
     .at(0)
 }
 
-// Undefined when there is nothing to show: no year with a reduction left to get or already asked for.
+// Undefined when no year is left to declare or claim.
 export function owedSummary(recaps: YearRecap[]): OwedSummary | undefined {
-  const years = recaps.flatMap(({ taxYear, status, result }) =>
-    result && SHOWN.includes(status)
-      ? [{ taxYear, status, boxes: result.boxes.map(({ box }) => box), reductionCents: result.reductionCents }]
-      : [],
+  const open = recaps.filter(
+    (recap): recap is YearRecap & { result: TaxYearResult } => Boolean(recap.result) && OPEN.includes(recap.status),
   )
-  if (!years.length) return undefined
-  const open = years.filter(({ status }) => OPEN.includes(status))
+  if (!open.length) return undefined
   return {
-    years,
-    totalCents: open.reduce((total, { reductionCents }) => total + reductionCents, 0),
-    urgent: findUrgent(recaps.filter(({ status }) => OPEN.includes(status))),
+    givenCents: open.reduce((total, { totalCents }) => total + totalCents, 0),
+    totalCents: open.reduce((total, { result }) => total + result.reductionCents, 0),
+    urgent: findUrgent(open),
   }
 }

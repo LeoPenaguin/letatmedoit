@@ -26,8 +26,10 @@
 }
 
 /*
- * « Cerfa on paper »: a tax form turned poster. Black ink on paper, square boxes with thick borders,
- * electric blue for actions, fluo yellow for highlights and hard shadows, condensed display titles.
+ * « Cerfa on paper »: a tax form turned poster. Black ink on paper, condensed display titles.
+ * One rule keeps it readable: what can be clicked has a hard ink shadow (it sinks into it when pressed), a thick
+ * border, and often electric blue or the « › » chevron (a receipt is a small sheet of paper with a dog-ear); information is plain ink, never boxed. Fluo yellow marks
+ * what matters most (what the State owes, a deadline) and hovered controls.
  * Every text pair keeps WCAG AA contrast (axe checks it): yellow always carries black ink.
  */
 :root {
@@ -91,12 +93,12 @@
     @apply border-border outline-ring;
   }
   body {
-    @apply bg-background text-foreground antialiased;
+    /* clip: the full-bleed home header is exactly the screen wide, the scrollbar must not make it scroll sideways. */
+    @apply overflow-x-clip bg-background text-foreground antialiased;
   }
-  /* Titles: condensed poster capitals, in blue with a yellow offset print. */
+  /* Titles: condensed poster capitals, in ink: blue is for what can be clicked. */
   h1 {
-    @apply font-display leading-[0.9] font-normal text-balance text-primary uppercase;
-    text-shadow: 3px 3px 0 var(--accent);
+    @apply font-display leading-[0.9] font-normal text-balance uppercase;
   }
   /* Section titles: the form's own voice, mono capitals. */
   h2,
@@ -112,10 +114,5 @@
   }
   :focus-visible {
     @apply outline-3 outline-offset-3;
-  }
-  @media print {
-    h1 {
-      text-shadow: none;
-    }
   }
 }
