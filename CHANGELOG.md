@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.3.0](https://github.com/LeoPenaguin/letatmedoit/compare/v0.2.0...v0.3.0) (2026-12-19)
+
+
+### Features
+
+* **reader:** drop a receipt on the form, or take a photo on a phone ([#22](https://github.com/LeoPenaguin/letatmedoit/issues/22)) ([1a7f121](https://github.com/LeoPenaguin/letatmedoit/commit/1a7f1214c310ae786f3eef2699939f43e97c90e8))
+* **receipts:** count the days left to declare or claim ([#20](https://github.com/LeoPenaguin/letatmedoit/issues/20)) ([fcffb80](https://github.com/LeoPenaguin/letatmedoit/commit/fcffb801cfa41e419cdc5820359808b5fae650bd))
+* **receipts:** drop many receipts at once, each one a draft to check ([#28](https://github.com/LeoPenaguin/letatmedoit/issues/28)) ([a6e40c5](https://github.com/LeoPenaguin/letatmedoit/commit/a6e40c57cdb3f037a54617b322459361085e874b))
+* **receipts:** export every receipt in a .zip and print the recap ([#23](https://github.com/LeoPenaguin/letatmedoit/issues/23)) ([fe18fe7](https://github.com/LeoPenaguin/letatmedoit/commit/fe18fe7969e65dbbf2399078ae64cdbfd8448faa))
+* **tax:** guide the declaration or the claim of a year, step by step ([#25](https://github.com/LeoPenaguin/letatmedoit/issues/25)) ([c6ceee1](https://github.com/LeoPenaguin/letatmedoit/commit/c6ceee1374a0125907b06cd4ac072054ff1b5305))
+* **ui:** add a top bar, explain the app on the empty home and use a green theme ([#19](https://github.com/LeoPenaguin/letatmedoit/issues/19)) ([a9308e8](https://github.com/LeoPenaguin/letatmedoit/commit/a9308e8230368564d912b6d8062f494cbad5cad6))
+* **ui:** add yearly reminders to the calendar ([#21](https://github.com/LeoPenaguin/letatmedoit/issues/21)) ([e9526b6](https://github.com/LeoPenaguin/letatmedoit/commit/e9526b616d1988510ddc2a4be5317db654b62bf6))
+* **ui:** make the home screen louder, with the causes wall and the site bar among its tags ([#29](https://github.com/LeoPenaguin/letatmedoit/issues/29)) ([5871706](https://github.com/LeoPenaguin/letatmedoit/commit/587170682f42cefbea25fc559eec52a7dfb2e8e6))
+* **ui:** restyle the app as a paper tax form, with one card per receipt ([#27](https://github.com/LeoPenaguin/letatmedoit/issues/27)) ([c0aaa93](https://github.com/LeoPenaguin/letatmedoit/commit/c0aaa93a0a3552a01f78d437961572f72b5163b4))
+
 ## [0.2.0](https://github.com/LeoPenaguin/letatmedoit/compare/v0.1.0...v0.2.0) (2026-12-15)
 
 
