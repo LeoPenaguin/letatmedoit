@@ -89,6 +89,12 @@
   --shadow-pop: 5px 5px 0 0 var(--accent);
 }
 
+/* The hand-drawn pill of the causes wall, brought down to the rest of the app on what can be clicked: the same
+   family as the tags, a calmer shape. */
+@utility rounded-hand {
+  border-radius: 16px 9px 18px 8px / 9px 18px 8px 16px;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring;

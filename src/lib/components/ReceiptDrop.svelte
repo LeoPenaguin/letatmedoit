@@ -41,7 +41,7 @@
   />
   <label
     for="receipt-files"
-    class="inline-flex min-h-12 w-full cursor-pointer items-center justify-center border-2 border-foreground bg-card px-4 py-2 text-center font-mono text-sm/tight font-bold tracking-wide uppercase select-none hover:bg-accent hover:text-accent-foreground shadow-hard active:translate-1 active:shadow-none peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-disabled:pointer-events-none peer-disabled:opacity-50"
+    class="inline-flex min-h-12 w-full cursor-pointer items-center justify-center border-2 border-foreground bg-card px-4 py-2 text-center font-mono text-sm/tight font-bold tracking-wide uppercase select-none hover:bg-accent hover:text-accent-foreground rounded-hand shadow-hard active:translate-1 active:shadow-none peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-disabled:pointer-events-none peer-disabled:opacity-50"
   >
     Plusieurs reçus d'un coup
   </label>
