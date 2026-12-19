@@ -111,7 +111,9 @@
       <h2 id="drafts" class="border-b-2 border-foreground pb-2 text-base">
         {`À vérifier (${String(data.drafts.length)})`}
       </h2>
-      <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3">
+      <ul
+        class="grid grid-cols-2 gap-4 sm:grid-cols-3 [&>li:nth-child(3n)]:rotate-[-0.4deg] [&>li:nth-child(3n+1)]:-rotate-1 [&>li:nth-child(3n+2)]:rotate-[0.7deg]"
+      >
         {#each data.drafts as { id, fields, file } (id)}
           <li>
             <FileCard

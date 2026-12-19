@@ -6,7 +6,7 @@
 	// Square boxes of the form with a hard shadow, the mark of what can be clicked: they sink into it when pressed. ghost
 	// and link read as blue links, never as plain text. The large size is the poster call to action.
 	export const buttonVariants = tv({
-		base: "aria-invalid:border-destructive rounded-none border-2 text-center font-mono leading-tight font-bold tracking-wide uppercase transition-[translate,box-shadow,background-color,color] duration-100 [&_svg:not([class*='size-'])]:size-4 group/button inline-flex shrink-0 items-center justify-center select-none disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+		base: "aria-invalid:border-destructive border-2 text-center font-mono leading-tight font-bold tracking-wide uppercase transition-[translate,box-shadow,background-color,color] duration-100 [&_svg:not([class*='size-'])]:size-4 group/button inline-flex shrink-0 items-center justify-center select-none disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
 		variants: {
 			variant: {
 				default: "border-primary bg-primary text-primary-foreground hover:border-foreground hover:bg-foreground",
@@ -20,7 +20,7 @@
 				default: "min-h-12 gap-2 px-4 py-2 text-sm",
 				xs: "min-h-7 gap-1 px-2 py-0.5 text-xs [&_svg:not([class*='size-'])]:size-3",
 				sm: "min-h-10 gap-1.5 px-3 py-1 text-xs",
-				lg: "min-h-14 gap-2 px-6 py-2 font-display text-2xl font-normal tracking-normal shadow-pop active:translate-x-[5px] active:translate-y-[5px] active:shadow-none",
+				lg: "min-h-14 gap-2 rounded-hand px-6 py-2 font-display text-2xl font-normal tracking-normal shadow-pop active:translate-x-[5px] active:translate-y-[5px] active:shadow-none",
 				icon: "size-12",
 				"icon-xs": "size-7 [&_svg:not([class*='size-'])]:size-3",
 				"icon-sm": "size-10",
@@ -32,7 +32,7 @@
 			{
 				variant: ["default", "outline", "secondary", "destructive"],
 				size: ["default", "xs", "sm", "icon", "icon-xs", "icon-sm", "icon-lg"],
-				class: "shadow-hard active:translate-x-1 active:translate-y-1 active:shadow-none",
+				class: "rounded-hand shadow-hard active:translate-x-1 active:translate-y-1 active:shadow-none",
 			},
 		],
 		defaultVariants: {
