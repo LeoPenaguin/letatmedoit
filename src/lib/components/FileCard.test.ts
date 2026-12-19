@@ -13,9 +13,21 @@ test('opens what it shows, named after its title', async () => {
   await expect.element(page.getByText('150,00 €')).toBeVisible()
 })
 
-test('draws a draft in dashes, and greys out an archived sheet', async () => {
+test('draws a draft in dashes, and greys out an archived one', async () => {
   await render(FileCard, { props: { ...props, dashed: true, muted: true } })
-  const sheet = page.getByRole('article').element().firstElementChild
-  expect(sheet?.className).toContain('repeating-linear-gradient')
-  expect(sheet?.firstElementChild).toHaveClass('text-muted-foreground')
+  const tag = page.getByRole('article')
+  await expect.element(tag).toHaveClass('border-dashed')
+  await expect.element(tag).toHaveClass('text-muted-foreground')
+})
+
+test('gives each tag its own corners, the same at every visit', async () => {
+  await render(FileCard, { props })
+  await render(FileCard, { props: { ...props, title: 'Médecins Sans Frontières' } })
+  await render(FileCard, { props })
+  const [first, other, again] = page
+    .getByRole('article')
+    .elements()
+    .map((tag) => getComputedStyle(tag).borderRadius)
+  expect(first).not.toBe(other)
+  expect(again).toBe(first)
 })

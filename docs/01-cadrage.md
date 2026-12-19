@@ -36,6 +36,8 @@ Recherche faite le 13 décembre 2026, non exhaustive.
 
 **Une appli de gauche, et qui le dit.** Elle met en avant des causes de gauche (antifascisme, paix, lutte contre la faim, contre le racisme, l'antisémitisme et toutes les discriminations…), en tags qui entourent la barre du site en haut de l'accueil, sur toute la largeur (`src/lib/components/CausesWall.svelte`). Elle ne veut pas servir à financer des organisations d'extrême droite ou de droite : la manière de l'éviter reste à décider (voir « Questions ouvertes »).
 
+**Trouvable, sans rien exposer.** Seul l'accueil est référencé (description, Open Graph, données structurées, texte lisible sans JavaScript dans `src/app.html`) ; les écrans d'une personne (compte, reçus, années, export) sont exclus des moteurs de recherche par `static/robots.txt`.
+
 ## Parcours utilisateur
 
 1. **Je me connecte**, par le moyen de mon choix.

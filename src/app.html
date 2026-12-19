@@ -6,12 +6,51 @@
     <meta name="text-scale" content="scale" />
     <meta name="theme-color" content="#f2ece0" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- What search engines and link previews show. The app renders in the browser only (ssr = false), so this and the
+         <noscript> below are all a crawler without JavaScript sees. -->
+    <meta
+      name="description"
+      content="Dépose tes reçus de dons : on te dit quoi déclarer sur impots.gouv, dans quelle case, et ce que tu peux encore réclamer. Gratuit."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="L'État me doit" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:title" content="L'État me doit : récupère l'argent de tes dons" />
+    <meta
+      property="og:description"
+      content="Dépose tes reçus de dons : on te dit quoi déclarer, dans quelle case, et ce que tu peux encore réclamer."
+    />
+    <meta name="twitter:card" content="summary" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "L'État me doit",
+        "description": "Lit tes reçus fiscaux de dons, les range par année et te dit quoi déclarer sur impots.gouv, dans quelle case, et si un don oublié peut encore être réclamé.",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Web",
+        "inLanguage": "fr",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+      }
+    </script>
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     %sveltekit.head%
   </head>
   <!-- Data only on tap: pages read the device (IndexedDB) and the session, which change outside SvelteKit; a load
        preloaded on hover is reused by the next goto() and shows what was there before (a deleted account, an old receipt). -->
   <body data-sveltekit-preload-data="tap" data-sveltekit-preload-code="hover">
+    <noscript>
+      <main style="max-width: 36rem; margin: 2rem auto; padding: 0 1.5rem; font-family: sans-serif">
+        <h1>L'État me doit</h1>
+        <p>
+          Dépose tes reçus fiscaux de dons : l'appli les lit, les range par année et te dit quoi déclarer sur
+          impots.gouv, dans quelle case, et si un don oublié peut encore être réclamé. Gratuit et open source ; tes
+          reçus restent chiffrés, personne d'autre que toi ne peut les lire.
+        </p>
+        <p>Elle a besoin de JavaScript pour fonctionner : active-le pour l'utiliser.</p>
+      </main>
+    </noscript>
     <div style="display: contents">%sveltekit.body%</div>
   </body>
 </html>

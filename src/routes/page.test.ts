@@ -41,7 +41,9 @@ test('explains the app in three steps before the first receipt', async () => {
   for (const step of ['Dépose ton reçu', 'On le lit pour toi', 'On te dit quoi déclarer']) {
     await expect.element(page.getByText(step)).toBeVisible()
   }
-  await expect.element(page.getByRole('link', { name: 'Ajouter un reçu' })).toHaveAttribute('href', '/recu/nouveau')
+  await expect
+    .element(page.getByRole('link', { name: 'Remplir un reçu à la main' }))
+    .toHaveAttribute('href', '/recu/nouveau')
 })
 
 test('shows the receipts year by year, one card each', async () => {
@@ -139,7 +141,7 @@ test('leads to the export once there are receipts', async () => {
 const pdfs = (count: number) =>
   Array.from({ length: count }, (_, index) => new File(['%PDF'], `${String(index)}.pdf`, { type: 'application/pdf' }))
 const dropZoneStatus = () => page.getByRole('status').first()
-const chooseFiles = (files: File[]) => userEvent.upload(page.getByLabelText("Plusieurs reçus d'un coup"), files)
+const chooseFiles = (files: File[]) => userEvent.upload(page.getByLabelText('Ajoute tes reçus'), files)
 
 test('turns the files chosen at once into drafts, saying how far it got', async () => {
   let finish: () => void = () => undefined
@@ -151,7 +153,7 @@ test('turns the files chosen at once into drafts, saying how far it got', async 
   await renderEmpty()
   await chooseFiles(pdfs(3))
   await expect.element(dropZoneStatus()).toHaveTextContent('Je lis tes reçus : 2 sur 3…')
-  await expect.element(page.getByLabelText("Plusieurs reçus d'un coup")).toBeDisabled()
+  await expect.element(page.getByLabelText('Ajoute tes reçus')).toBeDisabled()
   finish()
   await expect
     .element(dropZoneStatus())
