@@ -23,7 +23,7 @@
   >
     <!-- The big lines in the tags' font, each a little tilted its own way, like hand-stuck tags. -->
     <h1 id="owed-title" class="text-4xl" style:rotate="-1.5deg">{`Tu as donné ${formatEuros(summary.givenCents)}.`}</h1>
-    <p class="font-display text-2xl uppercase" style:rotate="1deg">C'est vraiment génial ! Et tu peux en récupérer</p>
+    <p class="font-display text-2xl uppercase" style:rotate="1deg">Ça compte. Et tu peux en récupérer</p>
     <!-- Behind the amount, centred on it: a huge 👍, a silhouette in a yellow barely turned to orange (a transparent
          emoji casting a coloured shadow), cut by the top and bottom edges of the block. Its -z-10 puts it
          under every line of the block: nothing between it and the section (a stacking context, translated) may make one. -->

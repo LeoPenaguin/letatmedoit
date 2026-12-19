@@ -35,22 +35,23 @@
 :root {
   --radius: 0rem;
   --background: #f2ece0;
-  --foreground: #141414;
-  --card: #ffffff;
-  --card-foreground: #141414;
-  --popover: #ffffff;
-  --popover-foreground: #141414;
+  /* Warm charcoal ink and off-white sheets rather than pure black and white: still far above AA, less harsh. */
+  --foreground: #2b2824;
+  --card: #fbf8f1;
+  --card-foreground: #2b2824;
+  --popover: #fbf8f1;
+  --popover-foreground: #2b2824;
   --primary: #1d3bff;
   --primary-foreground: #ffffff;
   --secondary: #ffd400;
-  --secondary-foreground: #141414;
+  --secondary-foreground: #2b2824;
   --muted: #e6dfcf;
   --muted-foreground: #4a463e;
   --accent: #ffd400;
-  --accent-foreground: #141414;
+  --accent-foreground: #2b2824;
   --destructive: #c4210f; /* white text on it and red text on the paper both keep WCAG AA */
-  --border: #141414;
-  --input: #141414;
+  --border: #3d3933;
+  --input: #3d3933;
   --ring: #1d3bff;
 }
 
