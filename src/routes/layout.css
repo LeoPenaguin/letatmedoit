@@ -89,6 +89,51 @@
   --shadow-pop: 5px 5px 0 0 var(--accent);
 }
 
+/* The hand-drawn pill of the causes wall, brought down to the rest of the app on what can be clicked: the same
+   family as the tags, a calmer shape. */
+@utility rounded-hand {
+  border-radius: 16px 9px 18px 8px / 9px 18px 8px 16px;
+}
+
+/* Separators drawn as a hand-made wave rather than a ruler line: the ink of the theme through a wave-shaped mask
+   (an image of self, allowed by the CSP). wave-b under an element, wave-t above it. The tile starts on a crest and
+   repeats a whole number of times (round), so both ends are crests, flat, that a half disc as thick as the line
+   closes: rounded ends. */
+:root {
+  --wave-mask:
+    radial-gradient(circle at 2.5px 4.5px, #000 2.5px, transparent 2.6px) border-box,
+    radial-gradient(circle at calc(100% - 2.5px) 4.5px, #000 2.5px, transparent 2.6px) border-box,
+    url('/wave.svg') 0 0 / 28px 14px round no-repeat content-box;
+}
+@utility wave-b {
+  position: relative;
+  padding-bottom: 1.125rem;
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 14px;
+    padding-inline: 2.5px;
+    background-color: var(--foreground);
+    mask: var(--wave-mask);
+  }
+}
+@utility wave-t {
+  position: relative;
+  padding-top: 1.125rem;
+  &::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 14px;
+    padding-inline: 2.5px;
+    background-color: var(--foreground);
+    mask: var(--wave-mask);
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring;
@@ -106,7 +151,19 @@
   h3 {
     @apply font-mono font-extrabold uppercase;
   }
+  /* Selected text stays readable and visible on every background: yellow on paper, ink on yellow, yellow on blue and
+     on ink (tested by selection.test.ts). */
   ::selection {
+    @apply bg-accent text-accent-foreground;
+  }
+  .bg-accent::selection,
+  .bg-accent ::selection {
+    @apply bg-foreground text-background;
+  }
+  .bg-primary::selection,
+  .bg-primary ::selection,
+  .bg-foreground::selection,
+  .bg-foreground ::selection {
     @apply bg-accent text-accent-foreground;
   }
   input[type='checkbox'],
@@ -115,5 +172,9 @@
   }
   :focus-visible {
     @apply outline-3 outline-offset-3;
+  }
+  /* On ink, a blue outline would not stand out: yellow there. */
+  .bg-foreground :focus-visible {
+    @apply outline-accent;
   }
 }

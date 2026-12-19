@@ -2,6 +2,10 @@
   import { onMount } from 'svelte'
   import { refreshAll } from '$app/navigation'
   import { resolve } from '$app/paths'
+  import CalendarPlus from '@lucide/svelte/icons/calendar-plus'
+  import Download from '@lucide/svelte/icons/download'
+  import MonitorSmartphone from '@lucide/svelte/icons/monitor-smartphone'
+  import PenLine from '@lucide/svelte/icons/pen-line'
   import FileCard from '#lib/components/FileCard.svelte'
   import OwedFrame from '#lib/components/OwedFrame.svelte'
   import ReceiptDrop from '#lib/components/ReceiptDrop.svelte'
@@ -98,20 +102,33 @@
   }
 </script>
 
+<!-- A big black icon on a yellow tag, like the years and the deadlines. -->
+{#snippet iconTag(Icon: typeof Download)}
+  <span aria-hidden="true" class="rounded-hand bg-accent p-1.5 text-accent-foreground"><Icon class="size-6" /></span>
+{/snippet}
+
 <svelte:head>
-  <title>L'État me doit</title>
+  <title>Tes dons, ce que l'État te doit et où le déclarer · L'État me doit</title>
 </svelte:head>
 
 {#snippet addReceipts()}
-  <Button href={resolve('/recu/nouveau')} size="lg" class="mt-8 w-full">Ajouter un reçu</Button>
-  <div class="mt-6"><ReceiptDrop busy={importing} onfiles={(files: File[]) => void dropReceipts(files)} /></div>
+  <div class="mt-10"><ReceiptDrop busy={importing} onfiles={(files: File[]) => void dropReceipts(files)} /></div>
+  <!-- Typed in from what one knows of the donation: the receipt need not be in the app, only kept somewhere. -->
+  <Button href={resolve('/recu/nouveau')} variant="outline" class="mt-6 min-h-14 w-full gap-3">
+    {@render iconTag(PenLine)}Remplir un reçu à la main
+  </Button>
+  <p class="mt-2 text-sm text-muted-foreground">
+    Pas de fichier sous la main ? Tape juste ce qui est écrit sur ton reçu.
+  </p>
   <p role="status" class="mt-2 text-sm">{importStatus}</p>
   {#if data.drafts.length > 0}
     <section aria-labelledby="drafts" class="mt-8 grid gap-3">
-      <h2 id="drafts" class="border-b-2 border-foreground pb-2 text-base">
+      <h2 id="drafts" class="wave-b text-base">
         {`À vérifier (${String(data.drafts.length)})`}
       </h2>
-      <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3">
+      <ul
+        class="grid grid-cols-2 gap-4 sm:grid-cols-3 [&>li:nth-child(3n)]:rotate-[-0.4deg] [&>li:nth-child(3n+1)]:-rotate-1 [&>li:nth-child(3n+2)]:rotate-[0.7deg]"
+      >
         {#each data.drafts as { id, fields, file } (id)}
           <li>
             <FileCard
@@ -168,31 +185,47 @@
     {/each}
   </ul>
 {/if}
-<section class="mt-12 grid gap-2 border-t-2 border-foreground pt-6" aria-label="Rappels">
-  <Button variant="outline" onclick={addReminders}>Ajouter les rappels à mon calendrier</Button>
-  <p class="text-sm text-muted-foreground">
-    Le 15 décembre pour tes derniers dons de l'année, le 10 avril pour ta déclaration. Chaque année.
-  </p>
-  <p role="status" class="text-sm">{remindersStatus}</p>
-</section>
-{#if recaps.length > 0}
-  <Button href={resolve('/export')} variant="outline" class="mt-4 w-full">Exporter mes reçus</Button>
-{/if}
-<section class="mt-6 grid gap-2" aria-label="Ton compte">
-  <p role="status" class="text-sm">{syncStatus}</p>
-  {#if data.email}
-    {#if !accountKey}
-      <p class="text-sm text-muted-foreground">
-        Tes reçus ne se mettent pas à jour sur tes autres appareils tant que tu n'as pas tapé ton code secret : on te le
-        redemande à chaque ouverture de l'appli.
+<!-- What goes beyond this year's receipts, in a band of ink the whole width of the screen, like the causes wall at the
+     top: it closes the page and keeps it apart from the years and their receipts. -->
+<div
+  class="relative left-1/2 mt-16 -mb-12 w-dvw -translate-x-1/2 bg-foreground py-10 text-background **:data-[slot=button]:shadow-accent"
+>
+  <div
+    class="mx-auto grid max-w-xl gap-8 pr-[max(env(safe-area-inset-right),1.5rem)] pl-[max(env(safe-area-inset-left),1.5rem)]"
+  >
+    <section class="grid gap-2" aria-label="Rappels">
+      <Button variant="outline" class="min-h-14 gap-3" onclick={addReminders}>
+        {@render iconTag(CalendarPlus)}Ajouter les rappels à mon calendrier
+      </Button>
+      <p class="text-sm">
+        Le 15 décembre pour tes derniers dons de l'année, le 10 avril pour ta déclaration. Chaque année.
       </p>
-      <Button href={resolve('/compte/code-secret')} variant="outline">Taper mon code secret</Button>
+      <p role="status" class="text-sm">{remindersStatus}</p>
+    </section>
+    {#if recaps.length > 0}
+      <Button href={resolve('/export')} variant="outline" class="min-h-14 w-full gap-3">
+        {@render iconTag(Download)}Exporter mes reçus
+      </Button>
     {/if}
-  {:else}
-    <Button href={resolve('/compte/connexion')} variant="outline">Retrouver mes reçus sur tous mes appareils</Button>
-    <p class="text-sm text-muted-foreground">
-      Avec un compte, tes reçus sont chiffrés sur ton appareil avant d'être envoyés : personne d'autre ne peut les lire,
-      pas même nous.
-    </p>
-  {/if}
-</section>
+    <section class="grid gap-2" aria-label="Ton compte">
+      <p role="status" class="text-sm">{syncStatus}</p>
+      {#if data.email}
+        {#if !accountKey}
+          <p class="text-sm">
+            Tes reçus ne se mettent pas à jour sur tes autres appareils tant que tu n'as pas tapé ton code secret : on
+            te le redemande à chaque ouverture de l'appli.
+          </p>
+          <Button href={resolve('/compte/code-secret')} variant="outline">Taper mon code secret</Button>
+        {/if}
+      {:else}
+        <Button href={resolve('/compte/connexion')} variant="outline" class="min-h-14 gap-3">
+          {@render iconTag(MonitorSmartphone)}Retrouver mes reçus sur tous mes appareils
+        </Button>
+        <p class="text-sm">
+          Avec un compte, tes reçus sont chiffrés sur ton appareil avant d'être envoyés : personne d'autre ne peut les
+          lire, pas même nous.
+        </p>
+      {/if}
+    </section>
+  </div>
+</div>

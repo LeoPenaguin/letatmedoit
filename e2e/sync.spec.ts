@@ -17,7 +17,7 @@ test('finds on a second device the receipt added on the first, never sent in cle
   )
   await expectNoWcagViolation(page)
   // By the link, not by goto: a reload forgets the account key, as it should.
-  await page.getByRole('link', { name: 'Ajouter un reçu' }).click()
+  await page.getByRole('link', { name: 'Remplir un reçu à la main' }).click()
   await page.getByLabel('Organisme').fill('Les Amis du Square')
   await page.getByLabel('Montant du don, en euros').fill('80')
   await page.getByLabel('Date du don').fill('2026-03-12')

@@ -96,7 +96,8 @@ Les fichiers de config font foi (`eslint.config.js`, `.prettierrc.json`, `.markd
 - **Fiscalité** : chaque règle et chaque calcul testés sur des cas réels (montants, plafonds, report, délais de réclamation), avec la source en commentaire du test quand elle n'est pas évidente.
 - **Moteur de lecture** : jeux de reçus d'exemple anonymisés dans `src/test/receipts/` (PDF texte, PDF scanné, photo de travers, capture), chacun avec les champs attendus. Un reçu mal lu devient un cas de test.
 - **Sécurité** : des tests vérifient que rien de sensible ne sort en clair du navigateur (corps envoyés au serveur, lignes de base, objets S3, journaux, messages d'erreur).
-- E2E Playwright sur trois projets : `desktop`, `mobile` (Pixel 7) et `mobile-ios` (iPhone, WebKit), `reducedMotion: 'reduce'`. Tests axe-core (WCAG 2.2 AA) sur chaque écran principal.
+- E2E Playwright sur trois projets : `desktop`, `mobile` (Pixel 7) et `mobile-ios` (iPhone, WebKit), `reducedMotion: 'reduce'`. Tests axe-core (WCAG 2.2 AA et bonnes pratiques) sur chaque écran principal.
+- **Accessibilité et référencement vérifiés par les tests**, à garder verts sur tout nouvel écran (l'ajouter à `SCREENS` dans `e2e/quality.spec.ts`) : axe, focus visible sur chaque arrêt de tabulation, affichage à 320 px sans défilement de côté, un seul `h1` et un `<title>` propre à l'écran, rien qui bouge avec `prefers-reduced-motion`, métadonnées (description, Open Graph, données structurées) et `robots.txt`. `src/routes/theme.test.ts` vérifie le contraste AA de chaque paire de couleurs du thème et que le texte sélectionné reste lisible sur chaque fond.
 - Un test par comportement, nommé d'après le comportement, en anglais (`'shows box 7UF for a donation to a general-interest charity'`).
 
 ## Sécurité et données

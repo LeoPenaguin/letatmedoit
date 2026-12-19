@@ -30,8 +30,12 @@
 
 <section aria-labelledby={id} class="grid gap-3">
   <div class="grid gap-1.5">
-    <div class="flex items-end justify-between gap-4 border-b-4 border-foreground pb-2">
-      <h2 {id} class="font-display text-4xl/none font-normal tracking-normal">{`Dons ${String(recap.taxYear)}`}</h2>
+    <div class="wave-b flex items-end justify-between gap-4">
+      <h2 {id} class="origin-bottom-left -rotate-1 font-display text-4xl/none font-normal tracking-normal">
+        Dons <span class={['rounded-hand px-2', done ? 'bg-muted' : 'bg-accent text-accent-foreground']}>
+          {String(recap.taxYear)}
+        </span>
+      </h2>
       {#if recap.result}
         <p class={['text-right', done && 'text-muted-foreground']}>
           <span class="block font-display text-3xl/none">{formatEuros(recap.result.reductionCents)}</span>
@@ -53,7 +57,10 @@
       <p class="font-mono text-sm">{`${boxes.length > 1 ? 'Cases' : 'Case'} ${boxes.join(', ')}`}</p>
     {/if}
   </div>
-  <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3">
+  <!-- Each sheet a little askew, like stuck on a board: a quiet echo of the tags of the home header. -->
+  <ul
+    class="grid grid-cols-2 gap-4 sm:grid-cols-3 [&>li:nth-child(3n)]:rotate-[-0.4deg] [&>li:nth-child(3n+1)]:-rotate-1 [&>li:nth-child(3n+2)]:rotate-[0.7deg]"
+  >
     {#each recap.receipts as receipt (receipt.id)}
       <li>
         <FileCard
