@@ -161,4 +161,8 @@
   :focus-visible {
     @apply outline-3 outline-offset-3;
   }
+  /* On ink, a blue outline would not stand out: yellow there. */
+  .bg-foreground :focus-visible {
+    @apply outline-accent;
+  }
 }
