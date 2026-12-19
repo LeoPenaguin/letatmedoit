@@ -2,6 +2,8 @@
   import { onMount } from 'svelte'
   import { refreshAll } from '$app/navigation'
   import { resolve } from '$app/paths'
+  import CalendarPlus from '@lucide/svelte/icons/calendar-plus'
+  import Download from '@lucide/svelte/icons/download'
   import FileCard from '#lib/components/FileCard.svelte'
   import OwedFrame from '#lib/components/OwedFrame.svelte'
   import ReceiptDrop from '#lib/components/ReceiptDrop.svelte'
@@ -98,6 +100,11 @@
   }
 </script>
 
+<!-- A big black icon on a yellow tag, like the years and the deadlines. -->
+{#snippet iconTag(Icon: typeof Download)}
+  <span aria-hidden="true" class="rounded-hand bg-accent p-1.5 text-accent-foreground"><Icon class="size-6" /></span>
+{/snippet}
+
 <svelte:head>
   <title>L'État me doit</title>
 </svelte:head>
@@ -108,7 +115,7 @@
   <p role="status" class="mt-2 text-sm">{importStatus}</p>
   {#if data.drafts.length > 0}
     <section aria-labelledby="drafts" class="mt-8 grid gap-3">
-      <h2 id="drafts" class="border-b-2 border-foreground pb-2 text-base">
+      <h2 id="drafts" class="wave-b text-base">
         {`À vérifier (${String(data.drafts.length)})`}
       </h2>
       <ul
@@ -170,15 +177,19 @@
     {/each}
   </ul>
 {/if}
-<section class="mt-12 grid gap-2 border-t-2 border-foreground pt-6" aria-label="Rappels">
-  <Button variant="outline" onclick={addReminders}>Ajouter les rappels à mon calendrier</Button>
+<section class="wave-t mt-12 grid gap-2 pt-6" aria-label="Rappels">
+  <Button variant="outline" class="min-h-14 gap-3" onclick={addReminders}>
+    {@render iconTag(CalendarPlus)}Ajouter les rappels à mon calendrier
+  </Button>
   <p class="text-sm text-muted-foreground">
     Le 15 décembre pour tes derniers dons de l'année, le 10 avril pour ta déclaration. Chaque année.
   </p>
   <p role="status" class="text-sm">{remindersStatus}</p>
 </section>
 {#if recaps.length > 0}
-  <Button href={resolve('/export')} variant="outline" class="mt-4 w-full">Exporter mes reçus</Button>
+  <Button href={resolve('/export')} variant="outline" class="mt-4 min-h-14 w-full gap-3">
+    {@render iconTag(Download)}Exporter mes reçus
+  </Button>
 {/if}
 <section class="mt-6 grid gap-2" aria-label="Ton compte">
   <p role="status" class="text-sm">{syncStatus}</p>
