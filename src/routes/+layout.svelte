@@ -16,7 +16,7 @@
   const SOURCE_URL = 'https://github.com/LeoPenaguin/letatmedoit'
 
   const ACCOUNT_CLASS =
-    'flex items-center gap-2 bg-accent px-4 py-2 font-mono text-xs font-bold sm:px-5 sm:py-3 sm:text-sm text-accent-foreground uppercase shadow-hard active:translate-x-1 active:translate-y-1 active:shadow-none'
+    'flex items-center gap-2 bg-accent px-3 py-2 font-mono text-xs min-[390px]:px-4 font-bold sm:px-5 sm:py-3 sm:text-sm text-accent-foreground uppercase shadow-hard active:translate-x-1 active:translate-y-1 active:shadow-none'
   const ACCOUNT_RADIUS = '16px 22px 14px 20px / 20px 14px 22px 16px'
 </script>
 
@@ -28,13 +28,13 @@
        two separate things to click: the name of the site, and the account as a yellow tag with a hard shadow. -->
   {#snippet bar()}
     <div
-      class="mx-auto flex h-full min-h-16 max-w-xl items-center justify-between gap-3 bg-primary px-4 py-2 text-primary-foreground"
+      class="mx-auto flex h-full min-h-16 max-w-xl items-center justify-between gap-2 bg-primary px-3 py-2 sm:gap-3 sm:px-4 text-primary-foreground"
       style:border-radius="30px 18px 34px 16px / 22px 32px 18px 30px"
       style:rotate="-1deg"
     >
       <a
         href={resolve('/')}
-        class="flex items-center gap-3 font-display text-2xl whitespace-nowrap uppercase underline-offset-4 hover:underline sm:text-4xl"
+        class="flex items-center gap-2 font-display text-xl whitespace-nowrap min-[390px]:text-2xl sm:gap-3 uppercase underline-offset-4 hover:underline sm:text-4xl"
       >
         <span aria-hidden="true" class="bg-accent px-2 text-accent-foreground">€</span>
         L'État me doit
@@ -46,7 +46,7 @@
           <span class="truncate">{$session.data.user.email}</span>
         </a>
       {:else if !$session.isPending}
-        <a href={resolve('/compte/connexion')} class={ACCOUNT_CLASS} style:border-radius={ACCOUNT_RADIUS}>
+        <a href={resolve('/compte/connexion')} class={[ACCOUNT_CLASS, 'shrink-0']} style:border-radius={ACCOUNT_RADIUS}>
           Me connecter
         </a>
       {/if}

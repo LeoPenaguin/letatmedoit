@@ -108,7 +108,7 @@
 {/snippet}
 
 <svelte:head>
-  <title>L'État me doit</title>
+  <title>Tes dons, ce que l'État te doit et où le déclarer · L'État me doit</title>
 </svelte:head>
 
 {#snippet addReceipts()}

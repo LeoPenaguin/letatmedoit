@@ -1,3 +1,6 @@
-# allow crawling everything by default
+# The home page tells what the app does; every other screen shows one person's own receipts or account.
 User-agent: *
-Disallow:
+Disallow: /compte/
+Disallow: /recu/
+Disallow: /annee/
+Disallow: /export

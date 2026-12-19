@@ -176,12 +176,13 @@
     {@render tags(row, 'justify-center')}
   {/each}
   <div class="flex items-stretch gap-2">
-    <div class="flex min-w-0 flex-1 flex-col justify-center gap-2">
+    <div class="flex min-w-0 flex-1 flex-col justify-center gap-2 overflow-hidden">
       {@render tags(rows[MIDDLE], 'justify-end')}
       {@render tags(rows[MIDDLE + 1], 'justify-end')}
     </div>
-    <div class="w-[min(calc(100vw-3rem),36rem)] shrink-0">{@render bar()}</div>
-    <div class="flex min-w-0 flex-1 flex-col justify-center gap-2">
+    <!-- Above the tags beside it, which are cut at its edges: none may ever cover what the bar lets one click. -->
+    <div class="relative z-10 w-[min(calc(100vw-3rem),36rem)] shrink-0">{@render bar()}</div>
+    <div class="flex min-w-0 flex-1 flex-col justify-center gap-2 overflow-hidden">
       {@render tags(rows[MIDDLE + 2], 'justify-start')}
       {@render tags(rows[MIDDLE + 3], 'justify-start')}
     </div>

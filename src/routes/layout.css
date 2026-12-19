@@ -151,7 +151,19 @@
   h3 {
     @apply font-mono font-extrabold uppercase;
   }
+  /* Selected text stays readable and visible on every background: yellow on paper, ink on yellow, yellow on blue and
+     on ink (tested by selection.test.ts). */
   ::selection {
+    @apply bg-accent text-accent-foreground;
+  }
+  .bg-accent::selection,
+  .bg-accent ::selection {
+    @apply bg-foreground text-background;
+  }
+  .bg-primary::selection,
+  .bg-primary ::selection,
+  .bg-foreground::selection,
+  .bg-foreground ::selection {
     @apply bg-accent text-accent-foreground;
   }
   input[type='checkbox'],
