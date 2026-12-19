@@ -152,4 +152,4 @@ Claude peut modifier des fichiers et créer une branche locale seul. Tout ce qui
 - La solution la plus simple qui marche ; pas d'abstraction spéculative. Un raccourci assumé avec une limite connue reçoit un commentaire `ponytail:` qui nomme la limite et la voie d'évolution.
 - Les commentaires expliquent pourquoi, pas quoi. Courts.
 - Dans le doute sur une règle fiscale, ne pas deviner : le dire à l'utilisateur et le signaler au propriétaire.
-- L'accessibilité est une exigence : chaque contrôle a un nom accessible et un chemin au clavier, les changements d'état (lecture en cours, reçu lu, erreur) sont annoncés par une région `aria-live`, les animations respectent `prefers-reduced-motion`.
+- L'accessibilité est une exigence : chaque contrôle a un nom accessible et un chemin au clavier, les changements d'état (lecture en cours, reçu lu, erreur) sont annoncés par une région `aria-live`, les animations respectent `prefers-reduced-motion`. Exception assumée par le propriétaire : le mur des causes de l'accueil (`CausesWall.svelte`) change ses tags sans arrêt, sans pause possible, contre le critère WCAG 2.2.2 ; il reste immobile avec `prefers-reduced-motion`.

@@ -7,6 +7,8 @@ import { authClient } from '#lib/account/client.ts'
 import Layout from './+layout.svelte'
 
 vi.mock('#lib/account/client.ts', () => ({ authClient: { useSession: vi.fn() } }))
+const route = vi.hoisted(() => ({ url: new URL('http://localhost/compte') }))
+vi.mock('$app/state', () => ({ page: route }))
 
 type Session = { data: { user: { email: string } } | null; isPending: boolean }
 const children = createRawSnippet(() => ({ render: () => '<p>Page content</p>' }))
@@ -44,4 +46,13 @@ test('offers the source code of the app, as the AGPL asks', async () => {
   await expect
     .element(page.getByRole('contentinfo').getByRole('link', { name: 'lis son code source' }))
     .toHaveAttribute('href', 'https://github.com/LeoPenaguin/letatmedoit')
+})
+
+test('puts the causes wall behind the header of the home screen only', async () => {
+  await renderWith({ data: null, isPending: false })
+  await expect.element(page.getByRole('list', { name: "Ce qu'on défend" })).not.toBeInTheDocument()
+  route.url = new URL('http://localhost/')
+  await renderWith({ data: null, isPending: false })
+  await expect.element(page.getByRole('list', { name: "Ce qu'on défend" })).toBeInTheDocument()
+  route.url = new URL('http://localhost/compte')
 })

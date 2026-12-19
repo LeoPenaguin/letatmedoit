@@ -34,6 +34,8 @@ Recherche faite le 13 décembre 2026, non exhaustive.
 
 **Faire gagner de l'argent, pas du temps d'écran.** Le meilleur usage, c'est quelques minutes par an : déposer un reçu, puis recopier deux chiffres au printemps.
 
+**Une appli de gauche, et qui le dit.** Elle met en avant des causes de gauche (antifascisme, paix, lutte contre la faim, contre le racisme, l'antisémitisme et toutes les discriminations…), en tags qui entourent la barre du site en haut de l'accueil, sur toute la largeur (`src/lib/components/CausesWall.svelte`). Elle ne veut pas servir à financer des organisations d'extrême droite ou de droite : la manière de l'éviter reste à décider (voir « Questions ouvertes »).
+
 ## Parcours utilisateur
 
 1. **Je me connecte**, par le moyen de mon choix.
@@ -175,3 +177,4 @@ Un seul projet SvelteKit en TypeScript, front et back ensemble, hébergé chez O
 - [ ] Statut fiscal des dons reçus en tant que particulier, à vérifier avant d'encaisser
 - [ ] Date d'ouverture de la déclaration 2027, pour caler le rappel d'avril
 - [ ] Captures d'écran d'impots.gouv à refaire chaque année pour le tutoriel
+- [ ] Comment éviter que l'appli serve à financer des organisations de droite : message, liste d'organisations refusées sur l'appareil, ou licence ; aucune ne peut l'empêcher tout à fait (code libre, réduction d'impôt due quoi qu'il arrive)

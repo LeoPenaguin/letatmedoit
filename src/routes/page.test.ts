@@ -3,7 +3,7 @@ import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-svelte'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { refreshAll } from '$app/navigation'
-import { listDeclaredYears, type Receipt } from '#lib/receipts/store.ts'
+import { listDeclaredYears, type Draft, type Receipt } from '#lib/receipts/store.ts'
 import { setAccountKey } from '#lib/sync/accountKey.ts'
 import { sync } from '#lib/sync/sync.ts'
 import { downloadFile } from '#lib/download.ts'
@@ -48,10 +48,12 @@ test('shows the receipts year by year, one card each', async () => {
   await render(Page, {
     props: { data: { receipts: [receipt], drafts: [], declaredYears: [], email: undefined }, params: {} },
   })
-  await expect.element(page.getByRole('heading', { level: 1, name: "L'État te doit" })).toBeVisible()
+  await expect.element(page.getByRole('heading', { level: 1, name: 'Tu as donné 100,00 €.' })).toBeVisible()
   await expect.element(page.getByRole('heading', { level: 2, name: 'Dons 2025' })).toBeVisible()
   await expect.element(page.getByRole('link', { name: 'Restos du cœur' })).toHaveAttribute('href', '/recu/a')
-  await expect.element(page.getByRole('region', { name: 'Dons 2025' }).getByText('7UQ', { exact: true })).toBeVisible()
+  await expect
+    .element(page.getByRole('region', { name: 'Dons 2025' }).getByText('Case 7UQ', { exact: true }))
+    .toBeVisible()
 })
 
 test('undoes a year declared by mistake', async () => {
@@ -137,7 +139,7 @@ test('leads to the export once there are receipts', async () => {
 const pdfs = (count: number) =>
   Array.from({ length: count }, (_, index) => new File(['%PDF'], `${String(index)}.pdf`, { type: 'application/pdf' }))
 const dropZoneStatus = () => page.getByRole('status').first()
-const chooseFiles = (files: File[]) => userEvent.upload(page.getByLabelText("Plusieurs reçus d'un coup ?"), files)
+const chooseFiles = (files: File[]) => userEvent.upload(page.getByLabelText("Plusieurs reçus d'un coup"), files)
 
 test('turns the files chosen at once into drafts, saying how far it got', async () => {
   let finish: () => void = () => undefined
@@ -149,7 +151,7 @@ test('turns the files chosen at once into drafts, saying how far it got', async 
   await renderEmpty()
   await chooseFiles(pdfs(3))
   await expect.element(dropZoneStatus()).toHaveTextContent('Je lis tes reçus : 2 sur 3…')
-  await expect.element(page.getByLabelText("Plusieurs reçus d'un coup ?")).toBeDisabled()
+  await expect.element(page.getByLabelText("Plusieurs reçus d'un coup")).toBeDisabled()
   finish()
   await expect
     .element(dropZoneStatus())
@@ -180,20 +182,30 @@ test('says when the drafts could not be kept on the device', async () => {
     )
 })
 
-test('lists the drafts to check, with or without receipts', async () => {
-  const draft = {
-    id: 'd1',
-    fields: { organization: 'Secours populaire' },
-    file: { name: 'secours.pdf', type: 'application/pdf', bytes: new ArrayBuffer(4) },
-    createdAt: '2026-12-18T10:00:00Z',
-  }
-  await render(Page, {
-    props: { data: { receipts: [], drafts: [draft], declaredYears: [], email: undefined }, params: {} },
-  })
-  await expect.element(page.getByRole('heading', { level: 2, name: 'À vérifier (1)' })).toBeVisible()
+const draft = (id: string, fields: Draft['fields'], name: string): Draft => ({
+  id,
+  fields,
+  file: { name, type: 'application/pdf', bytes: new ArrayBuffer(4) },
+  createdAt: '2026-12-18T10:00:00Z',
+})
+
+test('lists the drafts to check, with what was read and what is left to fill', async () => {
+  const drafts = [
+    draft('d1', { organization: 'Secours populaire', amountCents: 4000, date: '2026-03-02' }, 'secours.pdf'),
+    draft('d2', {}, 'scan.pdf'),
+  ]
+  await render(Page, { props: { data: { receipts: [], drafts, declaredYears: [], email: undefined }, params: {} } })
+  await expect.element(page.getByRole('heading', { level: 2, name: 'À vérifier (2)' })).toBeVisible()
   await expect
     .element(page.getByRole('link', { name: 'Secours populaire' }))
     .toHaveAttribute('href', '/recu/brouillon/d1')
+  await expect.element(page.getByText('secours.pdf · don du 2 mars 2026')).toBeVisible()
+  await expect.element(page.getByText('40,00 €')).toBeVisible()
+  await expect
+    .element(page.getByRole('link', { name: 'Organisme à compléter' }))
+    .toHaveAttribute('href', '/recu/brouillon/d2')
+  await expect.element(page.getByText('scan.pdf · date à compléter')).toBeVisible()
+  await expect.element(page.getByText('? €')).toBeVisible()
 })
 
 test('titles the receipts plainly when no year has anything left to get', async () => {

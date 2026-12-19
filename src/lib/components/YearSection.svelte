@@ -1,60 +1,78 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
-  import ReceiptCard from '#lib/components/ReceiptCard.svelte'
+  import type { Component } from 'svelte'
+  import Archive from '@lucide/svelte/icons/archive'
+  import CircleCheck from '@lucide/svelte/icons/circle-check'
+  import Clock from '@lucide/svelte/icons/clock'
+  import FileCard from '#lib/components/FileCard.svelte'
   import { Button } from '#lib/components/ui/button/index.ts'
+  import { formatDate, formatEuros } from '#lib/format.ts'
   import type { YearRecap } from '#lib/receipts/recap.ts'
   import type { TaxYearStatus } from '#lib/tax/status.ts'
 
-  // A year of donations: a line that says what to do with it, then one card per receipt (no totals: one donation,
-  // one receipt, one card).
+  // A year of donations: what it takes off the tax and what to do with it, then one sheet per receipt.
   let { recap, ondeclared, onundeclared }: { recap: YearRecap; ondeclared: () => void; onundeclared: () => void } =
     $props()
-  // How to declare and the "declared" button only while there is something to do.
   const toDo = $derived(recap.status === 'toDeclare' || recap.status === 'claimable')
-
-  const RECEIPT_LABELS: Record<TaxYearStatus, string> = {
-    ongoing: 'À déclarer',
-    toDeclare: 'À déclarer',
-    declared: '[X] Déclaré',
-    claimable: 'À réclamer',
-    tooLate: 'Archivé',
-  }
   const done = $derived(recap.status === 'declared' || recap.status === 'tooLate')
+
+  // The status is never told by colour alone: an icon and the message say it.
+  const ICONS: Record<TaxYearStatus, Component> = {
+    ongoing: Clock,
+    toDeclare: Clock,
+    claimable: Clock,
+    declared: CircleCheck,
+    tooLate: Archive,
+  }
+  const Icon = $derived(ICONS[recap.status])
+  const id = $derived(`year-${String(recap.taxYear)}`)
 </script>
 
-<section aria-labelledby={`year-${String(recap.taxYear)}`} class="grid gap-3">
-  <div class="grid gap-1.5 border-b-2 border-foreground pb-2">
-    <div class="flex items-center justify-between gap-4">
-      <h2 id={`year-${String(recap.taxYear)}`} class="text-base">{`Dons ${String(recap.taxYear)}`}</h2>
-      {#if toDo}
-        <Button
-          href={resolve('/annee/[taxYear]', { taxYear: String(recap.taxYear) })}
-          variant="link"
-          size="xs"
-          class="px-0 text-primary"
-        >
-          Comment faire, pas à pas
-        </Button>
+<section aria-labelledby={id} class="grid gap-3">
+  <div class="grid gap-1.5">
+    <div class="flex items-end justify-between gap-4 border-b-4 border-foreground pb-2">
+      <h2 {id} class="font-display text-4xl/none font-normal tracking-normal">{`Dons ${String(recap.taxYear)}`}</h2>
+      {#if recap.result}
+        <p class={['text-right', done && 'text-muted-foreground']}>
+          <span class="block font-display text-3xl/none">{formatEuros(recap.result.reductionCents)}</span>
+          <span class="font-mono text-xs font-bold uppercase">de réduction</span>
+        </p>
       {/if}
     </div>
-    <p class="font-mono text-xs text-muted-foreground">{recap.message}</p>
-    {#if recap.countdown}
-      <p
-        class="justify-self-start border-2 border-foreground bg-accent px-1.5 font-mono text-xs font-extrabold text-accent-foreground uppercase"
-      >
-        {recap.countdown}
-      </p>
+    <p class="flex gap-2 text-sm">
+      <Icon aria-hidden="true" class="mt-0.5 size-4 shrink-0" />
+      <span>
+        <span>{recap.message}</span>
+        {#if recap.countdown}
+          <mark class="bg-accent px-1 font-bold text-accent-foreground">{recap.countdown}</mark>
+        {/if}
+      </span>
+    </p>
+    {#if recap.result && !done}
+      {@const boxes = recap.result.boxes.map(({ box }) => box)}
+      <p class="font-mono text-sm">{`${boxes.length > 1 ? 'Cases' : 'Case'} ${boxes.join(', ')}`}</p>
     {/if}
   </div>
-  <ul class="grid gap-3">
+  <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3">
     {#each recap.receipts as receipt (receipt.id)}
-      <li><ReceiptCard {receipt} label={RECEIPT_LABELS[recap.status]} {done} /></li>
+      <li>
+        <FileCard
+          href={resolve('/recu/[id]', { id: receipt.id })}
+          title={receipt.organization}
+          detail={`Don du ${formatDate(receipt.date)}`}
+          aside={formatEuros(receipt.amountCents)}
+          muted={done}
+        />
+      </li>
     {/each}
   </ul>
   {#if toDo}
-    <Button variant="outline" onclick={ondeclared}>J'ai déclaré ces dons</Button>
+    <div class="grid gap-2 sm:grid-cols-2">
+      <Button href={resolve('/annee/[taxYear]', { taxYear: String(recap.taxYear) })}>Comment faire, pas à pas</Button>
+      <Button variant="outline" onclick={ondeclared}>J'ai déclaré ces dons</Button>
+    </div>
   {:else if recap.status === 'declared'}
-    <Button variant="ghost" size="sm" class="justify-self-start px-0" onclick={onundeclared}>
+    <Button variant="link" size="sm" class="justify-self-start px-0" onclick={onundeclared}>
       Finalement, pas encore déclaré
     </Button>
   {/if}

@@ -18,7 +18,7 @@ function dragEvent(type: string, dropped: File[] = []) {
 test('hands over every file chosen at once', async () => {
   const onfiles = vi.fn()
   await render(ReceiptDrop, { props: { busy: false, onfiles } })
-  await userEvent.upload(page.getByLabelText("Plusieurs reçus d'un coup ?"), files)
+  await userEvent.upload(page.getByLabelText("Plusieurs reçus d'un coup"), files)
   expect(onfiles).toHaveBeenCalledWith([
     expect.objectContaining({ name: 'un.pdf' }),
     expect.objectContaining({ name: 'deux.pdf' }),
@@ -29,9 +29,9 @@ test('hands over every file dropped, and highlights the zone while dragging', as
   const onfiles = vi.fn()
   await render(ReceiptDrop, { props: { busy: false, onfiles } })
   zone().dispatchEvent(dragEvent('dragover'))
-  await vi.waitFor(() => expect(zone()).toHaveClass('border-primary'))
+  await vi.waitFor(() => expect(zone()).toHaveClass('outline-3'))
   zone().dispatchEvent(dragEvent('dragleave'))
-  await vi.waitFor(() => expect(zone()).not.toHaveClass('border-primary'))
+  await vi.waitFor(() => expect(zone()).not.toHaveClass('outline-3'))
   zone().dispatchEvent(dragEvent('drop', files))
   expect(onfiles).toHaveBeenCalledWith(files)
 })
@@ -43,7 +43,7 @@ test('ignores a drop without file, or while files are being read', async () => {
   zone().dispatchEvent(empty)
   expect(empty.defaultPrevented).toBe(true)
   await rerender({ busy: true, onfiles })
-  await expect.element(page.getByLabelText("Plusieurs reçus d'un coup ?")).toBeDisabled()
+  await expect.element(page.getByLabelText("Plusieurs reçus d'un coup")).toBeDisabled()
   zone().dispatchEvent(dragEvent('drop', files))
   expect(onfiles).not.toHaveBeenCalled()
 })

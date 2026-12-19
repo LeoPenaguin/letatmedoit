@@ -22,7 +22,7 @@ test('adds a receipt without an account and sees what to claim', async ({ page }
 
   await expect(page.getByRole('heading', { level: 2, name: 'Dons 2023' })).toBeVisible()
   await expect(page.getByText("Tu peux encore le réclamer jusqu'au 31 décembre 2026.")).toBeVisible()
-  await expect(page.getByRole('article').getByText('7UD', { exact: true })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Dons 2023' }).getByText('Case 7UD', { exact: true })).toBeVisible()
 
   await page.getByRole('button', { name: "J'ai déclaré ces dons" }).click()
   await expect(page.getByText('Déclaré. Garde tes reçus en cas de contrôle.')).toBeVisible()
@@ -185,7 +185,7 @@ test('exports the receipts in a .zip, and a recap to print', async ({ page }) =>
 
 test('drops several receipts at once, then checks each draft', async ({ page }) => {
   await page.goto('/')
-  await page.getByLabel("Plusieurs reçus d'un coup ?").setInputFiles([
+  await page.getByLabel("Plusieurs reçus d'un coup").setInputFiles([
     {
       name: 'amis.pdf',
       mimeType: 'application/pdf',
