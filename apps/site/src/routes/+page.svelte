@@ -4,6 +4,7 @@
   import { example } from '#lib/example.ts'
   import Download from '#lib/Download.svelte'
   import Hostings from '#lib/Hostings.svelte'
+  import OpenCode from '#lib/OpenCode.svelte'
 
   const { taxYear, gifts, boxes, reduction } = example()
 
@@ -73,5 +74,7 @@
     {/each}
   </ol>
 </section>
+
+<OpenCode />
 
 <Download />
