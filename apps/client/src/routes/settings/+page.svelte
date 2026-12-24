@@ -1,9 +1,119 @@
 <script lang="ts">
-  // ponytail: an empty screen until #49.
+  import { Button } from '@letatmedoit/ui/components/ui/button/index.ts'
+  import * as Field from '@letatmedoit/ui/components/ui/field/index.ts'
+  import * as Item from '@letatmedoit/ui/components/ui/item/index.ts'
+  import * as RadioGroup from '@letatmedoit/ui/components/ui/radio-group/index.ts'
+  import { formatDate } from '@letatmedoit/core/format/format.ts'
+  import { RULES } from '@letatmedoit/core/tax/rules/index.ts'
+  import { getVersion } from '@tauri-apps/api/app'
+  import { isTauri } from '@tauri-apps/api/core'
+  import { appDataDir } from '@tauri-apps/api/path'
+  import { setMode, userPrefersMode } from 'mode-watcher'
+  import { toast } from 'svelte-sonner'
+  import { openLink, revealDataFolder } from '#lib/platform/openLink.ts'
+  import { rulesState } from '#lib/receipts/boxes.ts'
+
+  const SOURCE = 'https://github.com/LeoPenaguin/letatmedoit'
+  const MODES = [
+    { value: 'system', label: "Comme l'appareil" },
+    { value: 'light', label: 'Clair' },
+    { value: 'dark', label: 'Sombre' },
+  ] as const
+
+  let folder = $state('')
+  let version = $state('')
+
+  $effect(() => {
+    if (!isTauri()) return
+    void appDataDir().then((path) => (folder = path))
+    void getVersion().then((value) => (version = value))
+  })
+
+  // mode-watcher keeps the choice in the app's storage: it stays after a restart.
+  let appearance = $state<string>(userPrefersMode.current)
+  $effect(() => {
+    if (appearance === 'system' || appearance === 'light' || appearance === 'dark') setMode(appearance)
+  })
+
+  async function open(task: () => Promise<void>) {
+    try {
+      await task()
+    } catch (error) {
+      toast(`Je n'ai pas pu l'ouvrir : ${String(error)}`)
+    }
+  }
+
+  const rulesLine = (taxYear: number) => {
+    const rules = RULES.find((candidate) => candidate.taxYear === taxYear)
+    if (!rules) return ''
+    const { provisional, checkedOn } = rulesState(rules)
+    return `${provisional ? 'Provisoires' : 'À jour'}, vérifiées le ${formatDate(checkedOn)}.`
+  }
 </script>
 
 <svelte:head>
   <title>Réglages</title>
 </svelte:head>
 
-<h1 class="text-[32px] font-semibold">Réglages</h1>
+<div class="flex flex-col gap-8">
+  <h1 class="text-[32px] font-semibold">Réglages</h1>
+
+  <section class="flex flex-col gap-3" aria-labelledby="where">
+    <h2 id="where" class="text-[21px] font-semibold">Où sont tes reçus</h2>
+    <p>
+      Sur ce Mac, dans de simples fichiers. Ils ne sont pas chiffrés : qui utilise ta session peut les lire. Rien n'est
+      envoyé ailleurs.
+    </p>
+    {#if folder}
+      <p class="text-muted-foreground break-all">{folder}</p>
+      <div>
+        <Button size="lg" variant="outline" onclick={() => open(revealDataFolder)}>Ouvrir le dossier</Button>
+      </div>
+    {/if}
+  </section>
+
+  <section class="flex flex-col gap-3" aria-labelledby="appearance">
+    <h2 id="appearance" class="text-[21px] font-semibold">Apparence</h2>
+    <Field.Set>
+      <Field.Legend class="sr-only">Apparence</Field.Legend>
+      <RadioGroup.Root bind:value={appearance}>
+        {#each MODES as mode (mode.value)}
+          <Field.Field orientation="horizontal">
+            <RadioGroup.Item value={mode.value} id={`mode-${mode.value}`} />
+            <Field.Label for={`mode-${mode.value}`}>{mode.label}</Field.Label>
+          </Field.Field>
+        {/each}
+      </RadioGroup.Root>
+    </Field.Set>
+  </section>
+
+  <section class="flex flex-col gap-3" aria-labelledby="rules">
+    <h2 id="rules" class="text-[21px] font-semibold">Règles fiscales</h2>
+    <p>Chaque année a ses règles, relues sur les sites officiels. Une nouvelle version de l'appli les met à jour.</p>
+    <Item.Group>
+      {#each RULES.toReversed() as rules (rules.taxYear)}
+        <Item.Root variant="outline">
+          <Item.Content>
+            <Item.Title>{`Dons ${String(rules.taxYear)}`}</Item.Title>
+            <Item.Description>{rulesLine(rules.taxYear)}</Item.Description>
+          </Item.Content>
+        </Item.Root>
+      {/each}
+    </Item.Group>
+  </section>
+
+  <section class="flex flex-col gap-3" aria-labelledby="about">
+    <h2 id="about" class="text-[21px] font-semibold">À propos</h2>
+    <p>
+      {`L'État me doit${version ? `, version ${version}` : ''}. Un logiciel libre, sous licence AGPL-3.0 : tout le monde peut lire son code, le vérifier et l'améliorer.`}
+    </p>
+    <div class="flex flex-wrap gap-3">
+      <Button size="lg" variant="outline" onclick={() => open(async () => openLink(SOURCE))}>
+        Voir le code source
+      </Button>
+      <Button size="lg" variant="outline" onclick={() => open(async () => openLink(`${SOURCE}/blob/main/LICENSE`))}>
+        Lire la licence
+      </Button>
+    </div>
+  </section>
+</div>

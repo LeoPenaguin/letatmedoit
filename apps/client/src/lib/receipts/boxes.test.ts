@@ -1,7 +1,7 @@
 import type { Receipt } from '@letatmedoit/core/receipts/receipt.ts'
 import { summarizeYears } from '@letatmedoit/core/tax/years.ts'
 import { expect, test } from 'vitest'
-import { boxesToFill, provisionalSources, toCopy } from './boxes.ts'
+import { boxesToFill, provisionalSources, rulesState, toCopy } from './boxes.ts'
 
 const gift = (id: string, date: string, kind: Receipt['kind'], amountCents: number): Receipt => ({
   id,
@@ -44,4 +44,10 @@ test('has nothing to fill for a year without rules', () => {
   const [old] = summarizeYears([gift('e', '2019-03-01', 'generalInterest', 1000)], '2026-12-24', new Set())
   expect(boxesToFill(old)).toEqual([])
   expect(provisionalSources(old)).toEqual([])
+})
+
+test('tells final rules from provisional ones, with their checking day', async () => {
+  const { rulesFor } = await import('@letatmedoit/core/tax/rules/index.ts')
+  expect(rulesState(rulesFor(2025)!)).toEqual({ provisional: false, checkedOn: '2026-12-24' })
+  expect(rulesState(rulesFor(2026)!).provisional).toBe(true)
 })
