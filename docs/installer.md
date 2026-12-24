@@ -1,12 +1,14 @@
 # Le fichier d'installation
 
-L'appli Mac s'installe avec un `.dmg`, construit par la CI à partir du code public : le workflow [`mac-app.yml`](../.github/workflows/mac-app.yml) tourne à chaque fusion dans `main`, ou à la demande.
+L'appli Mac s'installe avec un `.dmg`, construit par la CI à partir du code public : le workflow [`mac-app.yml`](../.github/workflows/mac-app.yml) tourne à chaque nouvelle version et attache le `.dmg` à sa release. Il tourne aussi à la demande, et sur les PR qui touchent à la construction.
 
 ## Récupérer le `.dmg`
 
-1. Dans l'onglet « Actions » du dépôt, ouvre la dernière exécution réussie de « Mac app ».
-2. Télécharge l'artefact `dmg`. Il contient le `.dmg` et son empreinte `.sha256`.
-3. Compare l'empreinte : `shasum -a 256 -c "L'État me doit_<version>_universal.dmg.sha256"` doit répondre `OK`.
+1. Ouvre la [dernière version](https://github.com/LeoPenaguin/letatmedoit/releases/latest) du dépôt.
+2. Télécharge `letatmedoit-mac.dmg` et son empreinte `letatmedoit-mac.dmg.sha256` dans le même dossier.
+3. Dans ce dossier, compare l'empreinte : `shasum -a 256 -c letatmedoit-mac.dmg.sha256` doit répondre `OK`.
+
+Pour essayer le code avant une version : onglet « Actions », workflow « Mac app », « Run workflow », puis l'artefact `dmg`.
 
 Le même `.dmg` marche sur les Mac Apple Silicon et Intel, à partir de macOS 14.
 
