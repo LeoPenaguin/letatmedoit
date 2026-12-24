@@ -1,6 +1,7 @@
 <script lang="ts">
   // ponytail: a proof page for issue #39, to be replaced by the real screens (#43). It checks, in the built app,
   // what may break in Safari's engine, and keeps its results in the app's data folder to be read without the app.
+  import { resolve } from '$app/paths'
   import { onMount } from 'svelte'
   import { readAppFile, writeAppFile } from '#lib/platform/files.ts'
   import { pdfText, recognizeText } from '#lib/reader/extractText.ts'
@@ -91,6 +92,7 @@
 
 <main>
   <h1>Preuve technique</h1>
+  <p><a href={resolve('/demo')}>Voir la démonstration du thème</a></p>
   <p>Glisse un reçu depuis le Finder n'importe où dans la fenêtre.</p>
   <ul aria-live="polite">
     {#each checks as check, index (index)}

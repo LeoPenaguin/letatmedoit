@@ -10,7 +10,17 @@ import ts from 'typescript-eslint'
 
 export default defineConfig(
   {
-    ignores: ['**/build', '**/.svelte-kit', '**/coverage', '**/target', '**/src-tauri/gen'],
+    // shadcn-svelte code stays as its CLI writes it.
+    ignores: [
+      '**/build',
+      '**/.svelte-kit',
+      '**/coverage',
+      '**/target',
+      '**/src-tauri/gen',
+      'packages/ui/src/components/ui',
+      'packages/ui/src/hooks',
+      'packages/ui/src/lib/utils.ts',
+    ],
   },
   js.configs.recommended,
   ts.configs.strictTypeChecked,
