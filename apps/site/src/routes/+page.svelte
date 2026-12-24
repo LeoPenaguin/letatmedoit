@@ -2,6 +2,7 @@
   import { Button } from '@letatmedoit/ui/components/ui/button/index.ts'
   import * as Card from '@letatmedoit/ui/components/ui/card/index.ts'
   import { example } from '#lib/example.ts'
+  import Hostings from '#lib/Hostings.svelte'
 
   const { taxYear, gifts, boxes, reduction } = example()
 
@@ -31,6 +32,7 @@
     </p>
     <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
       <Button size="lg" href="#etapes">Comment ça marche</Button>
+      <a href="#ou-vont-tes-recus" class="underline underline-offset-4">Voir où vont mes reçus</a>
     </div>
     <p class="text-muted-foreground">Gratuit, sans compte pour commencer, et au code ouvert à tout le monde.</p>
   </div>
@@ -55,6 +57,8 @@
     </Card.Content>
   </Card.Root>
 </section>
+
+<Hostings />
 
 <section class="flex flex-col gap-8" aria-labelledby="etapes">
   <h2 id="etapes" class="text-[32px] font-semibold">Quelques minutes par an suffisent</h2>
