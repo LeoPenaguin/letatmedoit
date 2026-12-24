@@ -1,12 +1,85 @@
 <script lang="ts">
   import '@letatmedoit/ui/theme.css'
+  import { Button } from '@letatmedoit/ui/components/ui/button/index.ts'
+  import * as Sidebar from '@letatmedoit/ui/components/ui/sidebar/index.ts'
+  import { isTauri } from '@tauri-apps/api/core'
   import { ModeWatcher } from 'mode-watcher'
-  import type { Snippet } from 'svelte'
+  import { onMount, type Snippet } from 'svelte'
+  import { goto } from '$app/navigation'
+  import { resolve } from '$app/paths'
+  import { page } from '$app/state'
+  import { dropped } from '#lib/droppedFiles.svelte.ts'
+  import { ADD, type Path, SCREENS } from '#lib/navigation.ts'
+  import { installMenu } from '#lib/platform/menu.ts'
 
   let { children }: { children: Snippet } = $props()
+
+  const go = (path: Path) => void goto(resolve(path))
+  const isCurrent = (path: Path) => page.url.pathname === resolve(path)
+
+  onMount(() => {
+    if (isTauri()) void installMenu(go)
+  })
+
+  // Without it, the web view would open the dropped file instead of handing it over.
+  const ondragover = (event: DragEvent) => {
+    event.preventDefault()
+  }
+
+  function ondrop(event: DragEvent) {
+    event.preventDefault()
+    const files = [...(event.dataTransfer?.files ?? [])]
+    if (files.length === 0) return
+    dropped.files.push(...files)
+    go(ADD.path)
+  }
 </script>
 
 <!-- Follows the Mac's appearance. No head script: nothing is rendered on a server, and the CSP refuses inline scripts. -->
 <ModeWatcher disableHeadScriptInjection />
 
-{@render children()}
+<svelte:window {ondragover} {ondrop} />
+
+<Sidebar.Provider>
+  <Sidebar.Root collapsible="none" class="h-dvh">
+    <!-- The window buttons sit over this strip, which also moves the window. -->
+    <div data-tauri-drag-region class="h-13 shrink-0"></div>
+    <Sidebar.Header>
+      <Button size="lg" href={resolve(ADD.path)} aria-current={isCurrent(ADD.path) ? 'page' : undefined}>
+        {ADD.label}
+      </Button>
+    </Sidebar.Header>
+    <Sidebar.Content>
+      <nav aria-label="Navigation principale">
+        <Sidebar.Group>
+          <Sidebar.Menu>
+            {#each SCREENS as screen (screen.path)}
+              <Sidebar.MenuItem>
+                <Sidebar.MenuButton isActive={isCurrent(screen.path)}>
+                  {#snippet child({ props })}
+                    <a
+                      href={resolve(screen.path)}
+                      aria-current={isCurrent(screen.path) ? 'page' : undefined}
+                      {...props}
+                    >
+                      {screen.label}
+                    </a>
+                  {/snippet}
+                </Sidebar.MenuButton>
+              </Sidebar.MenuItem>
+            {/each}
+          </Sidebar.Menu>
+        </Sidebar.Group>
+      </nav>
+    </Sidebar.Content>
+    <Sidebar.Footer>
+      <p class="text-muted-foreground p-2">Tu peux glisser tes reçus n'importe où dans la fenêtre.</p>
+    </Sidebar.Footer>
+  </Sidebar.Root>
+  <Sidebar.Inset class="h-dvh overflow-y-auto">
+    <div data-tauri-drag-region class="h-13 shrink-0"></div>
+    <main class="mx-auto w-full max-w-3xl px-8 pb-8">
+      {@render children()}
+    </main>
+  </Sidebar.Inset>
+</Sidebar.Provider>
