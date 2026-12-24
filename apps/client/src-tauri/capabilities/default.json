@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "What the main window may do: nothing beyond the core defaults yet.",
+  "description": "What the main window may do: read and write in the app's own data folder, nowhere else.",
   "windows": ["main"],
-  "permissions": ["core:default"]
+  "permissions": ["core:default", "fs:default", "fs:allow-appdata-read-recursive", "fs:allow-appdata-write-recursive"]
 }

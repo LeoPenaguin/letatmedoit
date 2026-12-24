@@ -2,3 +2,5 @@ packages:
   - apps/*
   - packages/*
 engineStrict: true
+allowBuilds:
+  tesseract.js: false # postinstall only prints a funding banner
