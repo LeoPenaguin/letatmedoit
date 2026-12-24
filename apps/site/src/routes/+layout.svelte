@@ -27,7 +27,11 @@
 
 <header class="border-border border-b">
   <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-4">
-    <a href="#contenu" class="text-[21px] font-semibold">L'État me doit</a>
+    <a href="#contenu" class="flex items-center gap-3 text-[21px] font-semibold">
+      <!-- The app's own icon, the same as in the Dock; decorative, the name follows. -->
+      <img src="/favicon.png" width="40" height="40" alt="" class="rounded-[9px]" />
+      L'État me doit
+    </a>
     <nav aria-label="Menu">
       <ul class="flex flex-wrap gap-x-6 gap-y-2">
         {#each MENU as { href, label } (href)}
