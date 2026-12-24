@@ -47,10 +47,11 @@
   })
 
   // mode-watcher keeps the choice in the app's storage: it stays after a restart.
-  let appearance = $state<string>(userPrefersMode.current)
-  $effect(() => {
-    if (appearance === 'system' || appearance === 'light' || appearance === 'dark') setMode(appearance)
-  })
+  // Set from the choice itself, never from an effect: setMode also reads the mode, so an effect would run forever.
+  function chooseAppearance(value: string) {
+    const mode = MODES.find((candidate) => candidate.value === value)
+    if (mode) setMode(mode.value)
+  }
 
   async function open(task: () => Promise<void>) {
     try {
@@ -179,7 +180,7 @@
     <h2 id="appearance" class="text-[21px] font-semibold">Apparence</h2>
     <Field.Set>
       <Field.Legend id="appearance-legend" class="sr-only">Apparence</Field.Legend>
-      <RadioGroup.Root bind:value={appearance} aria-labelledby="appearance-legend">
+      <RadioGroup.Root bind:value={() => userPrefersMode.current, chooseAppearance} aria-labelledby="appearance-legend">
         {#each MODES as mode (mode.value)}
           <Field.Field orientation="horizontal">
             <RadioGroup.Item value={mode.value} id={`mode-${mode.value}`} />
