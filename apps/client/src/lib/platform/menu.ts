@@ -1,6 +1,7 @@
 // The Mac menu bar, in French, with the usual items and shortcuts, plus a way to each screen.
 import { Menu } from '@tauri-apps/api/menu'
 import { ADD, type Path, SCREENS } from '#lib/navigation.ts'
+import { zoom } from './zoom.ts'
 
 const APP_NAME = "L'État me doit"
 
@@ -14,6 +15,15 @@ const EDIT = {
     { item: 'Copy', text: 'Copier' },
     { item: 'Paste', text: 'Coller' },
     { item: 'SelectAll', text: 'Tout sélectionner' },
+  ],
+}
+
+const VIEW = {
+  text: 'Présentation',
+  items: [
+    { text: 'Agrandir', accelerator: 'CmdOrCtrl+=', action: () => void zoom('in') },
+    { text: 'Réduire', accelerator: 'CmdOrCtrl+-', action: () => void zoom('out') },
+    { text: 'Taille normale', accelerator: 'CmdOrCtrl+0', action: () => void zoom('reset') },
   ],
 }
 
@@ -56,6 +66,7 @@ export async function installMenu(go: (path: Path) => void) {
         ],
       },
       EDIT,
+      VIEW,
       {
         text: 'Aller',
         items: SCREENS.filter(({ path }) => path !== '/settings').map(({ path, label, accelerator }) => ({

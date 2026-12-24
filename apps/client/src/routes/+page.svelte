@@ -53,7 +53,7 @@
   {/if}
 
   {#if empty}
-    <Empty.Root>
+    <Empty.Root class="max-sm:p-4">
       <Empty.Header>
         <Empty.Title class="text-[21px]">Tes dons font baisser tes impôts.</Empty.Title>
         <Empty.Description>
@@ -75,8 +75,10 @@
     <Card.Root>
       <Card.Header>
         <Card.Title>
-          <h2 class="text-[21px] font-medium">
-            L'État te doit <span class="block text-[62px] leading-tight font-semibold">
+          <h2 class="@container text-[21px] font-medium">
+            <!-- Shrinks with the card, so that a large amount is never cut. -->
+            L'État te doit
+            <span class="block text-[clamp(28px,15cqw,62px)] leading-tight font-semibold">
               {formatEuros(owedCents(years))}
             </span>
           </h2>
@@ -108,21 +110,23 @@
       <h2 id="to-check" class="text-[21px] font-semibold">À vérifier</h2>
       <Item.Group>
         {#each drafts as draft (draft.id)}
-          <Item.Root variant="outline">
-            {#snippet child({ props })}
-              <a href={resolve('/check/[id]', { id: draft.id })} {...props}>
-                <Item.Content>
-                  <Item.Title>{draft.fields.organization ?? 'Reçu sans nom'}</Item.Title>
-                  <Item.Description>
-                    {draft.fields.date ? `${formatDate(draft.fields.date)}, à vérifier` : 'À vérifier'}
-                  </Item.Description>
-                </Item.Content>
-                {#if draft.fields.amountCents !== undefined}
-                  <Item.Actions>{formatEuros(draft.fields.amountCents)}</Item.Actions>
-                {/if}
-              </a>
-            {/snippet}
-          </Item.Root>
+          <div role="listitem">
+            <Item.Root variant="outline">
+              {#snippet child({ props })}
+                <a href={resolve('/check/[id]', { id: draft.id })} {...props}>
+                  <Item.Content>
+                    <Item.Title>{draft.fields.organization ?? 'Reçu sans nom'}</Item.Title>
+                    <Item.Description>
+                      {draft.fields.date ? `${formatDate(draft.fields.date)}, à vérifier` : 'À vérifier'}
+                    </Item.Description>
+                  </Item.Content>
+                  {#if draft.fields.amountCents !== undefined}
+                    <Item.Actions>{formatEuros(draft.fields.amountCents)}</Item.Actions>
+                  {/if}
+                </a>
+              {/snippet}
+            </Item.Root>
+          </div>
         {/each}
       </Item.Group>
     </section>
@@ -134,7 +138,7 @@
       <p>{yearText(year).long}</p>
       <Item.Group>
         {#each year.receipts as receipt (receipt.id)}
-          <Item.Root variant="outline">
+          <Item.Root variant="outline" role="listitem">
             <Item.Content>
               <Item.Title>{receipt.organization}</Item.Title>
               <Item.Description>

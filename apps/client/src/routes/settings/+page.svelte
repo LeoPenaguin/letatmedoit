@@ -178,8 +178,8 @@
   <section class="flex flex-col gap-3" aria-labelledby="appearance">
     <h2 id="appearance" class="text-[21px] font-semibold">Apparence</h2>
     <Field.Set>
-      <Field.Legend class="sr-only">Apparence</Field.Legend>
-      <RadioGroup.Root bind:value={appearance}>
+      <Field.Legend id="appearance-legend" class="sr-only">Apparence</Field.Legend>
+      <RadioGroup.Root bind:value={appearance} aria-labelledby="appearance-legend">
         {#each MODES as mode (mode.value)}
           <Field.Field orientation="horizontal">
             <RadioGroup.Item value={mode.value} id={`mode-${mode.value}`} />
@@ -209,7 +209,7 @@
     <p>Chaque année a ses règles, relues sur les sites officiels. Une nouvelle version de l'appli les met à jour.</p>
     <Item.Group>
       {#each RULES.toReversed() as rules (rules.taxYear)}
-        <Item.Root variant="outline">
+        <Item.Root variant="outline" role="listitem">
           <Item.Content>
             <Item.Title>{`Dons ${String(rules.taxYear)}`}</Item.Title>
             <Item.Description>{rulesLine(rules.taxYear)}</Item.Description>

@@ -140,7 +140,7 @@
         <h2 id="boxes" class="text-[21px] font-semibold">Écris ce montant dans cette case</h2>
         <Item.Group>
           {#each boxes as { box, amountCents, schemes } (box)}
-            <Item.Root variant="outline">
+            <Item.Root variant="outline" role="listitem">
               <Item.Content>
                 <Item.Title>{`Case ${box} : ${formatEuros(amountCents)}`}</Item.Title>
                 <Accordion.Root type="single">
@@ -186,7 +186,7 @@
         <h2 id="attach" class="text-[21px] font-semibold">Les reçus à joindre</h2>
         <Item.Group>
           {#each year.receipts as receipt (receipt.id)}
-            <Item.Root variant="outline">
+            <Item.Root variant="outline" role="listitem">
               <Item.Content>
                 <Item.Title>{receipt.organization}</Item.Title>
                 <Item.Description>
