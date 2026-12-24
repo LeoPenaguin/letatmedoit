@@ -90,5 +90,5 @@ Anglais pour le code, les commits et les branches. Français pour l'interface, l
 - **Scopes** : `client`, `site`, `core`, `ui`, `tauri`, `repo`, `deps`.
 - **Commits** petits, un seul sujet, à l'impératif, minuscule au début, sans point final ([Conventional Commits](https://www.conventionalcommits.org)).
 - **PR** : une par issue, courte, avec le modèle du dépôt et `Closes #12`. Fusion en squash par le mainteneur : le titre de la PR devient le commit de `main`.
-- **Aucune signature d'IA** dans les commits, branches, PR, issues, commentaires, versions, changelog, documentation et code. Les coauteurs humains restent les bienvenus.
+- **Aucune signature d'IA** dans les commits, branches, PR, issues, commentaires, versions, changelog, documentation et code. Les coauteurs humains restent les bienvenus. Le hook `commit-msg` et la CI le vérifient avec `scripts/no-ai-signature.sh`.
 - Pour mettre une branche à jour : `git fetch origin && git rebase origin/main`, puis `git push --force-with-lease`.
