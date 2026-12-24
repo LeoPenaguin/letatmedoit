@@ -69,12 +69,29 @@ async function renderPage(page: PDFPageProxy) {
   return canvas
 }
 
-async function readPdf(bytes: Uint8Array): Promise<ReadFields> {
+async function openPdf(bytes: Uint8Array) {
   // Loaded on first use: pdf.js is heavy and not needed until a PDF comes in.
   const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs')
   pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl
   // A copy: pdf.js hands the buffer to its worker, which would empty the caller's one.
-  const task = pdfjs.getDocument({ data: bytes.slice() })
+  return pdfjs.getDocument({ data: bytes.slice() })
+}
+
+// The first page as a picture, to show the receipt beside its fields.
+export async function previewPdf(bytes: Uint8Array): Promise<Blob | null> {
+  const task = await openPdf(bytes)
+  try {
+    const canvas = await renderPage(await (await task.promise).getPage(1))
+    return await new Promise((done) => {
+      canvas.toBlob(done)
+    })
+  } finally {
+    await task.destroy()
+  }
+}
+
+async function readPdf(bytes: Uint8Array): Promise<ReadFields> {
+  const task = await openPdf(bytes)
   const pdf = await task.promise
   try {
     const numbers = Array.from({ length: Math.min(pdf.numPages, MAX_PAGES) }, (_, index) => index + 1)

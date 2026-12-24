@@ -2,6 +2,7 @@
   import '@letatmedoit/ui/theme.css'
   import { Button } from '@letatmedoit/ui/components/ui/button/index.ts'
   import * as Sidebar from '@letatmedoit/ui/components/ui/sidebar/index.ts'
+  import { Toaster } from '@letatmedoit/ui/components/ui/sonner/index.ts'
   import { isTauri } from '@tauri-apps/api/core'
   import { ModeWatcher } from 'mode-watcher'
   import { onMount, type Snippet } from 'svelte'
@@ -39,6 +40,8 @@
 <ModeWatcher disableHeadScriptInjection />
 
 <svelte:window {ondragover} {ondrop} />
+
+<Toaster />
 
 <Sidebar.Provider>
   <Sidebar.Root collapsible="none" class="h-dvh">

@@ -1,9 +1,204 @@
 <script lang="ts">
-  // ponytail: an empty screen until #44.
+  import * as AlertDialog from '@letatmedoit/ui/components/ui/alert-dialog/index.ts'
+  import { Button } from '@letatmedoit/ui/components/ui/button/index.ts'
+  import { Checkbox } from '@letatmedoit/ui/components/ui/checkbox/index.ts'
+  import * as Field from '@letatmedoit/ui/components/ui/field/index.ts'
+  import { Input } from '@letatmedoit/ui/components/ui/input/index.ts'
+  import * as RadioGroup from '@letatmedoit/ui/components/ui/radio-group/index.ts'
+  import { toast } from 'svelte-sonner'
+  import { goto } from '$app/navigation'
+  import { resolve } from '$app/paths'
+  import { page } from '$app/state'
+  import ReceiptPreview from '#lib/components/ReceiptPreview.svelte'
+  import { ANSWERS, type CheckForm, checkForm, type FormErrors, toForm } from '#lib/receipts/checkForm.ts'
+  import { charityMessage } from '#lib/receipts/charityMessage.ts'
+  import { receiptStore } from '#lib/storage/index.ts'
+  import type { StoredReceipt } from '#lib/storage/receiptStore.ts'
+
+  let draft: StoredReceipt | undefined = $state()
+  let original: Uint8Array | undefined = $state()
+  let form: CheckForm = $state({ organization: '', amount: '', date: '', answer: '', european: false })
+  let errors: FormErrors = $state({})
+  let failure = $state('')
+  let missing = $state(false)
+
+  $effect(() => {
+    const id = page.params.id
+    void (async () => {
+      try {
+        const found = (await receiptStore.list('drafts')).receipts.find((stored) => stored.id === id)
+        missing = !found
+        if (!found) return
+        draft = found
+        form = toForm(found)
+        original = await receiptStore.original('drafts', found)
+      } catch (error) {
+        failure = `Le brouillon n'a pas pu être ouvert : ${String(error)}`
+      }
+    })()
+  })
+
+  const clue = $derived(draft?.reading?.kind?.clue)
+  const message = $derived(draft && form.answer === 'unknown' ? charityMessage(form, draft) : '')
+
+  // The next draft to check, or the list of donations when none is left.
+  async function next() {
+    const { receipts } = await receiptStore.list('drafts')
+    const other = receipts.find((stored) => stored.id !== draft?.id)
+    await goto(other ? resolve('/check/[id]', { id: other.id }) : resolve('/'))
+  }
+
+  async function save(event: SubmitEvent) {
+    event.preventDefault()
+    if (!draft) return
+    const result = checkForm(form, draft)
+    if ('errors' in result) {
+      errors = result.errors
+      return
+    }
+    errors = {}
+    const { id, ...fields } = result.receipt
+    try {
+      // Saved as a draft first, then moved: a cut in between leaves a complete draft, never half a receipt.
+      await receiptStore.save('drafts', { ...draft, fields })
+      await receiptStore.move(id, 'drafts', 'receipts')
+      await next()
+    } catch (error) {
+      failure = `Le reçu n'a pas été enregistré : ${String(error)}`
+    }
+  }
+
+  async function throwAway() {
+    if (!draft) return
+    const { id } = draft
+    try {
+      await receiptStore.move(id, 'drafts', 'trash')
+      toast('Brouillon jeté. Il attend dans la corbeille.', {
+        action: {
+          label: 'Récupérer',
+          onClick: () =>
+            void receiptStore.move(id, 'trash', 'drafts').then(async () => goto(resolve('/check/[id]', { id }))),
+        },
+      })
+      await next()
+    } catch (error) {
+      failure = `Le brouillon n'a pas pu être jeté : ${String(error)}`
+    }
+  }
 </script>
 
 <svelte:head>
   <title>Vérifier un reçu</title>
 </svelte:head>
 
-<h1 class="text-[32px] font-semibold">Vérifier un reçu</h1>
+<div class="flex flex-col gap-6">
+  <h1 class="text-[32px] font-semibold">Vérifier un reçu</h1>
+  {#if failure}
+    <p class="text-destructive" role="alert">{failure}</p>
+  {/if}
+  {#if missing}
+    <p>Ce brouillon n'existe plus. <a class="underline" href={resolve('/')}>Retour à mes dons</a></p>
+  {:else if draft}
+    <p>J'ai rempli ce que j'ai lu. Corrige si besoin, puis enregistre.</p>
+    {#if draft.reading?.outcome === 'failed'}
+      <p role="status">La lecture du fichier a échoué. Remplis le reçu à la main.</p>
+    {:else if draft.reading?.outcome === 'nothingRead'}
+      <p role="status">Je n'ai rien pu lire sur ce fichier. Remplis le reçu à la main.</p>
+    {/if}
+    {#if original && draft.originalExtension}
+      <ReceiptPreview bytes={original} extension={draft.originalExtension} />
+    {/if}
+
+    <form onsubmit={save} novalidate class="flex flex-col gap-6">
+      <Field.Group>
+        <Field.Field data-invalid={errors.organization ? true : undefined}>
+          <Field.Label for="organization">Organisme</Field.Label>
+          <Input
+            id="organization"
+            bind:value={form.organization}
+            aria-invalid={errors.organization ? true : undefined}
+          />
+          <Field.Error>{errors.organization}</Field.Error>
+        </Field.Field>
+        <Field.Field data-invalid={errors.amount ? true : undefined}>
+          <Field.Label for="amount">Montant du don, en euros</Field.Label>
+          <Input
+            id="amount"
+            inputmode="decimal"
+            bind:value={form.amount}
+            aria-invalid={errors.amount ? true : undefined}
+          />
+          <Field.Error>{errors.amount}</Field.Error>
+        </Field.Field>
+        <Field.Field data-invalid={errors.date ? true : undefined}>
+          <Field.Label for="date">Date du don</Field.Label>
+          <Input id="date" type="date" bind:value={form.date} aria-invalid={errors.date ? true : undefined} />
+          <Field.Error>{errors.date}</Field.Error>
+        </Field.Field>
+        <Field.Set data-invalid={errors.answer ? true : undefined}>
+          <Field.Legend>Que fait surtout cette association ?</Field.Legend>
+          {#if clue}
+            <Field.Description>
+              {`J'ai choisi d'après cette ligne du reçu : « ${clue} ». Corrige si besoin.`}
+            </Field.Description>
+          {/if}
+          <RadioGroup.Root bind:value={form.answer}>
+            {#each ANSWERS as answer (answer.value)}
+              <Field.Field orientation="horizontal">
+                <RadioGroup.Item value={answer.value} id={`answer-${answer.value}`} />
+                <Field.Label for={`answer-${answer.value}`}>{answer.label}</Field.Label>
+              </Field.Field>
+            {/each}
+          </RadioGroup.Root>
+          <Field.Error>{errors.answer}</Field.Error>
+        </Field.Set>
+        {#if message}
+          <div class="bg-card flex flex-col gap-3 rounded-lg p-4">
+            <p>
+              Je compte ce don au taux le plus prudent, à confirmer. Seule l'association sait si tu as droit à plus. Tu
+              peux lui écrire :
+            </p>
+            <blockquote class="border-border border-l-2 pl-3">{message}</blockquote>
+            <div>
+              <Button
+                variant="outline"
+                type="button"
+                onclick={() => void navigator.clipboard.writeText(message).then(() => toast('Message copié.'))}
+              >
+                Copier le message
+              </Button>
+            </div>
+          </div>
+        {/if}
+        <Field.Field orientation="horizontal">
+          <Checkbox id="european" bind:checked={form.european} />
+          <Field.Label for="european">Établi dans un autre pays européen</Field.Label>
+        </Field.Field>
+      </Field.Group>
+
+      <div class="flex flex-wrap gap-3">
+        <Button size="lg" type="submit">Enregistrer</Button>
+        <Button size="lg" variant="outline" type="button" onclick={() => globalThis.history.back()}>Annuler</Button>
+        <AlertDialog.Root>
+          <AlertDialog.Trigger>
+            {#snippet child({ props })}
+              <Button size="lg" variant="destructive" {...props}>Jeter ce brouillon</Button>
+            {/snippet}
+          </AlertDialog.Trigger>
+          <AlertDialog.Content>
+            <AlertDialog.Header>
+              <AlertDialog.Title>Jeter ce brouillon ?</AlertDialog.Title>
+              <AlertDialog.Description>
+                Il ira dans la corbeille, avec son fichier. Tu pourras le récupérer.
+              </AlertDialog.Description>
+            </AlertDialog.Header>
+            <AlertDialog.Footer>
+              <AlertDialog.Cancel>Annuler</AlertDialog.Cancel>
+              <AlertDialog.Action onclick={throwAway}>Jeter</AlertDialog.Action>
+            </AlertDialog.Footer>
+          </AlertDialog.Content>
+        </AlertDialog.Root>
+      </div>
+    </form>
+  {/if}
+</div>
