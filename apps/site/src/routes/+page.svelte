@@ -9,6 +9,18 @@
 
   const { taxYear, gifts, boxes, reduction } = example()
 
+  // What search engines read about the app: only what exists, the Mac app, free.
+  const STRUCTURED = {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: "L'État me doit",
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'macOS 14',
+    inLanguage: 'fr',
+    license: 'https://www.gnu.org/licenses/agpl-3.0.html',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+  }
+
   const STEPS = [
     { title: 'Tu ajoutes ton reçu.', text: 'Une photo, un PDF ou une capture, un ou plusieurs à la fois.' },
     { title: "L'appli le lit, tu vérifies.", text: "Elle remplit ce qu'elle a lu. Tu corriges si besoin." },
@@ -22,6 +34,15 @@
     name="description"
     content="L'appli lit tes reçus de dons et te dit quel montant écrire dans ta déclaration, et dans quelle case. Gratuite, sans compte, au code ouvert."
   />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_FR" />
+  <meta property="og:title" content="L'État me doit : tes dons baissent tes impôts" />
+  <meta
+    property="og:description"
+    content="L'appli lit tes reçus de dons et te dit quel montant écrire dans ta déclaration, et dans quelle case."
+  />
+  <!-- eslint-disable-next-line svelte/no-at-html-tags -- a constant written here, never visitor input -->
+  {@html `<script type="application/ld+json">${JSON.stringify(STRUCTURED)}</script>`}
 </svelte:head>
 
 <section class="grid items-center gap-12 md:grid-cols-[3fr_2fr]" aria-labelledby="accroche">
