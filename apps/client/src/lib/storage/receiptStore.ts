@@ -1,3 +1,4 @@
+import type { KindGuess } from '@letatmedoit/core/parsing/findKind.ts'
 import type { Receipt } from '@letatmedoit/core/receipts/receipt.ts'
 import type { Disk } from './disk.ts'
 
@@ -9,7 +10,11 @@ export type StoredReceipt = {
   id: string
   fields: Partial<Omit<Receipt, 'id'>>
   originalExtension?: string // « pdf », « jpg »…, none for a receipt typed by hand
+  reading?: Reading // how the app read the file, kept for the check screen
 }
+
+// failed: an engine broke, which the person is told; nothingRead: the file says nothing the app understands.
+export type Reading = { outcome: 'read' | 'nothingRead' | 'failed'; kind?: KindGuess }
 
 // Bump it with every change of the format, and keep reading the older ones.
 const SCHEMA_VERSION = 1
@@ -46,6 +51,7 @@ export function createReceiptStore(disk: Disk) {
     if (!isStoredReceipt(value, id)) return undefined
     const stored: StoredReceipt = { id: value.id, fields: value.fields }
     if (value.originalExtension) stored.originalExtension = value.originalExtension
+    if (value.reading) stored.reading = value.reading
     return stored
   }
 
