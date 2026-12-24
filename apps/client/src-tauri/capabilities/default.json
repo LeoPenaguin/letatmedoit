@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "What the main window may do: read and write in the app's own data folder, nowhere else, open the official tax pages and the source code in the browser, and show its own files in the Finder.",
+  "description": "What the main window may do: read and write in the app's own data folder, nowhere else, open the official tax pages and the source code in the browser, show its own files in the Finder and its calendar files in Calendar.",
   "windows": ["main"],
   "permissions": [
     "core:default",
@@ -28,6 +28,14 @@
         },
         {
           "path": "$APPDATA/**"
+        }
+      ]
+    },
+    {
+      "identifier": "opener:allow-open-path",
+      "allow": [
+        {
+          "path": "$APPDATA/calendrier/*.ics"
         }
       ]
     }

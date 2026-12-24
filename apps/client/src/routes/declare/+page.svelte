@@ -6,6 +6,7 @@
   import type { YearSummary } from '@letatmedoit/core/tax/years.ts'
   import { resolve } from '$app/paths'
   import DeclaredActions from '#lib/components/DeclaredActions.svelte'
+  import RemindButton from '#lib/components/RemindButton.svelte'
   import { loadDonations } from '#lib/receipts/load.ts'
   import { yearText } from '#lib/receipts/yearText.ts'
 
@@ -54,6 +55,7 @@
         <div class="flex flex-wrap gap-3">
           <Button size="lg" href={resolve('/declare/[year]', { year: String(year.taxYear) })}>Voir les étapes</Button>
           <DeclaredActions {year} declaration={declarations.get(year.taxYear)} onchange={load} />
+          <RemindButton years={[year]} name={`dons-${String(year.taxYear)}`} label="Me rappeler la date" />
         </div>
       </Card.Content>
     </Card.Root>
