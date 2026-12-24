@@ -4,6 +4,9 @@ name: Mac app
 
 on:
   workflow_dispatch:
+  # A pull request that could break the build is built too, before it is merged.
+  pull_request:
+    paths: ['.github/workflows/mac-app.yml', 'apps/client/src-tauri/**']
   push:
     branches: [main]
     paths-ignore: ['**/*.md']
