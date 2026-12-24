@@ -1,0 +1,30 @@
+name: Mettre à jour les règles fiscales d'une année
+description: Pour la mise à jour annuelle des règles des dons, une fois les textes officiels parus.
+title: 'Mettre à jour les règles fiscales de AAAA'
+labels: ['fiscalité']
+body:
+  - type: markdown
+    attributes:
+      value: La marche à suivre est dans `docs/regles-fiscales.md`.
+  - type: input
+    id: tax-year
+    attributes:
+      label: Année des dons
+      placeholder: '2026'
+    validations:
+      required: true
+  - type: checkboxes
+    id: steps
+    attributes:
+      label: À faire
+      options:
+        - label: Relire la brochure pratique, la notice 2042, le formulaire 2042 RICI et le BOFiP de l'année.
+        - label: Recopier chaque taux, plafond, case et date, avec sa source et le jour de la relecture.
+        - label: Passer en `confirmed` ce qui a été relu, laisser `provisional` le reste, avec une note.
+        - label: Ajouter un exemple officiel en test et les cas nouveaux de l'année.
+        - label: Mettre à jour le tableau et la liste « Encore provisoire » de `docs/regles-fiscales.md`.
+  - type: textarea
+    id: changes
+    attributes:
+      label: Ce qui change cette année
+      description: Les nouveautés de la loi de finances, avec leurs liens.
