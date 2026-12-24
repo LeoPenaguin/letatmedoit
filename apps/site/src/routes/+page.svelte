@@ -5,6 +5,7 @@
   import Download from '#lib/Download.svelte'
   import Hostings from '#lib/Hostings.svelte'
   import OpenCode from '#lib/OpenCode.svelte'
+  import Questions from '#lib/Questions.svelte'
 
   const { taxYear, gifts, boxes, reduction } = example()
 
@@ -78,3 +79,5 @@
 <OpenCode />
 
 <Download />
+
+<Questions />
