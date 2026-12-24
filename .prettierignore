@@ -4,3 +4,4 @@ CHANGELOG.md
 **/build
 **/.svelte-kit
 **/target
+**/src-tauri/gen

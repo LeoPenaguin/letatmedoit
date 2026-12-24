@@ -10,7 +10,7 @@ import ts from 'typescript-eslint'
 
 export default defineConfig(
   {
-    ignores: ['**/build', '**/.svelte-kit', '**/coverage', '**/target'],
+    ignores: ['**/build', '**/.svelte-kit', '**/coverage', '**/target', '**/src-tauri/gen'],
   },
   js.configs.recommended,
   ts.configs.strictTypeChecked,
