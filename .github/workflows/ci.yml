@@ -26,25 +26,14 @@ jobs:
               - '**'
               - '!**/*.md'
 
-  web:
+  checks:
     needs: changes
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     env:
       CODE: ${{ needs.changes.outputs.code != 'false' }}
-    services:
-      db: # same user, password and test database as .env.test
-        image: postgres:18-alpine
-        env:
-          POSTGRES_USER: letatmedoit
-          POSTGRES_PASSWORD: letatmedoit
-          POSTGRES_DB: letatmedoit_test
-        ports: ['5432:5432']
-        options: >-
-          --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 15
-      mail: # catches the account mails, read back by the tests (same image as compose.yaml)
-        image: axllent/mailpit:v1.29
-        ports: ['1025:1025', '8025:8025']
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -55,26 +44,6 @@ jobs:
           node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # The object storage needs a command and a config file, which job services cannot take: same as locally.
-      - run: docker compose up -d storage
-        if: env.CODE == 'true'
-      # The dev server of the e2e tests reads .env: in CI it uses the test database too.
-      - run: cp .env.test .env
-        if: env.CODE == 'true'
-      # The browsers are kept between runs, per Playwright version; their system packages cannot be, they are installed each time.
-      - id: playwright
-        if: env.CODE == 'true'
-        run: echo "version=$(pnpm exec playwright --version)" >> "$GITHUB_OUTPUT"
-      - id: browsers
-        if: env.CODE == 'true'
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
-      - run: pnpm exec playwright install --with-deps chromium webkit
-        if: env.CODE == 'true' && steps.browsers.outputs.cache-hit != 'true'
-      - run: pnpm exec playwright install-deps chromium webkit
-        if: env.CODE == 'true' && steps.browsers.outputs.cache-hit == 'true'
       - run: pnpm lint
         if: env.CODE == 'true'
       - name: Markdown only
@@ -84,12 +53,3 @@ jobs:
         if: env.CODE == 'true'
       - run: pnpm test
         if: env.CODE == 'true'
-      - run: pnpm test:e2e
-        if: env.CODE == 'true'
-      # On failure, the traces and page snapshots of the failed e2e tests, to open with `pnpm exec playwright show-trace`.
-      - uses: actions/upload-artifact@v7
-        if: failure() && env.CODE == 'true'
-        with:
-          name: e2e-failures
-          path: test-results/
-          retention-days: 7

@@ -3,7 +3,6 @@
 // small readable pieces, plus a few consistency rules. Formatting is left to Prettier.
 import js from '@eslint/js'
 import prettier from 'eslint-config-prettier'
-import tailwind from 'eslint-plugin-better-tailwindcss'
 import svelte from 'eslint-plugin-svelte'
 import globals from 'globals'
 import { defineConfig } from 'eslint/config'
@@ -11,16 +10,7 @@ import ts from 'typescript-eslint'
 
 export default defineConfig(
   {
-    ignores: [
-      'build',
-      '.svelte-kit',
-      '.vitest',
-      'coverage',
-      'playwright-report',
-      'test-results',
-      'drizzle',
-      'src/lib/components/ui/**',
-    ],
+    ignores: ['**/build', '**/.svelte-kit', '**/coverage', '**/target'],
   },
   js.configs.recommended,
   ts.configs.strictTypeChecked,
@@ -30,10 +20,10 @@ export default defineConfig(
   svelte.configs.prettier,
   {
     languageOptions: {
-      globals: { ...globals.browser, ...globals.node },
+      globals: { ...globals.node },
       parserOptions: {
-        // The JS config files sit outside tsconfig.json: svelte-check would type them against lagging plugin types.
-        projectService: { allowDefaultProject: ['*.js'] },
+        // Each package has its own tsconfig.json; the root one only types the config files.
+        projectService: true,
         extraFileExtensions: ['.svelte'],
         tsconfigRootDir: import.meta.dirname,
       },
@@ -106,20 +96,28 @@ export default defineConfig(
     },
   },
   {
-    // Tailwind classes canonical and without conflicts (as Tailwind IntelliSense's suggestCanonicalClasses
-    // and cssConflict).
-    plugins: { 'better-tailwindcss': tailwind },
-    // rootFontSize: lets px values canonicalise (p-[16px] → p-4), as IntelliSense does.
-    settings: { 'better-tailwindcss': { entryPoint: 'src/routes/layout.css', rootFontSize: 16 } },
+    // Shared packages never depend on an app, nor on each other: the apps put them together.
+    files: ['packages/**'],
     rules: {
-      'better-tailwindcss/enforce-canonical-classes': 'error',
-      'better-tailwindcss/no-conflicting-classes': 'error',
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: ['@letatmedoit/*', '**/apps/**'], message: 'A shared package imports no app nor other package.' },
+          ],
+        },
+      ],
     },
+  },
+  {
+    // core is pure logic, run by Node in the tests: no browser, no Tauri.
+    files: ['packages/core/**'],
+    languageOptions: { globals: { ...globals.node } },
   },
   {
     // Tests: non-null assertions skip checks that add nothing, and Svelte component exports are
     // typed `any` when seen from a .ts file. Size limits would only split describe blocks.
-    files: ['**/*.test.ts', 'e2e/**', 'src/test/**'],
+    files: ['**/*.test.ts'],
     rules: {
       '@typescript-eslint/no-non-null-assertion': 'off',
       '@typescript-eslint/no-unsafe-call': 'off',

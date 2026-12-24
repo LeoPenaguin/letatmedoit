@@ -2,13 +2,8 @@ node_modules
 build
 .svelte-kit
 coverage
-playwright-report
-test-results
+target
 .DS_Store
 *.local
 .env
 .env.*
-!.env.example
-!.env.test
-vite.config.*.timestamp-*
-.vitest
