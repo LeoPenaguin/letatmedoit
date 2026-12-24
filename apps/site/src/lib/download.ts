@@ -1,7 +1,7 @@
 // Where each system stands. Only the Mac app exists; the others say « Bientôt ».
 export const REPOSITORY = 'https://github.com/LeoPenaguin/letatmedoit'
-// ponytail: the .dmg is not attached to a release yet (publishing waits for a go-ahead); this page will hold it.
-export const MAC_DOWNLOAD = `${REPOSITORY}/releases/latest`
+// mac-app.yml attaches this file to each release, always under the same name.
+export const MAC_DOWNLOAD = `${REPOSITORY}/releases/latest/download/letatmedoit-mac.dmg`
 
 export type System = { id: 'mac' | 'windows' | 'linux' | 'ios' | 'android'; name: string; ready: boolean }
 
