@@ -15,9 +15,11 @@
   import { charityMessage } from '#lib/receipts/charityMessage.ts'
   import { copyIfOn } from '#lib/receipts/visibleCopy.ts'
   import { receiptStore } from '#lib/storage/index.ts'
-  import type { StoredReceipt } from '#lib/storage/receiptStore.ts'
+  import type { Shelf, StoredReceipt } from '#lib/storage/receiptStore.ts'
 
+  // A draft to check, or a receipt already kept, to correct: the same form for both.
   let draft: StoredReceipt | undefined = $state()
+  let shelf = $state<Exclude<Shelf, 'trash'>>('drafts')
   let original: Uint8Array | undefined = $state()
   let form: CheckForm = $state({ organization: '', amount: '', date: '', answer: '', european: false })
   let errors: FormErrors = $state({})
@@ -29,23 +31,29 @@
     const id = page.params.id
     void (async () => {
       try {
-        const found = (await receiptStore.list('drafts')).receipts.find((stored) => stored.id === id)
+        const isIt = (stored: StoredReceipt) => stored.id === id
+        const waiting = (await receiptStore.list('drafts')).receipts.find(isIt)
+        const found = waiting ?? (await receiptStore.list('receipts')).receipts.find(isIt)
         missing = !found
         if (!found) return
+        shelf = waiting ? 'drafts' : 'receipts'
         draft = found
         form = toForm(found)
-        original = await receiptStore.original('drafts', found)
+        original = await receiptStore.original(shelf, found)
       } catch (error) {
-        failure = `Le brouillon n'a pas pu être ouvert : ${String(error)}`
+        failure = `Le reçu n'a pas pu être ouvert : ${String(error)}`
       }
     })()
   })
 
+  const kept = $derived(shelf === 'receipts')
+  const title = $derived(kept ? 'Corriger un reçu' : 'Vérifier un reçu')
   const clue = $derived(draft?.reading?.kind?.clue)
   const message = $derived(draft && form.answer === 'unknown' ? charityMessage(form, draft) : '')
 
   // The next draft to check, or the list of donations when none is left.
   async function next() {
+    if (shelf === 'receipts') return goto(resolve('/'))
     const { receipts } = await receiptStore.list('drafts')
     const other = receipts.find((stored) => stored.id !== draft?.id)
     await goto(other ? resolve('/check/[id]', { id: other.id }) : resolve('/'))
@@ -66,8 +74,8 @@
     const { id, ...fields } = result.receipt
     try {
       // Saved as a draft first, then moved: a cut in between leaves a complete draft, never half a receipt.
-      await receiptStore.save('drafts', { ...draft, fields })
-      await receiptStore.move(id, 'drafts', 'receipts')
+      await receiptStore.save(shelf, { ...draft, fields })
+      if (shelf === 'drafts') await receiptStore.move(id, 'drafts', 'receipts')
       await copyIfOn([id])
       await next()
     } catch (error) {
@@ -78,36 +86,43 @@
   async function throwAway() {
     if (!draft) return
     const { id } = draft
+    const from = shelf
     try {
-      await receiptStore.move(id, 'drafts', 'trash')
-      toast('Brouillon jeté. Il attend dans la corbeille.', {
+      await receiptStore.move(id, from, 'trash')
+      toast(`${kept ? 'Reçu supprimé' : 'Brouillon jeté'}. Il attend dans la corbeille, dans les réglages.`, {
         action: {
           label: 'Récupérer',
           onClick: () =>
-            void receiptStore.move(id, 'trash', 'drafts').then(async () => goto(resolve('/check/[id]', { id }))),
+            void receiptStore.move(id, 'trash', from).then(async () => goto(resolve('/check/[id]', { id }))),
         },
       })
       await next()
     } catch (error) {
-      failure = `Le brouillon n'a pas pu être jeté : ${String(error)}`
+      failure = `Le reçu n'a pas pu être jeté : ${String(error)}`
     }
   }
 </script>
 
 <svelte:head>
-  <title>Vérifier un reçu</title>
+  <title>{title}</title>
 </svelte:head>
 
 <div class="flex flex-col gap-6">
-  <h1 class="text-[32px] font-semibold">Vérifier un reçu</h1>
+  <h1 class="text-[32px] font-semibold">{title}</h1>
   {#if failure}
     <p class="text-destructive" role="alert">{failure}</p>
   {/if}
   {#if missing}
-    <p>Ce brouillon n'existe plus. <a class="underline" href={resolve('/')}>Retour à mes dons</a></p>
+    <p>Ce reçu n'existe plus. <a class="underline" href={resolve('/')}>Retour à mes dons</a></p>
   {:else if draft}
-    <p>J'ai rempli ce que j'ai lu. Corrige si besoin, puis enregistre.</p>
-    {#if draft.reading?.outcome === 'failed'}
+    <p>
+      {kept
+        ? 'Change ce qui est faux, puis enregistre.'
+        : "J'ai rempli ce que j'ai lu. Corrige si besoin, puis enregistre."}
+    </p>
+    {#if kept}
+      <!-- How it was read no longer matters: the person has checked it. -->
+    {:else if draft.reading?.outcome === 'failed'}
       <p role="status">La lecture du fichier a échoué. Remplis le reçu à la main.</p>
     {:else if draft.reading?.outcome === 'nothingRead'}
       <p role="status">Je n'ai rien pu lire sur ce fichier. Remplis le reçu à la main.</p>
@@ -152,7 +167,7 @@
         </Field.Field>
         <Field.Set data-invalid={errors.answer ? true : undefined}>
           <Field.Legend id="answer-legend">Que fait surtout cette association ?</Field.Legend>
-          {#if clue}
+          {#if clue && !kept}
             <Field.Description>
               {`J'ai choisi d'après cette ligne du reçu : « ${clue} ». Corrige si besoin.`}
             </Field.Description>
@@ -197,19 +212,21 @@
         <AlertDialog.Root>
           <AlertDialog.Trigger>
             {#snippet child({ props })}
-              <Button size="lg" variant="destructive" {...props}>Jeter ce brouillon</Button>
+              <Button size="lg" variant="destructive" {...props}>
+                {kept ? 'Supprimer ce reçu' : 'Jeter ce brouillon'}
+              </Button>
             {/snippet}
           </AlertDialog.Trigger>
           <AlertDialog.Content>
             <AlertDialog.Header>
-              <AlertDialog.Title>Jeter ce brouillon ?</AlertDialog.Title>
+              <AlertDialog.Title>{kept ? 'Supprimer ce reçu ?' : 'Jeter ce brouillon ?'}</AlertDialog.Title>
               <AlertDialog.Description>
-                Il ira dans la corbeille, avec son fichier. Tu pourras le récupérer.
+                Il ira dans la corbeille, avec son fichier. Tu pourras le récupérer dans les réglages.
               </AlertDialog.Description>
             </AlertDialog.Header>
             <AlertDialog.Footer>
               <AlertDialog.Cancel>Annuler</AlertDialog.Cancel>
-              <AlertDialog.Action onclick={throwAway}>Jeter</AlertDialog.Action>
+              <AlertDialog.Action onclick={throwAway}>{kept ? 'Supprimer' : 'Jeter'}</AlertDialog.Action>
             </AlertDialog.Footer>
           </AlertDialog.Content>
         </AlertDialog.Root>

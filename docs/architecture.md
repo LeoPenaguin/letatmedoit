@@ -57,7 +57,8 @@ docs/                     cadrage, architecture, règles fiscales
 - Un fichier illisible est signalé et laissé en place, jamais effacé ni ignoré en silence.
 - `schemaVersion` dès le premier jour. Une nouvelle version sait lire les anciennes.
 - L'export écrit, dans un dossier choisi avec le sélecteur du Mac (greffon `dialog`) : les fichiers par année, `dons.csv` pour un tableur et `dons.json` pour la reprise. La reprise ignore un reçu déjà là, par son identifiant ou comme doublon probable, et ne lit rien hors du dossier choisi.
-- Copie visible, en option et désactivée par défaut : chaque reçu enregistré est aussi copié, rangé par année, dans un dossier choisi. Une copie déjà là n'est jamais réécrite, et supprimer un reçu n'efface pas sa copie. Le greffon `persisted-scope` garde l'accès à ce dossier après un redémarrage.
+- Copie visible, en option et désactivée par défaut : chaque reçu enregistré est aussi copié, rangé par année, dans un dossier choisi. Une copie déjà là n'est jamais réécrite, et supprimer un reçu n'efface pas sa copie. Corriger sa date ou son organisme ajoute une copie sous le nouveau nom, à côté de l'ancienne. Le greffon `persisted-scope` garde l'accès à ce dossier après un redémarrage.
+- Un reçu enregistré se corrige sur place, dans l'écran qui sert à vérifier les brouillons. Supprimé, il attend dans la corbeille, visible dans les réglages. Récupéré depuis là, il redevient un brouillon à vérifier. Rien ne vide la corbeille.
 - Une année déclarée garde ce qui a été déclaré : une mise à jour des règles ne le réécrit pas, l'écart est montré.
 - Ces fichiers ne sont pas chiffrés par l'appli, et elle le dit : qui a accès à ta session peut les lire.
 

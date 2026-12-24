@@ -12,6 +12,7 @@
   import { toast } from 'svelte-sonner'
   import type { YearSummary } from '@letatmedoit/core/tax/years.ts'
   import RemindButton from '#lib/components/RemindButton.svelte'
+  import Trash from '#lib/components/Trash.svelte'
   import { openLink, revealDataFolder } from '#lib/platform/openLink.ts'
   import { loadDonations } from '#lib/receipts/load.ts'
   import { exportReceipts, importReceipts } from '#lib/receipts/transfer.ts'
@@ -163,6 +164,8 @@
       </div>
     {/if}
   </section>
+
+  <Trash />
 
   <section class="flex flex-col gap-3" aria-labelledby="reminders">
     <h2 id="reminders" class="text-[21px] font-semibold">Rappels</h2>

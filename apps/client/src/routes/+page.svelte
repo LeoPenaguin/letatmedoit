@@ -138,15 +138,21 @@
       <p>{yearText(year).long}</p>
       <Item.Group>
         {#each year.receipts as receipt (receipt.id)}
-          <Item.Root variant="outline" role="listitem">
-            <Item.Content>
-              <Item.Title>{receipt.organization}</Item.Title>
-              <Item.Description>
-                {`${formatDate(receipt.date)}, ${yearText(year).short.toLocaleLowerCase('fr-FR')}${receipt.kindToConfirm ? ', type à confirmer' : ''}`}
-              </Item.Description>
-            </Item.Content>
-            <Item.Actions>{formatEuros(receipt.amountCents)}</Item.Actions>
-          </Item.Root>
+          <div role="listitem">
+            <Item.Root variant="outline">
+              {#snippet child({ props })}
+                <a href={resolve('/check/[id]', { id: receipt.id })} {...props}>
+                  <Item.Content>
+                    <Item.Title>{receipt.organization}</Item.Title>
+                    <Item.Description>
+                      {`${formatDate(receipt.date)}, ${yearText(year).short.toLocaleLowerCase('fr-FR')}${receipt.kindToConfirm ? ', type à confirmer' : ''}`}
+                    </Item.Description>
+                  </Item.Content>
+                  <Item.Actions>{formatEuros(receipt.amountCents)}</Item.Actions>
+                </a>
+              {/snippet}
+            </Item.Root>
+          </div>
         {/each}
       </Item.Group>
     </section>
