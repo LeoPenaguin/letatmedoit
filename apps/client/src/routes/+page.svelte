@@ -33,6 +33,7 @@
   const empty = $derived(loaded && !failure && years.length === 0 && drafts.length === 0 && unreadable === 0)
   // The example uses the general rate of the latest rules, never a figure written by hand.
   const rate = RULES.at(-1)?.general.ratePercent ?? 0
+  const limit = RULES.at(-1)?.general.incomeLimitPercent ?? 0
   const amountOf = (year: YearSummary) => (year.result ? formatEuros(year.result.reductionCents) : '')
 </script>
 
@@ -98,7 +99,7 @@
       </Card.Content>
     </Card.Root>
     <p class="text-muted-foreground">
-      Cette somme baisse l'impôt que tu paies. Si tu n'en paies pas, elle n'est pas remboursée.
+      {`Cette somme baisse l'impôt que tu paies. Si tu n'en paies pas, elle n'est pas remboursée. Elle est comptée jusqu'à ${String(limit)} % de ton revenu imposable, que l'appli ne connaît pas : pour de très gros dons, elle peut être plus basse.`}
     </p>
   {/if}
 

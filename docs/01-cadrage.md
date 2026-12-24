@@ -67,6 +67,7 @@ Ces choix sont faciles à changer.
 | Mise à jour des règles                  | Par une nouvelle version de l'appli.                                                                                                                                                                                                                                                     |
 | Type de don inconnu                     | Une seule question, « Que fait surtout cette association ? ». Sans réponse, le taux le plus prudent, signalé « à confirmer ».                                                                                                                                                            |
 | Dons rares                              | Toutes les règles sont rangées. L'appli calcule d'abord le cas général, les personnes en difficulté, les violences domestiques, les partis et les organismes européens. Pour les autres et pour les reports sur cinq ans, elle garde le reçu et dit qu'elle ne sait pas encore calculer. |
+| Revenu imposable                        | Jamais demandé. La limite de 20 % du revenu imposable n'est pas appliquée : pour de très gros dons, le montant affiché peut être trop haut. L'appli le rappelle sous « L'État te doit » et dans « Pourquoi ? ».                                                                          |
 
 ## Principes
 
