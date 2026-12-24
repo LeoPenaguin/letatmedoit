@@ -1,1 +1,2 @@
 pnpm exec commitlint --edit "$1"
+sh scripts/no-ai-signature.sh "$1"

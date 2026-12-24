@@ -5,6 +5,8 @@ on:
   push:
     branches: [main]
   pull_request:
+    # edited: the title or body of a pull request changed, checked again for AI signatures.
+    types: [opened, synchronize, reopened, edited]
 
 jobs:
   # Pull requests touching only Markdown skip the code checks (Markdown is still linted): skipped required checks
@@ -53,3 +55,26 @@ jobs:
         if: env.CODE == 'true'
       - run: pnpm test
         if: env.CODE == 'true'
+
+  # The history is public and its author is a person: no commit, pull request title or body signed by an AI tool. The
+  # title and body end up in main's history through the squash merge.
+  no-ai-signature:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Commits
+        run: git log --format=%B "origin/$BASE_REF..HEAD" | sh scripts/no-ai-signature.sh
+        env:
+          BASE_REF: ${{ github.base_ref }}
+      - name: Pull request title, body and branch
+        # Through the environment, never inlined: the title and body are text anyone can write.
+        run: printf '%s\n%s\n%s\n' "$TITLE" "$BODY" "$BRANCH" | sh scripts/no-ai-signature.sh
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+          BRANCH: ${{ github.head_ref }}
