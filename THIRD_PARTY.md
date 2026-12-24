@@ -15,6 +15,5 @@ L'appli embarque tout ce dont elle a besoin pour lire tes reçus sans réseau. V
 | [Tailwind CSS](https://tailwindcss.com) et tw-animate-css                              | La mise en forme                                                                                               | MIT               |
 | [svelte-sonner](https://github.com/wobsoriano/svelte-sonner)                           | Les messages qui confirment un geste                                                                           | MIT               |
 | [mode-watcher](https://github.com/svecosystem/mode-watcher)                            | L'apparence claire ou sombre                                                                                   | MIT               |
-| Icônes de l'appli                                                                      | Icônes provisoires fournies par Tauri, en attendant les nôtres                                                 | MIT ou Apache-2.0 |
 
 Cette liste s'allonge à chaque composant embarqué.
