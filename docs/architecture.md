@@ -1,0 +1,61 @@
+# Architecture
+
+Un seul dépôt, un workspace pnpm. Un dossier n'existe que s'il contient du code.
+
+```text
+apps/
+  client/                 l'appli : Svelte 5, SvelteKit en mode statique, emballée par Tauri 2
+    src/routes/           les écrans
+    src/lib/
+      reader/             extraction du texte : pdf.js, Tesseract.js
+      storage/            lecture et écriture des reçus
+      platform/           seul endroit qui appelle Tauri : fichiers, dialogues, système
+      components/         composants propres à l'appli
+    src-tauri/            l'emballage Tauri, le moins de Rust possible
+  site/                   la vitrine : SvelteKit, pages prégénérées
+packages/
+  core/                   logique pure, sans navigateur ni Tauri
+    src/tax/              calcul, sans aucun chiffre fiscal dedans
+      rules/              les règles : un fichier de données par année de don
+    src/receipts/         modèle d'un reçu, doublons, récapitulatif, échéances
+    src/parsing/          du texte aux champs : organisme, montant, date
+    src/format/           montants et dates en français
+  ui/                     thème et composants shadcn-svelte, partagés
+docs/                     cadrage, architecture, règles fiscales
+```
+
+## Sens des dépendances
+
+`client` et `site` peuvent importer `ui` et `core`. `ui` et `core` n'importent jamais une appli, ni l'un l'autre : une règle ESLint le vérifie.
+
+`core` est séparé pour deux raisons : ses tests tournent dans Node en quelques secondes, sans navigateur, et le futur serveur pourra partager ses types.
+
+## L'appli Mac
+
+- SvelteKit avec `@sveltejs/adapter-static`, `fallback: 'index.html'` et `ssr = false`, comme le demande [le guide Tauri](https://v2.tauri.app/start/frontend/sveltekit/).
+- Identifiant `fr.letatmedoit` : les données vivent dans `~/Library/Application Support/fr.letatmedoit/`.
+- Permissions au plus juste : lecture et écriture dans ce dossier seulement.
+- CSP stricte, aucune requête réseau. `'wasm-unsafe-eval'` sert seulement à compiler le WebAssembly de Tesseract.js.
+- macOS 14 au minimum. L'appli utilise la version « legacy » de pdf.js, qui embarque les fonctions récentes de JavaScript : elle n'a pas besoin du tout dernier Safari.
+
+## Les reçus en local
+
+```text
+<dossier de données de l'appli>/
+  receipts/<id>/receipt.json      les champs, avec schemaVersion
+  receipts/<id>/original.<ext>    le fichier d'origine, jamais modifié
+  drafts/<id>/                    même forme, à vérifier
+  trash/<id>/                     supprimés, récupérables
+  settings.json                   années déclarées, préférences
+```
+
+- De vrais fichiers, pas IndexedDB : on peut les sauvegarder et les relire sans l'appli.
+- Une interface `ReceiptStore` avec deux versions : fichiers via Tauri, et mémoire pour les tests.
+- Écriture dans un fichier temporaire, puis renommage : une coupure ne doit rien abîmer.
+- Un fichier illisible est signalé et laissé en place, jamais effacé ni ignoré en silence.
+- `schemaVersion` dès le premier jour. Une nouvelle version sait lire les anciennes.
+- Ces fichiers ne sont pas chiffrés par l'appli, et elle le dit : qui a accès à ta session peut les lire.
+
+## La vitrine
+
+SvelteKit avec `adapter-static` et `prerender = true`. Elle reste lisible sans JavaScript, n'a aucun traceur et ne charge aucune police ailleurs.
