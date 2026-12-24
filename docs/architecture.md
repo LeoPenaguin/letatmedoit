@@ -35,7 +35,7 @@ docs/                     cadrage, architecture, règles fiscales
 - SvelteKit avec `@sveltejs/adapter-static`, `fallback: 'index.html'` et `ssr = false`, comme le demande [le guide Tauri](https://v2.tauri.app/start/frontend/sveltekit/).
 - Identifiant `fr.letatmedoit` : les données vivent dans `~/Library/Application Support/fr.letatmedoit/`.
 - Permissions au plus juste : lecture et écriture dans ce dossier seulement.
-- Un lien vers une source officielle s'ouvre dans le navigateur (greffon `opener`, limité à `impots.gouv.fr`), jamais dans la fenêtre de l'appli. Le même greffon montre un reçu dans le Finder, seulement dans le dossier de données.
+- Un lien vers une source officielle s'ouvre dans le navigateur (greffon `opener`, limité à `impots.gouv.fr`), jamais dans la fenêtre de l'appli. Le même greffon montre un reçu dans le Finder et ouvre un fichier de rappels dans Calendrier, seulement dans le dossier de données.
 - CSP stricte, aucune requête réseau. `'wasm-unsafe-eval'` sert seulement à compiler le WebAssembly de Tesseract.js.
 - macOS 14 au minimum. L'appli utilise la version « legacy » de pdf.js, qui embarque les fonctions récentes de JavaScript : elle n'a pas besoin du tout dernier Safari.
 

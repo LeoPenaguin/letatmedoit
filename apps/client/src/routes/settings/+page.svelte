@@ -10,7 +10,10 @@
   import { appDataDir } from '@tauri-apps/api/path'
   import { setMode, userPrefersMode } from 'mode-watcher'
   import { toast } from 'svelte-sonner'
+  import type { YearSummary } from '@letatmedoit/core/tax/years.ts'
+  import RemindButton from '#lib/components/RemindButton.svelte'
   import { openLink, revealDataFolder } from '#lib/platform/openLink.ts'
+  import { loadDonations } from '#lib/receipts/load.ts'
   import { rulesState } from '#lib/receipts/boxes.ts'
 
   const SOURCE = 'https://github.com/LeoPenaguin/letatmedoit'
@@ -21,6 +24,13 @@
   ] as const
 
   let folder = $state('')
+  let years: YearSummary[] = $state([])
+
+  $effect(() => {
+    loadDonations()
+      .then((donations) => (years = donations.years))
+      .catch(() => (years = []))
+  })
   let version = $state('')
 
   $effect(() => {
@@ -70,6 +80,18 @@
         <Button size="lg" variant="outline" onclick={() => open(revealDataFolder)}>Ouvrir le dossier</Button>
       </div>
     {/if}
+  </section>
+
+  <section class="flex flex-col gap-3" aria-labelledby="reminders">
+    <h2 id="reminders" class="text-[21px] font-semibold">Rappels</h2>
+    <p>
+      {years.some((year) => year.status !== 'declared')
+        ? 'Ajoute à ton calendrier les derniers jours pour déclarer ou réclamer tes dons. Calendrier te prévient deux semaines avant.'
+        : 'Aucune date à retenir pour le moment.'}
+    </p>
+    <div>
+      <RemindButton {years} name="dons" label="Ajouter les dates à mon calendrier" />
+    </div>
   </section>
 
   <section class="flex flex-col gap-3" aria-labelledby="appearance">
