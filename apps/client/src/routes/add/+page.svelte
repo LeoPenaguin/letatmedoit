@@ -147,7 +147,7 @@
   {#if results.length > 0}
     <Item.Group>
       {#each results as result, index (index)}
-        <Item.Root variant="outline">
+        <Item.Root variant="outline" role="listitem">
           <Item.Content>
             <Item.Title>{result.name}</Item.Title>
             <Item.Description>

@@ -121,3 +121,21 @@
     @apply font-sans;
   }
 }
+
+/* Outside any layer, to win over the components: their own ring is half transparent, too pale to be seen by everyone. */
+:is(a, button, input, textarea, [tabindex='0']):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Almost zero and not zero: the components wait for the end of the animation to close. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

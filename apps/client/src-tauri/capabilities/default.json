@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "What the main window may do: read and write in the app's own data folder and in a folder the person picks, nowhere else, open the official tax pages and the source code in the browser, show its own files in the Finder and its calendar files in Calendar.",
+  "description": "What the main window may do: read and write in the app's own data folder and in a folder the person picks, nowhere else, enlarge its own content, open the official tax pages and the source code in the browser, show its own files in the Finder and its calendar files in Calendar.",
   "windows": ["main"],
   "permissions": [
     "core:default",
@@ -9,6 +9,7 @@
     "fs:allow-appdata-read-recursive",
     "fs:allow-appdata-write-recursive",
     "core:window:allow-start-dragging",
+    "core:webview:allow-set-webview-zoom",
     "dialog:allow-open",
     {
       "identifier": "opener:allow-open-url",

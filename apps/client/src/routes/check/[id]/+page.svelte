@@ -5,6 +5,7 @@
   import * as Field from '@letatmedoit/ui/components/ui/field/index.ts'
   import { Input } from '@letatmedoit/ui/components/ui/input/index.ts'
   import * as RadioGroup from '@letatmedoit/ui/components/ui/radio-group/index.ts'
+  import { tick } from 'svelte'
   import { toast } from 'svelte-sonner'
   import { goto } from '$app/navigation'
   import { resolve } from '$app/paths'
@@ -21,6 +22,7 @@
   let form: CheckForm = $state({ organization: '', amount: '', date: '', answer: '', european: false })
   let errors: FormErrors = $state({})
   let failure = $state('')
+  let formElement: HTMLFormElement | undefined = $state()
   let missing = $state(false)
 
   $effect(() => {
@@ -55,6 +57,9 @@
     const result = checkForm(form, draft)
     if ('errors' in result) {
       errors = result.errors
+      // Straight to the first field to correct, whose message is read with it.
+      await tick()
+      formElement?.querySelector<HTMLElement>('[data-invalid] :is(input, [role="radio"])')?.focus()
       return
     }
     errors = {}
@@ -111,7 +116,7 @@
       <ReceiptPreview bytes={original} extension={draft.originalExtension} />
     {/if}
 
-    <form onsubmit={save} novalidate class="flex flex-col gap-6">
+    <form bind:this={formElement} onsubmit={save} novalidate class="flex flex-col gap-6">
       <Field.Group>
         <Field.Field data-invalid={errors.organization ? true : undefined}>
           <Field.Label for="organization">Organisme</Field.Label>
@@ -119,8 +124,9 @@
             id="organization"
             bind:value={form.organization}
             aria-invalid={errors.organization ? true : undefined}
+            aria-describedby="organization-error"
           />
-          <Field.Error>{errors.organization}</Field.Error>
+          <Field.Error id="organization-error">{errors.organization}</Field.Error>
         </Field.Field>
         <Field.Field data-invalid={errors.amount ? true : undefined}>
           <Field.Label for="amount">Montant du don, en euros</Field.Label>
@@ -129,22 +135,29 @@
             inputmode="decimal"
             bind:value={form.amount}
             aria-invalid={errors.amount ? true : undefined}
+            aria-describedby="amount-error"
           />
-          <Field.Error>{errors.amount}</Field.Error>
+          <Field.Error id="amount-error">{errors.amount}</Field.Error>
         </Field.Field>
         <Field.Field data-invalid={errors.date ? true : undefined}>
           <Field.Label for="date">Date du don</Field.Label>
-          <Input id="date" type="date" bind:value={form.date} aria-invalid={errors.date ? true : undefined} />
-          <Field.Error>{errors.date}</Field.Error>
+          <Input
+            id="date"
+            type="date"
+            bind:value={form.date}
+            aria-invalid={errors.date ? true : undefined}
+            aria-describedby="date-error"
+          />
+          <Field.Error id="date-error">{errors.date}</Field.Error>
         </Field.Field>
         <Field.Set data-invalid={errors.answer ? true : undefined}>
-          <Field.Legend>Que fait surtout cette association ?</Field.Legend>
+          <Field.Legend id="answer-legend">Que fait surtout cette association ?</Field.Legend>
           {#if clue}
             <Field.Description>
               {`J'ai choisi d'après cette ligne du reçu : « ${clue} ». Corrige si besoin.`}
             </Field.Description>
           {/if}
-          <RadioGroup.Root bind:value={form.answer}>
+          <RadioGroup.Root bind:value={form.answer} aria-labelledby="answer-legend" aria-describedby="answer-error">
             {#each ANSWERS as answer (answer.value)}
               <Field.Field orientation="horizontal">
                 <RadioGroup.Item value={answer.value} id={`answer-${answer.value}`} />
@@ -152,7 +165,7 @@
               </Field.Field>
             {/each}
           </RadioGroup.Root>
-          <Field.Error>{errors.answer}</Field.Error>
+          <Field.Error id="answer-error">{errors.answer}</Field.Error>
         </Field.Set>
         {#if message}
           <div class="bg-card flex flex-col gap-3 rounded-lg p-4">
