@@ -3,5 +3,11 @@
   "identifier": "default",
   "description": "What the main window may do: read and write in the app's own data folder, nowhere else.",
   "windows": ["main"],
-  "permissions": ["core:default", "fs:default", "fs:allow-appdata-read-recursive", "fs:allow-appdata-write-recursive"]
+  "permissions": [
+    "core:default",
+    "fs:default",
+    "fs:allow-appdata-read-recursive",
+    "fs:allow-appdata-write-recursive",
+    "core:window:allow-start-dragging"
+  ]
 }

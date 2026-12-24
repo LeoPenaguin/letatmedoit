@@ -1,6 +1,6 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "L'\u00c9tat me doit",
+  "productName": "L'État me doit",
   "version": "0.1.0",
   "identifier": "fr.letatmedoit",
   "build": {
@@ -12,12 +12,14 @@
   "app": {
     "windows": [
       {
-        "title": "L'\u00c9tat me doit",
+        "title": "L'État me doit",
         "width": 1000,
         "height": 700,
         "minWidth": 640,
         "minHeight": 480,
-        "dragDropEnabled": false
+        "dragDropEnabled": false,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true
       }
     ],
     "security": {
