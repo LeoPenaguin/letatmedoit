@@ -1,7 +1,6 @@
 <script lang="ts">
   // ponytail: a proof page for issue #39, to be replaced by the real screens (#43). It checks, in the built app,
   // what may break in Safari's engine, and keeps its results in the app's data folder to be read without the app.
-  import { getCurrentWebview } from '@tauri-apps/api/webview'
   import { onMount } from 'svelte'
   import { readAppFile, writeAppFile } from '#lib/platform/files.ts'
   import { pdfText, recognizeText } from '#lib/reader/extractText.ts'
@@ -12,11 +11,15 @@
   const encoder = new TextEncoder()
   const decoder = new TextDecoder()
 
+  // One write at a time: two at once would both use the same temporary file.
+  let saving = Promise.resolve()
   function save() {
     const report = { userAgent: navigator.userAgent, checks: $state.snapshot(checks) }
-    writeAppFile('proof-results.json', encoder.encode(JSON.stringify(report, null, 2))).catch((error: unknown) => {
-      checks.push({ name: 'Enregistrer les résultats', status: 'échoué', detail: String(error) })
-    })
+    saving = saving
+      .then(() => writeAppFile('proof-results.json', encoder.encode(JSON.stringify(report, null, 2))))
+      .catch((error: unknown) => {
+        checks.push({ name: 'Enregistrer les résultats', status: 'échoué', detail: String(error) })
+      })
   }
 
   async function run(name: string, step: () => Promise<string>) {
@@ -59,7 +62,7 @@
   function ondrop(event: DragEvent) {
     event.preventDefault()
     for (const file of event.dataTransfer?.files ?? []) {
-      void run('Fichier glissé depuis le Finder (HTML)', async () => readDropped(file.name, await file.arrayBuffer()))
+      void run('Fichier glissé depuis le Finder', async () => readDropped(file.name, await file.arrayBuffer()))
     }
   }
 
@@ -77,17 +80,6 @@
         expectText(await recognizeText([new Blob([await bytesOf('/proof/photo.jpg')])]), 'Chorale du Vieux Port'),
       )
     })()
-    // Tauri's own drop event gives paths, not bytes: noted to know which one macOS delivers.
-    const unlisten = getCurrentWebview().onDragDropEvent((event) => {
-      if (event.payload.type === 'drop')
-        checks.push({
-          name: 'Fichier glissé (événement Tauri)',
-          status: 'réussi',
-          detail: event.payload.paths.join(', '),
-        })
-      save()
-    })
-    return () => void unlisten.then((stop) => stop())
   })
 </script>
 
