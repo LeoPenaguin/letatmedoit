@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "What the main window may do: read and write in the app's own data folder, nowhere else, and open the official tax pages in the browser.",
+  "description": "What the main window may do: read and write in the app's own data folder, nowhere else, open the official tax pages in the browser and show its own files in the Finder.",
   "windows": ["main"],
   "permissions": [
     "core:default",
@@ -14,6 +14,14 @@
       "allow": [
         {
           "url": "https://*.impots.gouv.fr/*"
+        }
+      ]
+    },
+    {
+      "identifier": "opener:allow-reveal-item-in-dir",
+      "allow": [
+        {
+          "path": "$APPDATA/**"
         }
       ]
     }

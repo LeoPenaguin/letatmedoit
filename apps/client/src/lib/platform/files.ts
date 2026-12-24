@@ -3,7 +3,7 @@ import { appDataDir, dirname, join } from '@tauri-apps/api/path'
 import { exists, mkdir, readDir, readFile, rename, writeFile } from '@tauri-apps/plugin-fs'
 import type { Disk } from '#lib/storage/disk.ts'
 
-const pathOf = async (path: string) => join(await appDataDir(), ...path.split('/'))
+export const pathOf = async (path: string) => join(await appDataDir(), ...path.split('/'))
 
 const ensureParent = async (path: string) => {
   await mkdir(await dirname(path), { recursive: true })
