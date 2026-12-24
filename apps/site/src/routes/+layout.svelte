@@ -10,6 +10,7 @@
   const MENU: { href: string; label: string }[] = [
     { href: '#ou-vont-tes-recus', label: 'Où vont tes reçus' },
     { href: '#telecharger', label: 'Télécharger' },
+    { href: '#code-ouvert', label: 'Code ouvert' },
   ]
 </script>
 
