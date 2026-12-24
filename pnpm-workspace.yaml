@@ -4,3 +4,6 @@ packages:
 engineStrict: true
 allowBuilds:
   tesseract.js: false # postinstall only prints a funding banner
+overrides:
+  # markdownlint only parses math and never renders it; 0.16 has a known flaw, fixed in 0.18.2. Drop once upstream allows it.
+  katex: ^0.18.2
