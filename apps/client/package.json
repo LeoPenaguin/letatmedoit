@@ -11,7 +11,8 @@
     "build": "vite build",
     "prepare": "svelte-kit sync || echo ''",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "test": "vitest run"
   },
   "devDependencies": {
     "@sveltejs/adapter-static": "^4.0.2",
@@ -22,9 +23,11 @@
     "svelte": "^5.63.0",
     "svelte-check": "^4.8.2",
     "typescript": "^6.0.3",
-    "vite": "^8.4.5"
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@letatmedoit/core": "workspace:*",
     "@letatmedoit/ui": "workspace:*",
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-fs": "^2.8.0",

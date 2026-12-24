@@ -1,22 +1,35 @@
-// The only place that touches the Mac's files: everything goes in the app's own data folder.
-import { appDataDir, join } from '@tauri-apps/api/path'
-import { exists, mkdir, readFile, rename, writeFile } from '@tauri-apps/plugin-fs'
+// The only place that touches the Mac's files: everything stays in the app's own data folder.
+import { appDataDir, dirname, join } from '@tauri-apps/api/path'
+import { exists, mkdir, readDir, readFile, rename, writeFile } from '@tauri-apps/plugin-fs'
+import type { Disk } from '#lib/storage/disk.ts'
 
-async function pathOf(name: string) {
-  const folder = await appDataDir()
-  await mkdir(folder, { recursive: true })
-  return join(folder, name)
+const pathOf = async (path: string) => join(await appDataDir(), ...path.split('/'))
+
+const ensureParent = async (path: string) => {
+  await mkdir(await dirname(path), { recursive: true })
 }
 
-// Written to a temporary file first, then renamed: a power cut leaves the old file or the new one, never half of it.
-export async function writeAppFile(name: string, bytes: Uint8Array) {
-  const path = await pathOf(name)
-  await writeFile(`${path}.tmp`, bytes)
-  await rename(`${path}.tmp`, path)
-}
-
-// Undefined when the file does not exist yet.
-export async function readAppFile(name: string): Promise<Uint8Array | undefined> {
-  const path = await pathOf(name)
-  return (await exists(path)) ? readFile(path) : undefined
+export const tauriDisk: Disk = {
+  read: async (path) => {
+    const full = await pathOf(path)
+    return (await exists(full)) ? readFile(full) : undefined
+  },
+  write: async (path, bytes) => {
+    const full = await pathOf(path)
+    await ensureParent(full)
+    await writeFile(full, bytes)
+  },
+  rename: async (from, to) => {
+    const target = await pathOf(to)
+    await ensureParent(target)
+    await rename(await pathOf(from), target)
+  },
+  folders: async (path) => {
+    const full = await pathOf(path)
+    if (!(await exists(full))) return []
+    return (await readDir(full))
+      .filter((entry) => entry.isDirectory)
+      .map((entry) => entry.name)
+      .sort()
+  },
 }
