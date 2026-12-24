@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { memoryDisk } from '#lib/storage/disk.ts'
 import { createReceiptStore } from '#lib/storage/receiptStore.ts'
-import { exportReceipts, importReceipts, neutralize } from './transfer.ts'
+import { copyReceipts, exportReceipts, importReceipts, neutralize } from './transfer.ts'
 
 // ignoreBOM keeps the BOM, to check it is there.
 const decode = (bytes: Uint8Array | undefined) => new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes)
@@ -129,4 +129,13 @@ test('refuses a folder that is not an export', async () => {
     new TextEncoder().encode(JSON.stringify({ schemaVersion: 1, receipts: [{ id: 'x' }, escaping] })),
   )
   expect(await importReceipts(odd, store)).toEqual({ added: 0, skipped: 2 })
+})
+
+test('copies each kept file once into the visible folder, by year', async () => {
+  const store = await filledStore()
+  const folder = memoryDisk()
+  expect(await copyReceipts(store, folder, ['bbbbbbbb-2'])).toBe(0) // typed by hand: no file
+  expect(await copyReceipts(store, folder)).toBe(1)
+  expect(decode(await folder.read('2025/2025-03-12 Croix-Rouge aaaaaaaa.pdf'))).toBe('%PDF-1.7 receipt')
+  expect(await copyReceipts(store, folder)).toBe(0)
 })

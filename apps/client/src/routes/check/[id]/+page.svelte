@@ -12,6 +12,7 @@
   import ReceiptPreview from '#lib/components/ReceiptPreview.svelte'
   import { ANSWERS, type CheckForm, checkForm, type FormErrors, toForm } from '#lib/receipts/checkForm.ts'
   import { charityMessage } from '#lib/receipts/charityMessage.ts'
+  import { copyIfOn } from '#lib/receipts/visibleCopy.ts'
   import { receiptStore } from '#lib/storage/index.ts'
   import type { StoredReceipt } from '#lib/storage/receiptStore.ts'
 
@@ -62,6 +63,7 @@
       // Saved as a draft first, then moved: a cut in between leaves a complete draft, never half a receipt.
       await receiptStore.save('drafts', { ...draft, fields })
       await receiptStore.move(id, 'drafts', 'receipts')
+      await copyIfOn([id])
       await next()
     } catch (error) {
       failure = `Le reçu n'a pas été enregistré : ${String(error)}`
