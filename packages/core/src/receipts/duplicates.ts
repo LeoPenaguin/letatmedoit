@@ -5,12 +5,14 @@ export type Candidate = Pick<Receipt, 'id'> & Partial<Pick<Receipt, 'organizatio
 
 const normalize = (text: string) => text.trim().toLocaleLowerCase('fr-FR')
 
-// The same receipt twice: same number and amount when both numbers were read, otherwise same organization, amount
+// The same receipt twice: same number and amount (and date, when both are read) when both numbers were read, otherwise same organization, amount
 // and date. Two real donations can match the second rule (a monthly gift of the same amount on the same day is
 // unlikely): the person is asked, never blocked. Nothing is compared that was not read.
 function isSameReceipt(first: Candidate, second: Candidate) {
   if (first.amountCents === undefined || first.amountCents !== second.amountCents) return false
-  if (first.number && second.number) return first.number === second.number
+  // A summary receipt gives the same number to each of its gifts: two dates read and different mean two gifts.
+  if (first.number && second.number)
+    return first.number === second.number && (!first.date || !second.date || first.date === second.date)
   if (!first.date || !first.organization || !second.organization) return false
   return first.date === second.date && normalize(first.organization) === normalize(second.organization)
 }

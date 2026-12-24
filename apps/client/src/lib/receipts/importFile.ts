@@ -6,31 +6,37 @@ import type { ReceiptStore, Reading, StoredReceipt } from '#lib/storage/receiptS
 export type Imported =
   | { status: 'notReceipt' } // neither a PDF nor a picture: no draft
   | { status: 'notSaved'; error: string } // the draft could not be written: the person is told
-  | { status: 'saved'; draft: StoredReceipt }
+  | { status: 'saved'; drafts: StoredReceipt[] } // one per gift: a summary receipt gives several
 
 const draftFields = ({ kind, ...fields }: ReadFields): StoredReceipt['fields'] => ({
   ...fields,
   ...(kind ? { kind: kind.kind, kindToConfirm: !kind.certain } : {}),
 })
 
-// One file, one draft, even when nothing could be read: the person fills it by hand, the file is kept.
+// One draft per gift, at least one even when nothing could be read: the person fills it by hand, the file is kept.
 export async function importFile(file: File, store: ReceiptStore): Promise<Imported> {
   const bytes = new Uint8Array(await file.arrayBuffer())
   const format = fileFormat(bytes)
   if (!format) return { status: 'notReceipt' }
-  let fields: StoredReceipt['fields'] = {}
-  let reading: Reading
+  let found: { fields: StoredReceipt['fields']; reading: Reading }[]
   try {
-    const read = await readReceipt(bytes, format)
-    fields = draftFields(read)
-    reading = { outcome: readSomething(read) ? 'read' : 'nothingRead', kind: read.kind }
+    found = (await readReceipt(bytes, format)).map((read) => ({
+      fields: draftFields(read),
+      reading: { outcome: readSomething(read) ? 'read' : 'nothingRead', kind: read.kind },
+    }))
   } catch {
-    reading = { outcome: 'failed' }
+    found = [{ fields: {}, reading: { outcome: 'failed' } }]
   }
-  const draft: StoredReceipt = { id: crypto.randomUUID(), fields, originalExtension: format.extension, reading }
+  // ponytail: each gift of a summary keeps its own copy of the file; one shared file if summaries get large.
+  const drafts = found.map(({ fields, reading }) => ({
+    id: crypto.randomUUID(),
+    fields,
+    originalExtension: format.extension,
+    reading,
+  }))
   try {
-    await store.save('drafts', draft, bytes)
-    return { status: 'saved', draft }
+    for (const draft of drafts) await store.save('drafts', draft, bytes)
+    return { status: 'saved', drafts }
   } catch (error) {
     return { status: 'notSaved', error: String(error) }
   }

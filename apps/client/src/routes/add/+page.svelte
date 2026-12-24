@@ -32,13 +32,25 @@
   }
   const statusOf = (result: Result) => {
     if (result.status !== 'saved') return STATUS[result.status]
-    const outcome = result.draft.reading?.outcome
+    if (result.drafts.length > 1) return `${String(result.drafts.length)} dons lus sur ce reçu, à vérifier`
+    const outcome = result.drafts[0]?.reading?.outcome
     return outcome === 'nothingRead' || outcome === 'failed' ? STATUS[outcome] : STATUS.saved
   }
 
   async function known() {
     const lists = await Promise.all([receiptStore.list('receipts'), receiptStore.list('drafts')])
     return lists.flatMap((list) => list.receipts)
+  }
+
+  // Each new draft is compared with what is known, then joins it. Returns what is known after.
+  function flagDuplicates(drafts: StoredReceipt[], before: StoredReceipt[]) {
+    let others = before
+    for (const draft of drafts) {
+      const kept = findDuplicate({ id: draft.id, ...draft.fields }, others)
+      if (kept) duplicates.push({ draft, kept })
+      others = [...others, draft]
+    }
+    return others
   }
 
   // One file after the other: reading is heavy, and the progress stays readable.
@@ -55,9 +67,7 @@
       const imported = await importFile(file, receiptStore)
       results.push({ name: file.name, ...imported })
       if (imported.status === 'saved') {
-        const kept = findDuplicate({ id: imported.draft.id, ...imported.draft.fields }, others)
-        if (kept) duplicates.push({ draft: imported.draft, kept })
-        others = [...others, imported.draft]
+        others = flagDuplicates(imported.drafts, others)
       }
       queue.shift()
     }
@@ -89,7 +99,13 @@
     if (!duplicate || keepBoth) return
     try {
       await receiptStore.move(duplicate.draft.id, 'drafts', 'trash')
-      results = results.filter((result) => result.status !== 'saved' || result.draft.id !== duplicate.draft.id)
+      results = results
+        .map((result) =>
+          result.status === 'saved'
+            ? { ...result, drafts: result.drafts.filter(({ id }) => id !== duplicate.draft.id) }
+            : result,
+        )
+        .filter((result) => result.status !== 'saved' || result.drafts.length > 0)
     } catch (error) {
       failure = `Le brouillon n'a pas pu être jeté : ${String(error)}`
     }
@@ -143,7 +159,9 @@
     </Item.Group>
     {#if firstDraft?.status === 'saved' && !busy}
       <div>
-        <Button size="lg" href={resolve('/check/[id]', { id: firstDraft.draft.id })}>Vérifier les brouillons</Button>
+        <Button size="lg" href={resolve('/check/[id]', { id: firstDraft.drafts[0]?.id ?? '' })}>
+          Vérifier les brouillons
+        </Button>
       </div>
     {/if}
   {/if}

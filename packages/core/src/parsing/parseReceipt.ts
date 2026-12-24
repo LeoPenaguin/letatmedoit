@@ -184,3 +184,41 @@ export function parseReceipt(text: string): ReadFields {
     ...findKind(lines),
   }
 }
+
+// On one line, an amount never runs into the year of a date before it: « 15/11/2025    30,00 € ».
+const LINE_AMOUNT = /(?<![\d/.-])(\d{1,3}(?:[ .]\d{3})*(?:,\d{2})?|\d+(?:[.,]\d{2})?)\s*(?:€|euros?\b|eur\b)/giu
+
+// A line of a summary receipt: one date and one amount, neither a total nor the date of the receipt itself.
+function giftOfLine(line: string) {
+  const folded = fold(line)
+  if (NOT_THE_GIFT.test(folded) || /total|somme|cumul/iu.test(folded)) return undefined
+  const dates = findDates(line)
+  const amounts = [...folded.matchAll(LINE_AMOUNT)]
+  if (dates.length !== 1 || amounts.length !== 1) return undefined
+  return { date: dates[0], amountCents: toCents(amounts[0][1]) }
+}
+
+// A receipt for several gifts, maybe over several years: one result per gift, each with its own date and amount,
+// sharing the organization, the number and the kind. Split only when the lines add up to the total written, if any.
+export function parseReceipts(text: string): ReadFields[] {
+  const whole = parseReceipt(text)
+  const lines = toLines(text)
+  const gifts = lines
+    .map(giftOfLine)
+    .filter((gift): gift is { date: string; amountCents: number } => gift?.amountCents !== undefined)
+  const total = AMOUNT_LABEL.exec(fold(lines.join('\n')))?.[1]
+  const sum = gifts.reduce((cents, gift) => cents + gift.amountCents, 0)
+  if (gifts.length < 2 || (total !== undefined && toCents(total) !== sum)) return [whole]
+  return gifts.map((gift) => ({ ...whole, ...gift }))
+}
+
+// The first way of reading that finds anything, such as a photo turned one quarter after another. Each reader is
+// only called if the ones before it found nothing.
+export async function readFirst(readers: (() => Promise<string>)[]): Promise<ReadFields[]> {
+  let last: ReadFields[] = [{ european: false }]
+  for (const reader of readers) {
+    last = parseReceipts(await reader())
+    if (last.some(readSomething)) return last
+  }
+  return last
+}
