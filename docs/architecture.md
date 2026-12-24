@@ -48,7 +48,7 @@ docs/                     cadrage, architecture, règles fiscales
   drafts/<id>/                    même forme, à vérifier
   trash/<id>/                     supprimés, récupérables
   declarations.json               années déclarées, avec les cases, les montants et la version des règles
-  settings.json                   préférences
+  settings.json                   réglages, dont le dossier de la copie visible
 ```
 
 - De vrais fichiers, pas IndexedDB : on peut les sauvegarder et les relire sans l'appli.
@@ -57,6 +57,7 @@ docs/                     cadrage, architecture, règles fiscales
 - Un fichier illisible est signalé et laissé en place, jamais effacé ni ignoré en silence.
 - `schemaVersion` dès le premier jour. Une nouvelle version sait lire les anciennes.
 - L'export écrit, dans un dossier choisi avec le sélecteur du Mac (greffon `dialog`) : les fichiers par année, `dons.csv` pour un tableur et `dons.json` pour la reprise. La reprise ignore un reçu déjà là, par son identifiant ou comme doublon probable, et ne lit rien hors du dossier choisi.
+- Copie visible, en option et désactivée par défaut : chaque reçu enregistré est aussi copié, rangé par année, dans un dossier choisi. Une copie déjà là n'est jamais réécrite, et supprimer un reçu n'efface pas sa copie. Le greffon `persisted-scope` garde l'accès à ce dossier après un redémarrage.
 - Une année déclarée garde ce qui a été déclaré : une mise à jour des règles ne le réécrit pas, l'écart est montré.
 - Ces fichiers ne sont pas chiffrés par l'appli, et elle le dit : qui a accès à ta session peut les lire.
 

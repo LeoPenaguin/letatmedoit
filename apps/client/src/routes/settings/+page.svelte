@@ -16,7 +16,9 @@
   import { loadDonations } from '#lib/receipts/load.ts'
   import { exportReceipts, importReceipts } from '#lib/receipts/transfer.ts'
   import { pickedDisk } from '#lib/platform/files.ts'
-  import { receiptStore } from '#lib/storage/index.ts'
+  import { copyIfOn } from '#lib/receipts/visibleCopy.ts'
+  import { receiptStore, settingsStore } from '#lib/storage/index.ts'
+  import { Checkbox } from '@letatmedoit/ui/components/ui/checkbox/index.ts'
   import { open as pickFolder } from '@tauri-apps/plugin-dialog'
   import { join } from '@tauri-apps/api/path'
   import { rulesState } from '#lib/receipts/boxes.ts'
@@ -58,6 +60,34 @@
     }
   }
 
+  let copyFolder = $state('')
+  $effect(() => {
+    settingsStore
+      .get()
+      .then((settings) => (copyFolder = settings.copyFolder ?? ''))
+      .catch((error: unknown) => toast(`Tes réglages n'ont pas pu être lus : ${String(error)}`))
+  })
+
+  // On: pick the folder, then copy every receipt already kept. Off: the copies stay where they are.
+  async function toggleCopy(on: boolean) {
+    try {
+      if (!on) {
+        await settingsStore.set({})
+        copyFolder = ''
+        toast('Copie arrêtée. Les fichiers déjà copiés restent dans ton dossier.')
+        return
+      }
+      const chosen = await picked('Où copier tes reçus ?')
+      if (!chosen) return
+      await settingsStore.set({ copyFolder: chosen })
+      copyFolder = chosen
+      await copyIfOn()
+      toast('Copie activée. Chaque reçu enregistré y sera copié, rangé par année.')
+    } catch (error) {
+      toast(`Ce n'est pas enregistré : ${String(error)}`)
+    }
+  }
+
   // The dialog gives the app access to the picked chosen, and to nothing else.
   async function picked(title: string) {
     const chosen = await pickFolder({ directory: true, recursive: true, title })
@@ -81,6 +111,7 @@
       const chosen = await picked('Choisis le dossier de ton export')
       if (!chosen) return
       const { added, skipped } = await importReceipts(pickedDisk(chosen), receiptStore)
+      await copyIfOn()
       toast(
         `${String(added)} reçu${added > 1 ? 's' : ''} repris${skipped > 0 ? `, ${String(skipped)} déjà là ou illisible${skipped > 1 ? 's' : ''}` : ''}.`,
       )
@@ -111,6 +142,19 @@
       Sur ce Mac, dans de simples fichiers. Ils ne sont pas chiffrés : qui utilise ta session peut les lire. Rien n'est
       envoyé ailleurs.
     </p>
+    {#if isTauri()}
+      <Field.Field orientation="horizontal">
+        <Checkbox id="copy" checked={copyFolder !== ''} onCheckedChange={(on: boolean) => void toggleCopy(on)} />
+        <Field.Content>
+          <Field.Label for="copy">Garder aussi une copie dans un dossier que je choisis</Field.Label>
+          <Field.Description>
+            {copyFolder
+              ? `Dans ${copyFolder}, rangés par année. Supprimer un reçu dans l'appli n'efface pas sa copie.`
+              : 'Pour retrouver tes reçus dans le Finder, rangés par année.'}
+          </Field.Description>
+        </Field.Content>
+      </Field.Field>
+    {/if}
     {#if folder}
       <p class="text-muted-foreground break-all">{folder}</p>
       <div>
