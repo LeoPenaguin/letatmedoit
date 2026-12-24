@@ -3,7 +3,8 @@
   // what may break in Safari's engine, and keeps its results in the app's data folder to be read without the app.
   import { resolve } from '$app/paths'
   import { onMount } from 'svelte'
-  import { readAppFile, writeAppFile } from '#lib/platform/files.ts'
+  import { tauriDisk } from '#lib/platform/files.ts'
+  import { createReceiptStore } from '#lib/storage/receiptStore.ts'
   import { pdfText, recognizeText } from '#lib/reader/extractText.ts'
 
   type Check = { name: string; status: 'en cours' | 'réussi' | 'échoué'; detail: string }
@@ -17,7 +18,7 @@
   function save() {
     const report = { userAgent: navigator.userAgent, checks: $state.snapshot(checks) }
     saving = saving
-      .then(() => writeAppFile('proof-results.json', encoder.encode(JSON.stringify(report, null, 2))))
+      .then(() => tauriDisk.write('proof-results.json', encoder.encode(JSON.stringify(report, null, 2))))
       .catch((error: unknown) => {
         checks.push({ name: 'Enregistrer les résultats', status: 'échoué', detail: String(error) })
       })
@@ -70,9 +71,23 @@
   onMount(() => {
     void (async () => {
       await run('Fichier relu après redémarrage', async () => {
-        const previous = await readAppFile('proof-launch.txt')
-        await writeAppFile('proof-launch.txt', encoder.encode(new Date().toISOString()))
+        const previous = await tauriDisk.read('proof-launch.txt')
+        await tauriDisk.write('proof-launch.txt', encoder.encode(new Date().toISOString()))
         return previous ? `lancement précédent : ${decoder.decode(previous)}` : 'premier lancement, fichier écrit'
+      })
+      await run('Reçu gardé par le stockage', async () => {
+        const store = createReceiptStore(tauriDisk)
+        const { receipts, unreadable } = await store.list('receipts')
+        if (receipts.length === 0) {
+          const proof = {
+            id: 'proof',
+            fields: { organization: 'Chorale du Vieux Port', amountCents: 4000 },
+            originalExtension: 'pdf',
+          }
+          await store.save('receipts', proof, new Uint8Array(await bytesOf('/proof/receipt.pdf')))
+          return 'premier lancement, reçu enregistré'
+        }
+        return `${String(receipts.length)} reçu relu, ${String(unreadable.length)} illisible`
       })
       await run('PDF lu par pdf.js', async () =>
         expectText(await pdfText(await bytesOf('/proof/receipt.pdf')), 'Square'),
