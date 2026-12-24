@@ -9,22 +9,26 @@
   import { resolve } from '$app/paths'
   import { page } from '$app/state'
   import DeclaredActions from '#lib/components/DeclaredActions.svelte'
-  import { openLink } from '#lib/platform/openLink.ts'
+  import { isTauri } from '@tauri-apps/api/core'
+  import { openLink, revealInFinder } from '#lib/platform/openLink.ts'
+  import { claimMessage } from '#lib/receipts/claimMessage.ts'
   import { boxesToFill, provisionalSources, toCopy } from '#lib/receipts/boxes.ts'
   import { loadDonations } from '#lib/receipts/load.ts'
   import { yearText } from '#lib/receipts/yearText.ts'
 
   let year: YearSummary | undefined = $state()
   let declaration: Declaration | undefined = $state()
+  let originals = $state(new Map<string, string>())
   let loaded = $state(false)
   let failure = $state('')
 
   function load() {
     const taxYear = Number(page.params.year)
     loadDonations()
-      .then(({ years, declarations }) => {
-        year = years.find((summary) => summary.taxYear === taxYear)
-        declaration = declarations.get(taxYear)
+      .then((donations) => {
+        year = donations.years.find((summary) => summary.taxYear === taxYear)
+        declaration = donations.declarations.get(taxYear)
+        ;({ originals } = donations)
       })
       .catch((error: unknown) => {
         failure = `Tes reçus n'ont pas pu être lus : ${String(error)}`
@@ -36,15 +40,35 @@
 
   $effect(load)
 
-  // ponytail: claiming a forgotten year comes with #48; until then its steps are those of the tax site.
   const title = $derived(`Déclarer mes dons ${String(page.params.year)}`)
+  // The way depends on the date: reopen the declaration, correct it online over the summer, or claim.
   const steps = $derived.by(() => {
     if (!year?.rules) return []
+    if (year.status === 'claimable') return year.rules.guide.claim
     return year.status === 'correctOnline' ? year.rules.guide.correctOnline : year.rules.guide.declare
   })
+  const claiming = $derived(!declaration && year?.status === 'claimable' && year.result !== undefined)
+  const message = $derived(year && claiming ? claimMessage(year) : '')
   const boxes = $derived(year ? boxesToFill(year) : [])
   const gap = $derived(year && declaration ? declarationGap(declaration, year) : [])
   const provisional = $derived(year ? provisionalSources(year) : [])
+
+  async function copyMessage() {
+    try {
+      await navigator.clipboard.writeText(message)
+      toast('Message copié.')
+    } catch {
+      toast("Je n'ai pas pu copier. Sélectionne le message et copie-le à la main.")
+    }
+  }
+
+  async function reveal(path: string) {
+    try {
+      await revealInFinder(path)
+    } catch (error) {
+      toast(`Je n'ai pas pu montrer le fichier : ${String(error)}`)
+    }
+  }
 
   async function copy(box: string, amountCents: number) {
     try {
@@ -144,6 +168,42 @@
                   Copier
                 </Button>
               </Item.Actions>
+            </Item.Root>
+          {/each}
+        </Item.Group>
+      </section>
+    {/if}
+
+    {#if claiming && year}
+      <section class="flex flex-col gap-3" aria-labelledby="message">
+        <h2 id="message" class="text-[21px] font-semibold">Le message à envoyer</h2>
+        <pre class="bg-card rounded-lg p-4 font-sans whitespace-pre-wrap">{message}</pre>
+        <div>
+          <Button size="lg" onclick={copyMessage}>Copier le message</Button>
+        </div>
+      </section>
+      <section class="flex flex-col gap-3" aria-labelledby="attach">
+        <h2 id="attach" class="text-[21px] font-semibold">Les reçus à joindre</h2>
+        <Item.Group>
+          {#each year.receipts as receipt (receipt.id)}
+            <Item.Root variant="outline">
+              <Item.Content>
+                <Item.Title>{receipt.organization}</Item.Title>
+                <Item.Description>
+                  {`${formatDate(receipt.date)}, ${formatEuros(receipt.amountCents)}${originals.has(receipt.id) ? '' : ', saisi à la main : joins le reçu papier scanné'}`}
+                </Item.Description>
+              </Item.Content>
+              {#if isTauri() && originals.get(receipt.id)}
+                <Item.Actions>
+                  <Button
+                    variant="outline"
+                    aria-label={`Montrer le reçu ${receipt.organization} dans le Finder`}
+                    onclick={() => reveal(originals.get(receipt.id) ?? '')}
+                  >
+                    Montrer dans le Finder
+                  </Button>
+                </Item.Actions>
+              {/if}
             </Item.Root>
           {/each}
         </Item.Group>

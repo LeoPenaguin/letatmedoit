@@ -14,6 +14,12 @@ export async function loadDonations() {
   return {
     years: summarizeYears(receipts, today(), new Set(declarations.keys())),
     declarations,
+    // Where each kept receipt's file is, to attach it to a claim. None for a receipt typed by hand.
+    originals: new Map(
+      kept.receipts.flatMap(({ id, originalExtension }) =>
+        originalExtension ? [[id, `receipts/${id}/original.${originalExtension}`] as const] : [],
+      ),
+    ),
     drafts: waiting.receipts,
     unreadable: kept.unreadable.length + waiting.unreadable.length + kept.receipts.length - receipts.length,
   }
