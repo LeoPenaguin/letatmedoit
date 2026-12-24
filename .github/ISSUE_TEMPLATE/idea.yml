@@ -1,7 +1,6 @@
 name: Idée
 description: Une fonctionnalité ou une amélioration à proposer.
 title: 'Idée : '
-labels: [enhancement]
 body:
   - type: textarea
     id: why

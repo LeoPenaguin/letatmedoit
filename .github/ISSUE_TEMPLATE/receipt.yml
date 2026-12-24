@@ -1,7 +1,7 @@
 name: Reçu mal lu
-description: Le site s'est trompé en lisant un reçu (montant, date, organisme, taux).
+description: L'appli s'est trompée en lisant un reçu (montant, date, organisme, type de don).
 title: 'Reçu mal lu : '
-labels: [reader]
+labels: [appli, bug]
 body:
   - type: markdown
     attributes:
@@ -26,7 +26,7 @@ body:
     id: wrong
     attributes:
       label: Qu'est-ce qui était faux ?
-      description: Le champ mal lu, ce que le site a trouvé, et la bonne valeur.
-      placeholder: 'Montant : le site a lu 15 €, le reçu dit 150 €.'
+      description: Le champ mal lu, ce que l'appli a trouvé, et la bonne valeur.
+      placeholder: "Montant : l'appli a lu 15 €, le reçu dit 150 €."
     validations:
       required: true
