@@ -6,11 +6,12 @@
   let { children }: { children: Snippet } = $props()
 
   // The short menu of the showcase, one entry per part of the page.
-  // The short menu of the showcase, one entry per part of the page; each part adds its own (#59 to #62).
+  // The short menu of the showcase, one entry per part of the page.
   const MENU: { href: string; label: string }[] = [
     { href: '#ou-vont-tes-recus', label: 'Où vont tes reçus' },
     { href: '#telecharger', label: 'Télécharger' },
     { href: '#code-ouvert', label: 'Code ouvert' },
+    { href: '#questions', label: 'Questions' },
   ]
 </script>
 
