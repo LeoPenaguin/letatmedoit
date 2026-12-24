@@ -17,6 +17,7 @@
     "@sveltejs/adapter-static": "^4.0.2",
     "@sveltejs/kit": "^3.7.0",
     "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@tailwindcss/vite": "^4.3.5",
     "@tauri-apps/cli": "^2.13.1",
     "svelte": "^5.63.0",
     "svelte-check": "^4.8.2",
@@ -24,9 +25,12 @@
     "vite": "^8.4.5"
   },
   "dependencies": {
+    "@letatmedoit/ui": "workspace:*",
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-fs": "^2.8.0",
+    "mode-watcher": "^1.1.0",
     "pdfjs-dist": "^6.5.438",
+    "svelte-sonner": "^1.2.3",
     "tesseract.js": "^7.0.0",
     "tesseract.js-core": "7.0.0"
   }

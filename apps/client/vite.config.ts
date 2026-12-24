@@ -1,11 +1,13 @@
 import adapter from '@sveltejs/adapter-static'
 import { sveltekit } from '@sveltejs/kit/vite'
+import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
 
 // A single-page app packed by Tauri: no server, every route falls back to index.html.
 // https://v2.tauri.app/start/frontend/sveltekit/
 export default defineConfig({
   plugins: [
+    tailwindcss(),
     sveltekit({
       compilerOptions: {
         // Runes everywhere except in libraries. Can go with Svelte 6.
