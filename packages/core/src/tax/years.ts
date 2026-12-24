@@ -16,7 +16,7 @@ export type YearSummary = {
 // The years the State still owes something for, once the person declares or claims.
 const OWING = new Set<TaxYearStatus>(['ongoing', 'toDeclare', 'correctOnline', 'claimable'])
 
-// ponytail: no taxable income yet (#56), so the 20 % limit is not applied and a very large gift is overestimated.
+// The app never asks for the taxable income (docs/01-cadrage.md): the 20 % limit is not applied, and the screens say so.
 export function summarizeYears(receipts: Receipt[], today: string, declared: ReadonlySet<number>): YearSummary[] {
   const years = Map.groupBy(receipts, (receipt) => Number(receipt.date.slice(0, 4)))
   return [...years]
