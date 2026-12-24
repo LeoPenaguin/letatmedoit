@@ -7,11 +7,10 @@
   "globs": ["**/*.md"],
   "ignores": [
     "**/node_modules/**",
-    "coverage/**",
-    "playwright-report/**",
-    "test-results/**",
-    "build/**",
-    ".svelte-kit/**",
+    "**/coverage/**",
+    "**/build/**",
+    "**/.svelte-kit/**",
+    "**/target/**",
     "CHANGELOG.md",
   ], // CHANGELOG.md: written by release-please
 }

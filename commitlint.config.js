@@ -1,11 +1,7 @@
-// Conventional Commits: `type(scope): subject`, e.g. `feat(reader): read the amount from a scanned receipt`.
+// Conventional Commits: `type(scope): subject`, e.g. `feat(core): read the ticked box of a receipt`.
 export default {
   extends: ['@commitlint/config-conventional'],
   rules: {
-    'scope-enum': [
-      2,
-      'always',
-      ['app', 'auth', 'receipts', 'reader', 'tax', 'crypto', 'db', 'ui', 'e2e', 'deps', 'repo'],
-    ],
+    'scope-enum': [2, 'always', ['client', 'site', 'core', 'ui', 'tauri', 'repo', 'deps']],
   },
 }

@@ -24,11 +24,3 @@ updates:
     commit-message:
       prefix: chore
       include: scope
-
-  - package-ecosystem: docker # base image of the Dockerfile
-    directory: /
-    schedule:
-      interval: weekly
-    commit-message:
-      prefix: chore
-      include: scope

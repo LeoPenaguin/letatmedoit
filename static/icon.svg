@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#f2ece0" />
-  <rect x="120" y="120" width="320" height="320" fill="#ffd400" />
-  <rect x="80" y="80" width="320" height="320" fill="#1d3bff" />
-  <text x="240" y="340" font-family="Impact, 'Arial Narrow', sans-serif" font-size="260" fill="#ffffff" text-anchor="middle">€</text>
-</svg>
