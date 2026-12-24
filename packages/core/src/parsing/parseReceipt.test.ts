@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { parseReceipt, readSomething } from './parseReceipt.ts'
+import { parseReceipt, readFirst, readSomething } from './parseReceipt.ts'
 
 test('finds nothing in a text that is not a receipt', () => {
   expect(parseReceipt('Lettre d’information\nMerci de votre fidélité.')).toEqual({
@@ -115,4 +115,32 @@ test('keeps a name written in letters that have no plain form', () => {
 test('tells whether anything at all was read', () => {
   expect(readSomething(parseReceipt('Merci de votre fidélité.'))).toBe(false)
   expect(readSomething(parseReceipt('Montant : 30 €'))).toBe(true)
+})
+
+test('reads the first way that finds something, and stops there', async () => {
+  const tried: string[] = []
+  const reader = (name: string, text: string) => async () => {
+    tried.push(name)
+    return Promise.resolve(text)
+  }
+  // A photo turned a quarter: upright, it reads as noise; turned back, it reads as a receipt.
+  const read = await readFirst([
+    reader('upright', '~~ ;; ,,'),
+    reader('quarter', 'Organisme : Les Amis du Square\nLa somme de : 40,00 €'),
+    reader('half', 'never read'),
+  ])
+  expect(tried).toEqual(['upright', 'quarter'])
+  expect(read).toMatchObject([{ organization: 'Les Amis du Square', amountCents: 4000 }])
+  expect(await readFirst([reader('blank', '')])).toEqual([parseReceipt('')])
+  expect(await readFirst([])).toEqual([{ european: false }])
+})
+
+test('splits a summary receipt without a total', async () => {
+  const { parseReceipts } = await import('./parseReceipt.ts')
+  expect(
+    parseReceipts('Organisme : Les Amis du Square\nDon du 02/03/2025  10,00 €\nDon du 02/04/2025  12,50 €'),
+  ).toMatchObject([
+    { organization: 'Les Amis du Square', date: '2025-03-02', amountCents: 1000 },
+    { organization: 'Les Amis du Square', date: '2025-04-02', amountCents: 1250 },
+  ])
 })

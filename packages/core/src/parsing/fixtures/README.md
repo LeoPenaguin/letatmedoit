@@ -9,5 +9,7 @@ Reçus **fictifs**, sous la forme du texte qu'en tire pdf.js : organismes, donat
 | `cerfa-full-list.txt`        | Modèle officiel 2041-RD avec toutes ses catégories, une seule cochée (« Association loi 1901 »)  |
 | `online-platform.txt`        | Reçu d'une plateforme de dons en ligne, montant à quatre chiffres, date en lettres               |
 | `not-a-receipt.txt`          | Document qui n'est pas un reçu : rien à lire                                                     |
+| `summary-two-years.txt`      | Reçu récapitulatif de trois prélèvements sur deux années : un don par ligne                      |
+| `summary-wrong-total.txt`    | Reçu récapitulatif dont les lignes ne font pas le total : il n'est pas découpé                   |
 
-Les PDF, photos et scans de ces reçus reviendront avec les tests de lecture de l'appli (#43).
+Les PDF, photos et scans de ces reçus reviendront avec les tests de lecture de l'appli.

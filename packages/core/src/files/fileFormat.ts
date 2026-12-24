@@ -13,8 +13,12 @@ const SIGNATURES: { bytes: (number | undefined)[]; offset?: number; format: File
     bytes: [0x52, 0x49, 0x46, 0x46, ...Array<undefined>(4), 0x57, 0x45, 0x42, 0x50],
     format: { kind: 'image', extension: 'webp' },
   },
-  // ....ftypheic, the photos of an iPhone.
-  { bytes: [0x66, 0x74, 0x79, 0x70, 0x68, 0x65, 0x69], offset: 4, format: { kind: 'image', extension: 'heic' } },
+  // ....ftyp then the brand: heic, heix, hevc, mif1… on the photos of an iPhone.
+  ...['hei', 'hev', 'mif1', 'msf1'].map((brand) => ({
+    bytes: [...new TextEncoder().encode(`ftyp${brand}`)],
+    offset: 4,
+    format: { kind: 'image' as const, extension: 'heic' },
+  })),
 ]
 
 // Undefined for a file that is neither a PDF nor a picture.

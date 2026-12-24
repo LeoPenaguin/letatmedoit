@@ -8,11 +8,11 @@ import coreUrl from 'tesseract.js-core/tesseract-core-simd-lstm.wasm.js?url'
 import tesseractWorkerUrl from 'tesseract.js/dist/worker.min.js?url'
 import { createWorker, OEM, type ImageLike } from 'tesseract.js'
 import type { FileFormat } from '@letatmedoit/core/files/fileFormat.ts'
-import { parseReceipt, readSomething, type ReadFields } from '@letatmedoit/core/parsing/parseReceipt.ts'
+import { parseReceipts, readFirst, readSomething, type ReadFields } from '@letatmedoit/core/parsing/parseReceipt.ts'
 import { layoutLines, type PlacedText } from '@letatmedoit/core/parsing/textLayout.ts'
 
-// A receipt fits on a page or two: further pages are not read.
-const MAX_PAGES = 3
+// A receipt, even a long summary of a year's gifts, fits in a few pages: further pages are not read.
+const MAX_PAGES = 10
 // A scan is rendered at 3 × 72 dpi for text recognition: enough for small print, light on memory.
 const SCAN_SCALE = 3
 
@@ -90,16 +90,36 @@ export async function previewPdf(bytes: Uint8Array): Promise<Blob | null> {
   }
 }
 
-async function readPdf(bytes: Uint8Array): Promise<ReadFields> {
+type Recognize = (images: ImageLike[]) => Promise<string>
+
+// The picture turned by quarters, clockwise: a photo taken sideways reads once it is upright.
+function turned(image: HTMLCanvasElement | ImageBitmap, quarters: number) {
+  const canvas = document.createElement('canvas')
+  const sideways = quarters % 2 === 1
+  canvas.width = sideways ? image.height : image.width
+  canvas.height = sideways ? image.width : image.height
+  const context = canvas.getContext('2d')
+  if (!context) throw new Error('le dessin des images est indisponible')
+  context.translate(canvas.width / 2, canvas.height / 2)
+  context.rotate((quarters * Math.PI) / 2)
+  context.drawImage(image, -image.width / 2, -image.height / 2)
+  return canvas
+}
+
+// Upright first; each other quarter turn only if nothing was read yet.
+const readTurned = async (images: (HTMLCanvasElement | ImageBitmap)[], recognize: Recognize) =>
+  readFirst([0, 1, 2, 3].map((quarters) => async () => recognize(images.map((image) => turned(image, quarters)))))
+
+async function readPdf(bytes: Uint8Array, recognize: Recognize): Promise<ReadFields[]> {
   const task = await openPdf(bytes)
   const pdf = await task.promise
   try {
     const numbers = Array.from({ length: Math.min(pdf.numPages, MAX_PAGES) }, (_, index) => index + 1)
     const pages = await Promise.all(numbers.map(async (number) => pdf.getPage(number)))
-    const fields = parseReceipt((await Promise.all(pages.map(pageText))).join('\n'))
-    if (readSomething(fields)) return fields
+    const read = parseReceipts((await Promise.all(pages.map(pageText))).join('\n'))
+    if (read.some(readSomething)) return read
     // No text, or text that says nothing (a scan with a stamped header, letters drawn as shapes): read the picture.
-    return parseReceipt(await recognizeText(await Promise.all(pages.map(renderPage))))
+    return await readTurned(await Promise.all(pages.map(renderPage)), recognize)
   } finally {
     await task.destroy()
   }
@@ -108,8 +128,8 @@ async function readPdf(bytes: Uint8Array): Promise<ReadFields> {
 // The worker loads the core with importScripts, which needs full URLs.
 const absolute = (url: string) => new URL(url, location.href).href
 
-// Every picture is read by the same worker, one after the other: loading the model is the slow part.
-async function recognizeText(images: ImageLike[]): Promise<string> {
+// One worker for every picture of a file, one after the other: loading the model is the slow part.
+async function withRecognizer<T>(use: (recognize: Recognize) => Promise<T>): Promise<T> {
   const worker = await createWorker('fra', OEM.LSTM_ONLY, {
     langPath: absolute('/tesseract'), // static/tesseract/fra.traineddata.gz
     workerPath: absolute(tesseractWorkerUrl),
@@ -120,20 +140,26 @@ async function recognizeText(images: ImageLike[]): Promise<string> {
     errorHandler: () => undefined,
   })
   try {
-    let text = ''
-    for (const image of images) {
-      // rotateAuto straightens a slightly tilted photo.
-      const { data } = await worker.recognize(image, { rotateAuto: true })
-      text += `${data.text}\n`
-    }
-    return text
+    return await use(async (images) => {
+      let text = ''
+      for (const image of images) {
+        // rotateAuto straightens a slightly tilted photo.
+        const { data } = await worker.recognize(image, { rotateAuto: true })
+        text += `${data.text}\n`
+      }
+      return text
+    })
   } finally {
     await worker.terminate()
   }
 }
 
-// Throws when an engine breaks: that is a failure to tell, not a receipt with nothing written on it.
-export async function readReceipt(bytes: Uint8Array, format: FileFormat): Promise<ReadFields> {
-  if (format.kind === 'pdf') return readPdf(bytes)
-  return parseReceipt(await recognizeText([new Blob([bytes.slice()])]))
+// One result per gift: a summary receipt gives several. Throws when an engine breaks: that is a failure to tell,
+// not a receipt with nothing written on it.
+export async function readReceipt(bytes: Uint8Array, format: FileFormat): Promise<ReadFields[]> {
+  return withRecognizer(async (recognize) => {
+    if (format.kind === 'pdf') return readPdf(bytes, recognize)
+    // Decoded by the Mac itself, which reads HEIC photos too; Tesseract.js alone does not.
+    return readTurned([await createImageBitmap(new Blob([bytes.slice()]))], recognize)
+  })
 }

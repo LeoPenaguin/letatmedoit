@@ -53,3 +53,9 @@ test('spots a draft read like a kept receipt', () => {
     kept,
   )
 })
+
+test('tells apart the gifts of a summary receipt, which share its number', () => {
+  const numbered = { ...kept, number: 'RR-7' }
+  expect(findDuplicate(newOne({ number: 'RR-7', date: '2026-04-12' }), [numbered])).toBeUndefined()
+  expect(findDuplicate({ id: 'b', number: 'RR-7', amountCents: 5000 }, [numbered])).toBe(numbered)
+})

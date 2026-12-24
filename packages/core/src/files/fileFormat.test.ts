@@ -14,6 +14,10 @@ test.each([
   ['a big-endian TIFF', bytes('MM', 0x00, 0x2a), 'image', 'tiff'],
   ['a WebP', bytes('RIFF', 1, 2, 3, 4, 'WEBPVP8'), 'image', 'webp'],
   ['an iPhone photo', bytes(0, 0, 0, 0x18, 'ftypheic'), 'image', 'heic'],
+  ['an iPhone burst photo', bytes(0, 0, 0, 0x18, 'ftypheix'), 'image', 'heic'],
+  ['a HEIF photo', bytes(0, 0, 0, 0x18, 'ftypmif1'), 'image', 'heic'],
+  ['a HEIF sequence', bytes(0, 0, 0, 0x18, 'ftypmsf1'), 'image', 'heic'],
+  ['a HEVC photo', bytes(0, 0, 0, 0x18, 'ftyphevc'), 'image', 'heic'],
 ])('recognizes %s by its content', (_case, content, kind, extension) => {
   expect(fileFormat(content)).toEqual({ kind, extension })
 })

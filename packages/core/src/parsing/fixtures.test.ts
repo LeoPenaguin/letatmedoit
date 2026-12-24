@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
-import { parseReceipt } from './parseReceipt.ts'
+import { parseReceipt, parseReceipts } from './parseReceipt.ts'
 
 // Fictitious receipts, as pdf.js gives their text (see fixtures/README.md).
 const read = (name: string) => parseReceipt(readFileSync(new URL(`fixtures/${name}.txt`, import.meta.url), 'utf8'))
@@ -61,4 +61,27 @@ test('finds no field in a text that is not a receipt', () => {
     european: false,
     number: undefined,
   })
+})
+
+const readAll = (name: string) => parseReceipts(readFileSync(new URL(`fixtures/${name}.txt`, import.meta.url), 'utf8'))
+
+test('splits a summary receipt into one gift per line, over two years', () => {
+  const gifts = readAll('summary-two-years')
+  expect(gifts.map(({ date, amountCents }) => [date, amountCents])).toEqual([
+    ['2025-11-15', 3000],
+    ['2025-12-15', 3000],
+    ['2026-01-15', 3000],
+  ])
+  expect(new Set(gifts.map(({ organization, number }) => `${String(organization)} ${String(number)}`))).toEqual(
+    new Set(['Fondation des Jardins Partagés RR-2026-0007']),
+  )
+})
+
+test('keeps a summary receipt whole when its lines do not make its total', () => {
+  expect(readAll('summary-wrong-total')).toEqual([read('summary-wrong-total')])
+  expect(readAll('summary-wrong-total')[0]).toMatchObject({ amountCents: 36_000 })
+})
+
+test('keeps a receipt for one gift whole', () => {
+  expect(readAll('cerfa-general-interest')).toEqual([read('cerfa-general-interest')])
 })
