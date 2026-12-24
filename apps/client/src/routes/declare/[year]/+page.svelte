@@ -3,24 +3,28 @@
   import { Button } from '@letatmedoit/ui/components/ui/button/index.ts'
   import * as Item from '@letatmedoit/ui/components/ui/item/index.ts'
   import { formatDate, formatEuros } from '@letatmedoit/core/format/format.ts'
+  import { type Declaration, declarationGap } from '@letatmedoit/core/tax/declaration.ts'
   import type { YearSummary } from '@letatmedoit/core/tax/years.ts'
   import { toast } from 'svelte-sonner'
   import { resolve } from '$app/paths'
   import { page } from '$app/state'
+  import DeclaredActions from '#lib/components/DeclaredActions.svelte'
   import { openLink } from '#lib/platform/openLink.ts'
   import { boxesToFill, provisionalSources, toCopy } from '#lib/receipts/boxes.ts'
   import { loadDonations } from '#lib/receipts/load.ts'
   import { yearText } from '#lib/receipts/yearText.ts'
 
   let year: YearSummary | undefined = $state()
+  let declaration: Declaration | undefined = $state()
   let loaded = $state(false)
   let failure = $state('')
 
-  $effect(() => {
+  function load() {
     const taxYear = Number(page.params.year)
     loadDonations()
-      .then(({ years }) => {
+      .then(({ years, declarations }) => {
         year = years.find((summary) => summary.taxYear === taxYear)
+        declaration = declarations.get(taxYear)
       })
       .catch((error: unknown) => {
         failure = `Tes reçus n'ont pas pu être lus : ${String(error)}`
@@ -28,7 +32,9 @@
       .finally(() => {
         loaded = true
       })
-  })
+  }
+
+  $effect(load)
 
   // ponytail: claiming a forgotten year comes with #48; until then its steps are those of the tax site.
   const title = $derived(`Déclarer mes dons ${String(page.params.year)}`)
@@ -37,6 +43,7 @@
     return year.status === 'correctOnline' ? year.rules.guide.correctOnline : year.rules.guide.declare
   })
   const boxes = $derived(year ? boxesToFill(year) : [])
+  const gap = $derived(year && declaration ? declarationGap(declaration, year) : [])
   const provisional = $derived(year ? provisionalSources(year) : [])
 
   async function copy(box: string, amountCents: number) {
@@ -67,7 +74,33 @@
       </p>
     {/each}
 
-    {#if steps.length > 0}
+    {#if declaration}
+      <section class="flex flex-col gap-3" aria-labelledby="declared">
+        <h2 id="declared" class="text-[21px] font-semibold">
+          {`Ce que tu as déclaré le ${formatDate(declaration.declaredOn)}`}
+        </h2>
+        <ul class="flex flex-col gap-1">
+          {#each declaration.boxes as { box, amountCents } (box)}
+            <li>{`Case ${box} : ${formatEuros(amountCents)}`}</li>
+          {/each}
+        </ul>
+        {#if gap.length > 0}
+          <div role="note" class="bg-card flex flex-col gap-2 rounded-lg p-4">
+            <p class="font-medium">Le calcul a changé depuis ta déclaration.</p>
+            <ul>
+              {#each gap as { box, declaredCents, nowCents } (box)}
+                <li>
+                  {`Case ${box} : tu as déclaré ${formatEuros(declaredCents)}, le bon montant est ${formatEuros(nowCents)}.`}
+                </li>
+              {/each}
+            </ul>
+            <p>Pour corriger, choisis « Finalement, pas encore déclaré » : je te redonne les étapes.</p>
+          </div>
+        {/if}
+      </section>
+    {/if}
+
+    {#if !declaration && steps.length > 0}
       <section class="flex flex-col gap-3" aria-labelledby="steps">
         <h2 id="steps" class="text-[21px] font-semibold">Les étapes</h2>
         <ol class="flex list-decimal flex-col gap-2 pl-6">
@@ -78,7 +111,7 @@
       </section>
     {/if}
 
-    {#if boxes.length > 0}
+    {#if !declaration && boxes.length > 0}
       <section class="flex flex-col gap-3" aria-labelledby="boxes">
         <h2 id="boxes" class="text-[21px] font-semibold">Écris ce montant dans cette case</h2>
         <Item.Group>
@@ -122,6 +155,10 @@
         {`Je ne sais pas encore compter ${String(year.result.uncomputed.length)} don${year.result.uncomputed.length > 1 ? 's' : ''} de cette année : aucune règle ne couvre leur type à leur date. Leurs reçus sont gardés.`}
       </p>
     {/if}
+
+    <div class="flex flex-wrap gap-3">
+      <DeclaredActions {year} {declaration} onchange={load} />
+    </div>
 
     {#if year.rules}
       <section class="flex flex-col gap-3" aria-labelledby="proofs">
