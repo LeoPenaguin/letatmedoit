@@ -6,19 +6,21 @@
 
 ## Ce qui change
 
-<!-- Une puce par changement visible (utilisateur ou développeur). Regrouper sous des titres ### si la PR couvre plusieurs sujets. -->
+<!-- Une puce par changement visible (utilisateur ou développeur). -->
 
 -
 
 ## Hors de cette PR
 
-<!-- Ce qui a été fait ou reste à faire à la main : réglages GitHub, comptes tiers, stores. « Rien. » sinon. -->
+<!-- Ce qui reste à faire ou à régler à la main. « Rien. » sinon. -->
 
 Rien.
 
 ## Vérifications
 
-- [ ] CI verte (tests unitaires à 100 % de couverture, e2e)
+- [ ] CI verte (lint, types, tests unitaires ; `packages/core` à 100 % de couverture)
 - [ ] Docs de `docs/` à jour si le comportement ou la configuration a changé
-- [ ] Aucune donnée de reçu ni aucune clé envoyée en clair au serveur, ni dans les journaux
-- [ ] Essayé dans le navigateur (ordinateur et téléphone) si l'interface a changé
+- [ ] Aucune donnée de reçu dans les journaux, les messages d'erreur ou les URL, et aucune requête réseau
+- [ ] Essayé dans l'appli construite si l'interface a changé
+
+Closes #

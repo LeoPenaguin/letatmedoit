@@ -1,0 +1,30 @@
+name: Règle fiscale à corriger
+description: Un taux, un plafond, une case ou une date faux ou dépassés.
+title: 'Règle fiscale : '
+labels: [fiscalité]
+body:
+  - type: markdown
+    attributes:
+      value: Ne joins jamais un vrai reçu fiscal ni ta déclaration. Une source officielle suffit.
+  - type: input
+    id: year
+    attributes:
+      label: Année des dons concernés
+      placeholder: '2025'
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: Qu'est-ce qui est faux ?
+      description: Ce que dit l'appli, et ce que dit la règle.
+      placeholder: "L'appli indique la case 7UD, la brochure de l'année dit 7UQ pour les dons faits après le 14 octobre."
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source officielle
+      description: Un lien vers impots.gouv.fr, le BOFiP, Légifrance ou la brochure pratique de l'année.
+    validations:
+      required: true

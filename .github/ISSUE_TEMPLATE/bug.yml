@@ -18,27 +18,21 @@ body:
     attributes:
       label: Comment le reproduire ?
       placeholder: |
-        1. Déposer un reçu PDF
-        2. Ouvrir le récap de l'année
+        1. Ajouter un reçu PDF
+        2. Ouvrir « Mes dons »
         3. …
     validations:
       required: true
-  - type: dropdown
-    id: device
-    attributes:
-      label: Appareil
-      options: [Ordinateur, Téléphone, Tablette]
-    validations:
-      required: true
   - type: input
-    id: browser
+    id: version
     attributes:
-      label: Navigateur
-      placeholder: Chrome, Firefox, Safari, appli installée…
+      label: Version de l'appli et de macOS
+      description: La version de l'appli est dans Réglages, « À propos ». Celle de macOS dans le menu Pomme, « À propos de ce Mac ».
+      placeholder: Appli 0.1.0, macOS 15.2
     validations:
       required: true
   - type: textarea
     id: more
     attributes:
       label: Autre chose ?
-      description: Modèle du téléphone, message d'erreur… Tout ce qui peut aider.
+      description: Message d'erreur, capture d'écran sans tes dons… Tout ce qui peut aider.
