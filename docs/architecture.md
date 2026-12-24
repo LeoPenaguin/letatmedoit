@@ -35,6 +35,7 @@ docs/                     cadrage, architecture, règles fiscales
 - SvelteKit avec `@sveltejs/adapter-static`, `fallback: 'index.html'` et `ssr = false`, comme le demande [le guide Tauri](https://v2.tauri.app/start/frontend/sveltekit/).
 - Identifiant `fr.letatmedoit` : les données vivent dans `~/Library/Application Support/fr.letatmedoit/`.
 - Permissions au plus juste : lecture et écriture dans ce dossier seulement.
+- Un lien vers une source officielle s'ouvre dans le navigateur (greffon `opener`, limité à `impots.gouv.fr`), jamais dans la fenêtre de l'appli.
 - CSP stricte, aucune requête réseau. `'wasm-unsafe-eval'` sert seulement à compiler le WebAssembly de Tesseract.js.
 - macOS 14 au minimum. L'appli utilise la version « legacy » de pdf.js, qui embarque les fonctions récentes de JavaScript : elle n'a pas besoin du tout dernier Safari.
 
@@ -46,7 +47,8 @@ docs/                     cadrage, architecture, règles fiscales
   receipts/<id>/original.<ext>    le fichier d'origine, jamais modifié
   drafts/<id>/                    même forme, à vérifier
   trash/<id>/                     supprimés, récupérables
-  settings.json                   années déclarées, préférences
+  declarations.json               années déclarées, avec les cases, les montants et la version des règles
+  settings.json                   préférences
 ```
 
 - De vrais fichiers, pas IndexedDB : on peut les sauvegarder et les relire sans l'appli.
@@ -54,6 +56,7 @@ docs/                     cadrage, architecture, règles fiscales
 - Écriture dans un fichier temporaire, puis renommage : une coupure ne doit rien abîmer.
 - Un fichier illisible est signalé et laissé en place, jamais effacé ni ignoré en silence.
 - `schemaVersion` dès le premier jour. Une nouvelle version sait lire les anciennes.
+- Une année déclarée garde ce qui a été déclaré : une mise à jour des règles ne le réécrit pas, l'écart est montré.
 - Ces fichiers ne sont pas chiffrés par l'appli, et elle le dit : qui a accès à ta session peut les lire.
 
 ## La vitrine

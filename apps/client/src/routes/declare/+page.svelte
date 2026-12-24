@@ -2,19 +2,22 @@
   import { Button } from '@letatmedoit/ui/components/ui/button/index.ts'
   import * as Card from '@letatmedoit/ui/components/ui/card/index.ts'
   import { formatEuros } from '@letatmedoit/core/format/format.ts'
+  import type { Declaration } from '@letatmedoit/core/tax/declaration.ts'
   import type { YearSummary } from '@letatmedoit/core/tax/years.ts'
   import { resolve } from '$app/paths'
+  import DeclaredActions from '#lib/components/DeclaredActions.svelte'
   import { loadDonations } from '#lib/receipts/load.ts'
   import { yearText } from '#lib/receipts/yearText.ts'
 
   let years: YearSummary[] = $state([])
+  let declarations = $state(new Map<number, Declaration>())
   let loaded = $state(false)
   let failure = $state('')
 
-  $effect(() => {
+  function load() {
     loadDonations()
       .then((donations) => {
-        years = donations.years
+        ;({ years, declarations } = donations)
       })
       .catch((error: unknown) => {
         failure = `Tes reçus n'ont pas pu être lus : ${String(error)}`
@@ -22,7 +25,9 @@
       .finally(() => {
         loaded = true
       })
-  })
+  }
+
+  $effect(load)
 </script>
 
 <svelte:head>
@@ -46,8 +51,9 @@
         {#if year.result}
           <p>{`Ton impôt baisse de ${formatEuros(year.result.reductionCents)}.`}</p>
         {/if}
-        <div>
+        <div class="flex flex-wrap gap-3">
           <Button size="lg" href={resolve('/declare/[year]', { year: String(year.taxYear) })}>Voir les étapes</Button>
+          <DeclaredActions {year} declaration={declarations.get(year.taxYear)} onchange={load} />
         </div>
       </Card.Content>
     </Card.Root>
