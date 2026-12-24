@@ -9,27 +9,35 @@ const ensureParent = async (path: string) => {
   await mkdir(await dirname(path), { recursive: true })
 }
 
-export const tauriDisk: Disk = {
-  read: async (path) => {
-    const full = await pathOf(path)
-    return (await exists(full)) ? readFile(full) : undefined
-  },
-  write: async (path, bytes) => {
-    const full = await pathOf(path)
-    await ensureParent(full)
-    await writeFile(full, bytes)
-  },
-  rename: async (from, to) => {
-    const target = await pathOf(to)
-    await ensureParent(target)
-    await rename(await pathOf(from), target)
-  },
-  folders: async (path) => {
-    const full = await pathOf(path)
-    if (!(await exists(full))) return []
-    return (await readDir(full))
-      .filter((entry) => entry.isDirectory)
-      .map((entry) => entry.name)
-      .sort()
-  },
+// A disk rooted at a folder: the app's data folder, or one the person picked for an export.
+function folderDisk(fullPath: (path: string) => Promise<string>): Disk {
+  return {
+    read: async (path) => {
+      const full = await fullPath(path)
+      return (await exists(full)) ? readFile(full) : undefined
+    },
+    write: async (path, bytes) => {
+      const full = await fullPath(path)
+      await ensureParent(full)
+      await writeFile(full, bytes)
+    },
+    rename: async (from, to) => {
+      const target = await fullPath(to)
+      await ensureParent(target)
+      await rename(await fullPath(from), target)
+    },
+    folders: async (path) => {
+      const full = await fullPath(path)
+      if (!(await exists(full))) return []
+      return (await readDir(full))
+        .filter((entry) => entry.isDirectory)
+        .map((entry) => entry.name)
+        .sort()
+    },
+  }
 }
+
+export const tauriDisk = folderDisk(pathOf)
+
+// Only a folder the person picked in the dialog: the dialog grants the app access to it, and to nothing else.
+export const pickedDisk = (root: string) => folderDisk(async (path) => join(root, ...path.split('/')))

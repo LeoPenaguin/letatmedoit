@@ -3,7 +3,7 @@
   import * as Field from '@letatmedoit/ui/components/ui/field/index.ts'
   import * as Item from '@letatmedoit/ui/components/ui/item/index.ts'
   import * as RadioGroup from '@letatmedoit/ui/components/ui/radio-group/index.ts'
-  import { formatDate } from '@letatmedoit/core/format/format.ts'
+  import { formatDate, today } from '@letatmedoit/core/format/format.ts'
   import { RULES } from '@letatmedoit/core/tax/rules/index.ts'
   import { getVersion } from '@tauri-apps/api/app'
   import { isTauri } from '@tauri-apps/api/core'
@@ -14,6 +14,11 @@
   import RemindButton from '#lib/components/RemindButton.svelte'
   import { openLink, revealDataFolder } from '#lib/platform/openLink.ts'
   import { loadDonations } from '#lib/receipts/load.ts'
+  import { exportReceipts, importReceipts } from '#lib/receipts/transfer.ts'
+  import { pickedDisk } from '#lib/platform/files.ts'
+  import { receiptStore } from '#lib/storage/index.ts'
+  import { open as pickFolder } from '@tauri-apps/plugin-dialog'
+  import { join } from '@tauri-apps/api/path'
   import { rulesState } from '#lib/receipts/boxes.ts'
 
   const SOURCE = 'https://github.com/LeoPenaguin/letatmedoit'
@@ -50,6 +55,38 @@
       await task()
     } catch (error) {
       toast(`Je n'ai pas pu l'ouvrir : ${String(error)}`)
+    }
+  }
+
+  // The dialog gives the app access to the picked chosen, and to nothing else.
+  async function picked(title: string) {
+    const chosen = await pickFolder({ directory: true, recursive: true, title })
+    return typeof chosen === 'string' ? chosen : undefined
+  }
+
+  async function exportAll() {
+    try {
+      const chosen = await picked('Où ranger ton export ?')
+      if (!chosen) return
+      const name = `Export L'État me doit ${today()}`
+      const count = await exportReceipts(receiptStore, pickedDisk(await join(chosen, name)))
+      toast(`${String(count)} reçu${count > 1 ? 's' : ''} exporté${count > 1 ? 's' : ''} dans « ${name} ».`)
+    } catch (error) {
+      toast(`L'export n'a pas abouti : ${String(error)}`)
+    }
+  }
+
+  async function importAll() {
+    try {
+      const chosen = await picked('Choisis le dossier de ton export')
+      if (!chosen) return
+      const { added, skipped } = await importReceipts(pickedDisk(chosen), receiptStore)
+      toast(
+        `${String(added)} reçu${added > 1 ? 's' : ''} repris${skipped > 0 ? `, ${String(skipped)} déjà là ou illisible${skipped > 1 ? 's' : ''}` : ''}.`,
+      )
+      years = (await loadDonations()).years
+    } catch (error) {
+      toast(`Je n'ai pas pu reprendre cet export : ${String(error)}`)
     }
   }
 
@@ -108,6 +145,20 @@
       </RadioGroup.Root>
     </Field.Set>
   </section>
+
+  {#if isTauri()}
+    <section class="flex flex-col gap-3" aria-labelledby="export">
+      <h2 id="export" class="text-[21px] font-semibold">Exporter</h2>
+      <p>
+        Une copie de tes reçus, rangés par année, avec un tableau lisible dans un tableur. Tu peux la reprendre ici ou
+        sur un autre Mac, sans créer de doublon.
+      </p>
+      <div class="flex flex-wrap gap-3">
+        <Button size="lg" variant="outline" onclick={exportAll}>Exporter mes reçus</Button>
+        <Button size="lg" variant="outline" onclick={importAll}>Reprendre un export</Button>
+      </div>
+    </section>
+  {/if}
 
   <section class="flex flex-col gap-3" aria-labelledby="rules">
     <h2 id="rules" class="text-[21px] font-semibold">Règles fiscales</h2>
