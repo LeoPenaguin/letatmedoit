@@ -18,7 +18,7 @@ D'abord sur macOS, avec tes reçus gardés sur ton Mac. Plus tard : d'autres sys
 L'appli lit tes reçus **sur ton appareil** et ne fait **aucune requête réseau** : rien ne part, pas même vers nous. Tu n'as pas à nous croire sur parole, tu peux le vérifier :
 
 - la politique de sécurité de l'appli interdit toute connexion vers l'extérieur ([`tauri.conf.json`](apps/client/src-tauri/tauri.conf.json), `connect-src`) ;
-- l'appli n'a le droit de lire et d'écrire que dans son propre dossier de données ([`capabilities/default.json`](apps/client/src-tauri/capabilities/default.json)).
+- l'appli n'a le droit de lire et d'écrire que dans son propre dossier de données, et d'ouvrir les pages de impots.gouv.fr dans ton navigateur ([`capabilities/default.json`](apps/client/src-tauri/capabilities/default.json)).
 
 Tes reçus sont rangés en fichiers ordinaires dans `~/Library/Application Support/fr.letatmedoit/`. Ils ne sont pas chiffrés par l'appli : qui a accès à ta session sur le Mac peut les lire.
 

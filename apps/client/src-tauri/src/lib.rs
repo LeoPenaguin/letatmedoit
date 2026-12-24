@@ -1,8 +1,9 @@
-// The app is the web page: Rust only opens the window. Each capability lives in capabilities/.
+// The app is the web page: Rust only opens the window, and official links in the browser. Each capability lives in capabilities/.
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
   tauri::Builder::default()
     .plugin(tauri_plugin_fs::init())
+    .plugin(tauri_plugin_opener::init())
     .run(tauri::generate_context!())
     .expect("error while running the app");
 }
