@@ -7,7 +7,10 @@
 
   // The short menu of the showcase, one entry per part of the page.
   // The short menu of the showcase, one entry per part of the page; each part adds its own (#59 to #62).
-  const MENU: { href: string; label: string }[] = [{ href: '#etapes', label: 'Comment ça marche' }]
+  const MENU: { href: string; label: string }[] = [
+    { href: '#ou-vont-tes-recus', label: 'Où vont tes reçus' },
+    { href: '#etapes', label: 'Comment ça marche' },
+  ]
 </script>
 
 <!-- Follows the device's light or dark mode; without JavaScript, the page stays light. -->
