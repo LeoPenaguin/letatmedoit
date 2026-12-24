@@ -3,12 +3,12 @@
   import * as Card from '@letatmedoit/ui/components/ui/card/index.ts'
   import * as Empty from '@letatmedoit/ui/components/ui/empty/index.ts'
   import * as Item from '@letatmedoit/ui/components/ui/item/index.ts'
-  import { formatDate, formatEuros, today } from '@letatmedoit/core/format/format.ts'
+  import { formatDate, formatEuros } from '@letatmedoit/core/format/format.ts'
   import { RULES } from '@letatmedoit/core/tax/rules/index.ts'
-  import { isOwing, owedCents, summarizeYears, type YearSummary } from '@letatmedoit/core/tax/years.ts'
+  import { isOwing, owedCents, type YearSummary } from '@letatmedoit/core/tax/years.ts'
   import { resolve } from '$app/paths'
-  import { toReceipt, yearText } from '#lib/receipts/yearText.ts'
-  import { receiptStore } from '#lib/storage/index.ts'
+  import { loadDonations } from '#lib/receipts/load.ts'
+  import { yearText } from '#lib/receipts/yearText.ts'
   import type { StoredReceipt } from '#lib/storage/receiptStore.ts'
 
   let loaded = $state(false)
@@ -20,12 +20,7 @@
   $effect(() => {
     void (async () => {
       try {
-        const [kept, waiting] = await Promise.all([receiptStore.list('receipts'), receiptStore.list('drafts')])
-        const receipts = kept.receipts.map(toReceipt).filter((receipt) => receipt !== undefined)
-        // ponytail: no year is marked as declared until #47.
-        years = summarizeYears(receipts, today(), new Set())
-        drafts = waiting.receipts
-        unreadable = kept.unreadable.length + waiting.unreadable.length + kept.receipts.length - receipts.length
+        ;({ years, drafts, unreadable } = await loadDonations())
       } catch (error) {
         failure = `Tes reçus n'ont pas pu être lus : ${String(error)}`
       } finally {
