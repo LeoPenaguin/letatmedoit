@@ -40,3 +40,16 @@ test('trusts the receipt numbers when both were read', () => {
 test('falls back on the donation when only one number was read', () => {
   expect(findDuplicate(newOne({ number: '2026-0042' }), [kept])).toBe(kept)
 })
+
+test('compares nothing that was not read', () => {
+  expect(findDuplicate({ id: 'b' }, [kept])).toBeUndefined()
+  expect(findDuplicate({ id: 'b', amountCents: 5000 }, [kept])).toBeUndefined()
+  expect(findDuplicate({ id: 'b', amountCents: 5000, date: '2026-03-12' }, [kept])).toBeUndefined()
+  expect(findDuplicate(newOne({}), [{ id: 'c', amountCents: 5000, date: '2026-03-12' }])).toBeUndefined()
+})
+
+test('spots a draft read like a kept receipt', () => {
+  expect(findDuplicate({ id: 'b', organization: 'Croix-Rouge', amountCents: 5000, date: '2026-03-12' }, [kept])).toBe(
+    kept,
+  )
+})
