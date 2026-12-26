@@ -19,6 +19,12 @@ export const schemeOf = (donation: Donation, rules: TaxYearRules): Scheme | unde
       donation.date <= scheme.to,
   )
 
+// What one donation gives back at its own rate, before the ceilings and the rounding, which only count for a whole year.
+export const donationReduction = (donation: Donation, rules: TaxYearRules): number | undefined => {
+  const scheme = schemeOf(donation, rules)
+  return scheme && Math.round((donation.amountCents * scheme.ratePercent) / 100)
+}
+
 // The tax form takes whole euros: each box total is rounded once, and everything after is computed from it.
 const toEuro = (cents: number) => Math.round(cents / 100) * 100
 

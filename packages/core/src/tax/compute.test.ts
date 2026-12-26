@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { computeTaxYear, type Donation } from './compute.ts'
+import { computeTaxYear, type Donation, donationReduction } from './compute.ts'
 import type { DonationKind } from './kinds.ts'
 import { rulesFor } from './rules/index.ts'
 
@@ -145,4 +145,10 @@ test('has nothing to declare without donations', () => {
 test('counts religious heritage at the general rate again in 2026', () => {
   const result = computeTaxYear([donation('religiousHeritage', 100, '2026-03-01')], rules(2026))
   expect(result.boxes).toEqual([{ box: '7UF', amountCents: euros(100) }])
+})
+
+test('gives what one donation is worth at its own rate, and nothing without a rule', () => {
+  const gift = donation('personsInNeed', 120.5, '2026-12-12')
+  expect(donationReduction(gift, rules(2026))).toBe(9038)
+  expect(donationReduction({ ...gift, kind: 'mayotte' }, rules(2026))).toBeUndefined()
 })

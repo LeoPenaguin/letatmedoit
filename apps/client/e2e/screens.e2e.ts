@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test'
 
 const SCREENS = [
-  { path: '/', title: 'Mes dons' },
+  { path: '/', title: "Combien l'État vous doit-il ?" },
+  { path: '/donations', title: 'Tous les dons' },
+  { path: '/check', title: 'À vérifier' },
   { path: '/add', title: 'Ajouter des reçus' },
   { path: '/check/unknown', title: 'Vérifier un reçu' },
-  { path: '/declare', title: 'Déclarer' },
   { path: '/declare/2025', title: 'Déclarer mes dons 2025' },
   { path: '/settings', title: 'Réglages' },
 ]
