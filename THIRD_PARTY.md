@@ -12,6 +12,7 @@ L'appli embarque tout ce dont elle a besoin pour lire tes reçus sans réseau. V
 | [Fraunces](https://github.com/undercasetype/Fraunces)                                  | La police des grands montants                                                                                  | OFL-1.1           |
 | [Solar](https://www.figma.com/community/file/1166831539721848736)                      | Les petites icônes de l'interface                                                                              | CC BY 4.0         |
 | [shadcn-svelte](https://shadcn-svelte.com) et [Bits UI](https://bits-ui.com)           | Les composants de l'interface                                                                                  | MIT               |
+| [PaneForge](https://paneforge.com)                                                     | Les colonnes dont on change la largeur                                                                         | MIT               |
 | [Tailwind CSS](https://tailwindcss.com) et tw-animate-css                              | La mise en forme                                                                                               | MIT               |
 | [svelte-sonner](https://github.com/wobsoriano/svelte-sonner)                           | Les messages qui confirment un geste                                                                           | MIT               |
 

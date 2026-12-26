@@ -7,6 +7,7 @@
   import { afterNavigate, goto } from '$app/navigation'
   import { resolve } from '$app/paths'
   import { page } from '$app/state'
+  import Columns from '#lib/components/Columns.svelte'
   import CheckList from '#lib/components/CheckList.svelte'
   import ChooseFolder from '#lib/components/ChooseFolder.svelte'
   import DonationList from '#lib/components/DonationList.svelte'
@@ -87,34 +88,53 @@
 <Toaster theme="light" duration={10_000} containerAriaLabel="Messages" />
 <DuplicateDialog />
 
+{#snippet menu()}<Navigation />{/snippet}
+
+{#snippet list()}<List isScreen={isList} class="h-full" />{/snippet}
+
+{#snippet screen()}
+  <div bind:this={detail} class="flex h-full flex-col overflow-y-auto max-sm:overflow-visible">
+    {#if asksFolder}
+      <ChooseFolder />
+    {:else if home.status !== 'loading'}
+      {@render children()}
+    {/if}
+  </div>
+{/snippet}
+
+<!-- The white sheet, laid on the gradient. -->
+{#snippet sheet()}
+  <main
+    class="bg-background text-foreground shadow-sheet m-2.5 ml-0 flex min-w-0 flex-1 overflow-hidden rounded-xl max-sm:mx-2.5 max-sm:mt-2"
+  >
+    <!-- Below 1000 px there is room for one of them: the list on its own screen, the detail on the others. -->
+    <Columns
+      name="list"
+      label="Largeur de la liste"
+      sizes={{ min: 320, usual: 344, max: 560 }}
+      first={List && list}
+      second={screen}
+      firstClass={isList ? 'max-lg:flex-1!' : 'max-lg:hidden'}
+      secondClass={isList ? 'max-lg:hidden' : 'max-lg:flex-1!'}
+      handleClass="max-lg:hidden"
+    />
+  </main>
+{/snippet}
+
 <!-- Below 700 px, which is what enlarged text gives, the menu goes above the sheet and the page scrolls as a whole. -->
 <Sidebar.Provider
-  style="--sidebar-width: 204px"
+  style="--sidebar-width: 100%"
   class="bg-window text-ink h-dvh max-sm:h-auto max-sm:min-h-dvh max-sm:flex-col"
 >
   <!-- Stays in place while the page scrolls under the window buttons. -->
   <div data-tauri-drag-region class="sticky top-0 z-10 h-9 shrink-0 bg-(--window-from) sm:hidden"></div>
-  <Navigation />
-  <!-- The white sheet, laid on the gradient. -->
-  <main
-    class="bg-background text-foreground shadow-sheet m-2.5 ml-0 flex min-w-0 flex-1 overflow-hidden rounded-xl max-sm:mx-2.5 max-sm:mt-2"
-  >
-    {#if List}
-      <!-- Below 1000 px there is room for one of them: the list on its own screen, the detail on the others. -->
-      <List
-        isScreen={isList}
-        class={isList ? 'w-86 border-r max-lg:w-full max-lg:border-r-0' : 'w-86 border-r max-lg:hidden'}
-      />
-    {/if}
-    <div
-      bind:this={detail}
-      class={['flex min-w-0 flex-1 flex-col overflow-y-auto max-sm:overflow-visible', isList && 'max-lg:hidden']}
-    >
-      {#if asksFolder}
-        <ChooseFolder />
-      {:else if home.status !== 'loading'}
-        {@render children()}
-      {/if}
-    </div>
-  </main>
+  <Columns
+    name="menu"
+    label="Largeur du menu"
+    sizes={{ min: 196, usual: 204, max: 320 }}
+    first={menu}
+    second={sheet}
+    secondClass="flex overflow-visible! max-sm:flex-1!"
+    handleClass="bg-transparent max-sm:hidden"
+  />
 </Sidebar.Provider>
