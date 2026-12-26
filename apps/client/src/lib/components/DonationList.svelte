@@ -59,7 +59,7 @@
             {@const chosen = page.params.id === receipt.id}
             <li>
               <a
-                href={resolve('/check/[id]', { id: receipt.id })}
+                href={resolve('/donations/[id]', { id: receipt.id })}
                 aria-current={chosen ? 'page' : undefined}
                 class={[
                   'mx-2 flex min-h-12 items-center gap-2.75 rounded-md px-2.5 py-1 leading-[1.3] tabular-nums',

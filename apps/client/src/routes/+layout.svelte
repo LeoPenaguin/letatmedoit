@@ -29,7 +29,7 @@
 
   const PADDED = 'mx-auto w-full max-w-3xl px-8 pt-13 pb-8 max-sm:px-4 max-sm:pt-4'
   const isList = $derived(isCurrent('/donations'))
-  const isRedrawn = $derived(isList || isCurrent('/'))
+  const isRedrawn = $derived(isCurrent('/') || page.url.pathname.startsWith(resolve('/donations')))
   // No list beside the first launch, nor beside the screens that are not about one donation or one year.
   const hasList = $derived(
     !asksFolder &&
@@ -54,7 +54,13 @@
     void restoreZoom()
   })
 
-  afterNavigate(() => void lookAgain())
+  let detail: HTMLElement | undefined = $state()
+
+  afterNavigate(() => {
+    // The sheet stays from one screen to the next: without this, a new one would open already scrolled.
+    detail?.scrollTo(0, 0)
+    void lookAgain()
+  })
 
   // Without it, the web view would open the dropped file instead of handing it over.
   const ondragover = (event: DragEvent) => {
@@ -94,7 +100,10 @@
         class={isList ? 'w-86 border-r max-lg:w-full max-lg:border-r-0' : 'w-86 border-r max-lg:hidden'}
       />
     {/if}
-    <div class={['flex min-w-0 flex-1 flex-col overflow-y-auto max-sm:overflow-visible', isList && 'max-lg:hidden']}>
+    <div
+      bind:this={detail}
+      class={['flex min-w-0 flex-1 flex-col overflow-y-auto max-sm:overflow-visible', isList && 'max-lg:hidden']}
+    >
       {#if asksFolder}
         <div class={PADDED}><ChooseFolder /></div>
       {:else if home.status !== 'loading'}

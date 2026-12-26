@@ -14,11 +14,11 @@
     try {
       await openCalendar(name, calendarFile(deadlines, today()))
     } catch (error) {
-      toast(`Je n'ai pas pu ouvrir Calendrier : ${String(error)}`)
+      toast(`Calendrier n'a pas pu s'ouvrir : ${String(error)}`)
     }
   }
 </script>
 
 {#if deadlines.length > 0}
-  <Button size="lg" variant="outline" onclick={remind}>{label}</Button>
+  <Button size="control" variant="outline" onclick={remind}>{label}</Button>
 {/if}

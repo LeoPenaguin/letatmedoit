@@ -23,8 +23,11 @@ test('keeps the deadlines still ahead, from the rules', () => {
     ['2025-claim', '2028-12-31'],
   ])
   expect(deadlinesOf(yearOn('2025-03-01', '2026-12-24'), '2026-12-24').map(({ id }) => id)).toEqual(['2025-claim'])
-  // No declaration deadline announced yet for 2026.
-  expect(deadlinesOf(yearOn('2026-03-01', '2026-12-24'), '2026-12-24').map(({ id }) => id)).toEqual(['2026-claim'])
+  // No declaration deadline announced yet for 2026: a nudge in the spring.
+  expect(deadlinesOf(yearOn('2026-03-01', '2026-12-24'), '2026-12-24').map(({ id, date }) => [id, date])).toEqual([
+    ['2026-declare', '2027-05-01'],
+    ['2026-claim', '2029-12-31'],
+  ])
 })
 
 test('has nothing to remind for a year that waits for nothing', () => {

@@ -1,6 +1,6 @@
-import { formatDate, formatDay } from '@letatmedoit/core/format/format.ts'
+import { formatDate, formatDay, formatEuros } from '@letatmedoit/core/format/format.ts'
 import type { Receipt } from '@letatmedoit/core/receipts/receipt.ts'
-import { donationReduction } from '@letatmedoit/core/tax/compute.ts'
+import { donationReduction, schemeOf } from '@letatmedoit/core/tax/compute.ts'
 import { isOwing, owedCents, type YearSummary } from '@letatmedoit/core/tax/years.ts'
 import { yearText } from './yearText.ts'
 
@@ -57,6 +57,30 @@ export function todosOf(years: YearSummary[], today: string): Todo[] {
     .filter(isOwing)
     .map((year) => todoOf(year, today))
     .toSorted((first, second) => rank(first).localeCompare(rank(second)))
+}
+
+// The same, for one donation: also says when nothing is left to do.
+export function nextStepOf(year: YearSummary, today: string): Pick<Todo, 'title' | 'when' | 'urgent' | 'ready'> {
+  if (isOwing(year)) {
+    const todo = todoOf(year, today)
+    if (todo.ready) return todo
+    return { ...todo, title: `À déclarer ${todo.when.replace('Au', 'au')}`, when: 'Rien à faire avant.' }
+  }
+  const { short, long } = yearText(year)
+  return { title: short, when: long.replace(`${short}. `, ''), urgent: false, ready: year.status === 'declared' }
+}
+
+export function detailsOf(receipt: Receipt, { rules }: YearSummary) {
+  const scheme = rules && schemeOf(receipt, rules)
+  const toConfirm = receipt.kindToConfirm ? ', à confirmer' : ''
+  const provisional = scheme?.source.status === 'provisional' ? ', provisoire' : ''
+  return [
+    { name: 'Somme donnée', value: formatEuros(receipt.amountCents) },
+    { name: 'Date du don', value: formatDate(receipt.date) },
+    { name: 'Taux', value: scheme && `${String(scheme.ratePercent)} %${toConfirm}` },
+    { name: 'Reçu n°', value: receipt.number },
+    { name: 'Case à remplir', value: scheme && `${scheme.box}${provisional}` },
+  ].flatMap(({ name, value }) => (value ? [{ name, value }] : []))
 }
 
 // What the State pays back of what was given, year by year. Nothing once it is too late, and no figure at all for a
