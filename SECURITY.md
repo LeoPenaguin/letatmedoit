@@ -2,7 +2,7 @@
 
 Tu as trouvé une faille dans L'État me doit ? Signale-la en privé, jamais dans une issue publique.
 
-L'appli promet de ne faire aucune requête réseau et de ne toucher qu'à son propre dossier de données : tout ce qui contredit ces promesses est une faille.
+L'appli promet de ne faire aucune requête réseau et de ne toucher qu'à son propre dossier de données et aux dossiers que la personne choisit : tout ce qui contredit ces promesses est une faille.
 
 ## Comment la signaler
 

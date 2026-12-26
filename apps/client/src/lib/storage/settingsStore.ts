@@ -1,7 +1,8 @@
 import type { Disk } from './disk.ts'
 
-// <data folder>/settings.json. The appearance stays with mode-watcher, in the app's own storage.
-export type Settings = { copyFolder?: string } // the visible copy, off when there is no folder
+// <the app's data folder>/settings.json: what this device needs to find the rest. The appearance stays with
+// mode-watcher, in the app's own storage.
+export type Settings = { folder?: string } // where the person keeps their receipts, none until they choose
 
 const PATH = 'settings.json'
 const SCHEMA_VERSION = 1
