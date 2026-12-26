@@ -9,17 +9,25 @@
   import { goto } from '$app/navigation'
   import { resolve } from '$app/paths'
   import { page } from '$app/state'
+  import ChooseFolder from '#lib/components/ChooseFolder.svelte'
   import { dropped } from '#lib/droppedFiles.svelte.ts'
   import { ADD, type Path, SCREENS } from '#lib/navigation.ts'
   import { installMenu } from '#lib/platform/menu.ts'
   import { restoreZoom } from '#lib/platform/zoom.ts'
+  import { home, openHome } from '#lib/storage/home.svelte.ts'
 
   let { children }: { children: Snippet } = $props()
 
   const go = (path: Path) => void goto(resolve(path))
   const isCurrent = (path: Path) => page.url.pathname === resolve(path)
 
+  // Without receipts, the question waits until there is one to keep.
+  const asksFolder = $derived(
+    home.status === 'old' || home.status === 'missing' || (home.status === 'none' && isCurrent(ADD.path)),
+  )
+
   onMount(() => {
+    void openHome()
     if (!isTauri()) return
     void installMenu(go)
     void restoreZoom()
@@ -88,7 +96,11 @@
   <Sidebar.Inset class="h-dvh overflow-y-auto max-sm:h-auto max-sm:overflow-visible">
     <div data-tauri-drag-region class="h-13 shrink-0 max-sm:hidden"></div>
     <div class="mx-auto w-full max-w-3xl px-8 pb-8 max-sm:px-4 max-sm:pt-4">
-      {@render children()}
+      {#if asksFolder}
+        <ChooseFolder />
+      {:else if home.status !== 'loading'}
+        {@render children()}
+      {/if}
     </div>
   </Sidebar.Inset>
 </Sidebar.Provider>

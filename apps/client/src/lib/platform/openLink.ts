@@ -1,16 +1,16 @@
 import { isTauri } from '@tauri-apps/api/core'
-import { appDataDir } from '@tauri-apps/api/path'
+import { join } from '@tauri-apps/api/path'
 import { openPath, openUrl, revealItemInDir } from '@tauri-apps/plugin-opener'
 import { pathOf, tauriDisk } from './files.ts'
 
 // In the browser of the Mac, never in the app's own window. Only impots.gouv.fr and the source code: see capabilities/.
 export const openLink = async (url: string) => (isTauri() ? openUrl(url) : void globalThis.open(url, '_blank'))
 
-// Shows a file of the data folder in the Finder, to attach it to a message. Only in the app.
-export const revealInFinder = async (path: string) => revealItemInDir(await pathOf(path))
+// Shows a file of the chosen folder in the Finder, to attach it to a message. Only in the app.
+export const revealInFinder = async (folder: string, path: string) =>
+  revealItemInDir(await join(folder, ...path.split('/')))
 
-// The data folder itself, where everything the app keeps is.
-export const revealDataFolder = async () => revealItemInDir(await appDataDir())
+export const revealFolder = async (folder: string) => revealItemInDir(folder)
 
 // Opens an iCalendar file in Calendar, which asks before adding anything. In a browser, it is downloaded.
 export async function openCalendar(name: string, content: string) {
