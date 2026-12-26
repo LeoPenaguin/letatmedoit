@@ -14,7 +14,6 @@
   import { donations } from '#lib/donations.svelte.ts'
   import { detailsOf, donationsOf, initialsOf, yearState } from '#lib/receipts/overview.ts'
   import { throwAway } from '#lib/receipts/throwAway.ts'
-  import { receiptStore } from '#lib/storage/index.ts'
 
   const id = $derived(page.params.id ?? '')
   const year = $derived(donations.years.find(({ receipts }) => receipts.some((receipt) => receipt.id === id)))
@@ -26,26 +25,6 @@
     return year?.status === 'declared' ? 'success' : 'neutral'
   })
   const label = $derived(year?.status === 'tooLate' ? 'Délai dépassé. Vous auriez récupéré' : 'Vous récupérez')
-
-  let file: { bytes: Uint8Array; extension: string } | undefined = $state()
-  let failure = $state('')
-
-  $effect(() => {
-    const wanted = id
-    file = undefined
-    failure = ''
-    void (async () => {
-      try {
-        const stored = (await receiptStore.list('receipts')).receipts.find((receipt) => receipt.id === wanted)
-        const bytes = stored && (await receiptStore.original('receipts', stored))
-        if (wanted !== id) return
-        if (bytes && stored.originalExtension) file = { bytes, extension: stored.originalExtension }
-        else if (stored?.originalExtension) failure = "Le fichier de ce reçu n'est plus dans votre dossier."
-      } catch (error) {
-        failure = `Le reçu n'a pas pu être ouvert : ${String(error)}`
-      }
-    })()
-  })
 
   async function remove() {
     try {
@@ -67,7 +46,7 @@
   </Button>
   <span class="flex-1"></span>
   {#if donation}
-    <Button variant="outline" size="control" href={resolve('/check/[id]', { id })}>
+    <Button variant="outline" size="control" href={resolve('/donations/[id]/edit', { id })}>
       <Icon name="pen-bold-duotone" />Modifier
     </Button>
     <DropdownMenu.Root>
@@ -147,11 +126,7 @@
         </section>
       </div>
       <div class="min-w-0">
-        {#if file}
-          <ReceiptFile bytes={file.bytes} extension={file.extension} path={donations.originals.get(id)} />
-        {:else if failure}
-          <p role="alert" class="text-destructive">{failure}</p>
-        {/if}
+        <ReceiptFile {id} shelf="receipts" />
       </div>
     </div>
   {:else if donations.failure}

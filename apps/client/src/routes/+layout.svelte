@@ -7,12 +7,14 @@
   import { afterNavigate, goto } from '$app/navigation'
   import { resolve } from '$app/paths'
   import { page } from '$app/state'
+  import CheckList from '#lib/components/CheckList.svelte'
   import ChooseFolder from '#lib/components/ChooseFolder.svelte'
   import DonationList from '#lib/components/DonationList.svelte'
+  import DuplicateDialog from '#lib/components/DuplicateDialog.svelte'
   import Navigation from '#lib/components/Navigation.svelte'
   import { donations, refresh } from '#lib/donations.svelte.ts'
-  import { dropped } from '#lib/droppedFiles.svelte.ts'
-  import { ADD, type Path } from '#lib/navigation.ts'
+  import type { Path } from '#lib/navigation.ts'
+  import { addFiles, readWaiting, reading } from '#lib/reading.svelte.ts'
   import { installMenu } from '#lib/platform/menu.ts'
   import { restoreZoom } from '#lib/platform/zoom.ts'
   import { checkHome, home, openHome } from '#lib/storage/home.svelte.ts'
@@ -24,22 +26,30 @@
 
   // Without receipts, the question waits until there is one to keep.
   const asksFolder = $derived(
-    home.status === 'old' || home.status === 'missing' || (home.status === 'none' && isCurrent(ADD.path)),
+    home.status === 'old' ||
+      home.status === 'missing' ||
+      (home.status === 'none' && (reading.queue.length > 0 || reading.byHand)),
   )
 
   const PADDED = 'mx-auto w-full max-w-3xl px-8 pt-13 pb-8 max-sm:px-4 max-sm:pt-4'
-  const isList = $derived(isCurrent('/donations'))
-  const isRedrawn = $derived(isCurrent('/') || page.url.pathname.startsWith(resolve('/donations')))
-  // No list beside the first launch, nor beside the screens that are not about one donation or one year.
-  const hasList = $derived(
-    !asksFolder &&
-      (isList ||
-        (donations.years.length > 0 && !isCurrent('/settings') && !isCurrent(ADD.path) && !isCurrent('/check'))),
-  )
+  const isUnder = (path: Path) => isCurrent(path) || page.url.pathname.startsWith(`${resolve(path)}/`)
+  const isRedrawn = $derived(isCurrent('/') || isUnder('/donations') || isUnder('/check'))
+  const isList = $derived(isCurrent('/donations') || isCurrent('/check'))
+  // The donations beside everything, except the first launch and the settings; the receipts that wait while checking.
+  const List = $derived.by(() => {
+    if (asksFolder || isCurrent('/settings')) return undefined
+    if (isUnder('/check')) return CheckList
+    return isList || donations.years.length > 0 ? DonationList : undefined
+  })
 
   // Read again when the folder changes, on each screen, and on the way back to the window: the files are the person's.
   $effect(() => {
     if (home.status === 'ready' || home.status === 'none') void refresh()
+  })
+
+  // Files given before there was a folder.
+  $effect(() => {
+    if (home.status === 'ready') void readWaiting()
   })
 
   async function lookAgain() {
@@ -69,10 +79,7 @@
 
   function ondrop(event: DragEvent) {
     event.preventDefault()
-    const files = [...(event.dataTransfer?.files ?? [])]
-    if (files.length === 0) return
-    dropped.files.push(...files)
-    go(ADD.path)
+    addFiles(event.dataTransfer?.files ?? [])
   }
 </script>
 
@@ -80,6 +87,7 @@
 
 <!-- Ten seconds: long enough to read a message, or to reach its « Annuler » with the keyboard. -->
 <Toaster theme="light" duration={10_000} containerAriaLabel="Messages" />
+<DuplicateDialog />
 
 <!-- Below 700 px, which is what enlarged text gives, the menu goes above the sheet and the page scrolls as a whole. -->
 <Sidebar.Provider
@@ -93,9 +101,9 @@
   <main
     class="bg-background text-foreground shadow-sheet m-2.5 ml-0 flex min-w-0 flex-1 overflow-hidden rounded-xl max-sm:mx-2.5 max-sm:mt-2"
   >
-    {#if hasList}
+    {#if List}
       <!-- Below 1000 px there is room for one of them: the list on its own screen, the detail on the others. -->
-      <DonationList
+      <List
         isScreen={isList}
         class={isList ? 'w-86 border-r max-lg:w-full max-lg:border-r-0' : 'w-86 border-r max-lg:hidden'}
       />
@@ -105,7 +113,7 @@
       class={['flex min-w-0 flex-1 flex-col overflow-y-auto max-sm:overflow-visible', isList && 'max-lg:hidden']}
     >
       {#if asksFolder}
-        <div class={PADDED}><ChooseFolder /></div>
+        <ChooseFolder />
       {:else if home.status !== 'loading'}
         <!-- The screens still to redraw keep their own margins. -->
         <div class={isRedrawn ? 'contents' : PADDED}>{@render children()}</div>
