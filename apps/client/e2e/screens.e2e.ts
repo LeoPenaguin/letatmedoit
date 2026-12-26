@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test'
 const SCREENS = [
   { path: '/', title: "Combien l'État vous doit-il ?" },
   { path: '/donations', title: 'Tous les dons' },
+  { path: '/donations/unknown', title: 'Don introuvable' },
   { path: '/check', title: 'À vérifier' },
   { path: '/add', title: 'Ajouter des reçus' },
   { path: '/check/unknown', title: 'Vérifier un reçu' },

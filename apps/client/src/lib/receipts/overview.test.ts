@@ -1,7 +1,7 @@
 import type { Receipt } from '@letatmedoit/core/receipts/receipt.ts'
 import { summarizeYears } from '@letatmedoit/core/tax/years.ts'
 import { describe, expect, test } from 'vitest'
-import { donationsOf, initialsOf, sharesOf, todosOf, totalsOf, yearState } from './overview.ts'
+import { detailsOf, donationsOf, initialsOf, nextStepOf, sharesOf, todosOf, totalsOf, yearState } from './overview.ts'
 
 const gift = (date: string, euros: number, kind: Receipt['kind'] = 'generalInterest'): Receipt => ({
   id: date,
@@ -53,6 +53,26 @@ test('counts the days left in the last month', () => {
   expect(stateOn('2026-12-30').text).toBe('À réclamer, 1 jour')
   expect(stateOn('2026-12-31').text).toBe('À réclamer, dernier jour')
   expect(stateOn('2027-01-01')).toEqual({ text: 'Trop tard', urgent: false })
+})
+
+test('says what is left to do for one donation', () => {
+  const stepOn = (today: string, declared: number[] = []) => {
+    const { title, when, ready } = nextStepOf(yearsOn(today, declared).at(-1)!, today)
+    return [title, when, ready]
+  }
+  expect(stepOn('2023-12-01')).toEqual(['À déclarer au printemps 2024', 'Rien à faire avant.', false])
+  expect(stepOn('2026-01-05')).toEqual(['Réclamer les dons 2023', "Jusqu'au 31 décembre 2026", true])
+  expect(stepOn('2026-01-05', [2023])).toEqual(['Déclaré', "C'est terminé.", true])
+  expect(stepOn('2027-01-01')).toEqual(['Trop tard', 'Le délai a pris fin le 31 décembre 2026.', false])
+})
+
+test('lists what is known of a donation, and says what is not sure', () => {
+  const [year] = yearsOn('2026-12-26')
+  expect(detailsOf({ ...gift('2026-03-14', 150), kindToConfirm: true, number: 'R-1' }, year).slice(2)).toEqual([
+    { name: 'Taux', value: '66 %, à confirmer' },
+    { name: 'Reçu n°', value: 'R-1' },
+    { name: 'Case à remplir', value: '7UF, provisoire' },
+  ])
 })
 
 describe('shares', () => {
