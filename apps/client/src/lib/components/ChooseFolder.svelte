@@ -17,7 +17,9 @@
       <p class="break-words">{`Ils étaient dans « ${home.folder} ».`}</p>
     {/if}
     <p>
-      Si le dossier est sur un disque, branche-le puis réessaie. Si tu l'as déplacé ou renommé, montre-moi où il est.
+      Si le dossier est sur un disque, branche-le puis réessaie. Si tu l'as déplacé ou renommé, choisis-le à nouveau. Si
+      tu l'as supprimé, regarde dans la corbeille de ton ordinateur, ou choisis un nouveau dossier pour repartir de
+      zéro.
     </p>
   {:else}
     <p>Choisis le dossier que tu veux. Tes fichiers y gardent leur nom, rangés par année.</p>
@@ -42,9 +44,8 @@
   <div class="flex flex-wrap gap-3">
     {#if missing}
       <Button size="lg" disabled={home.moving} onclick={openHome}>Réessayer</Button>
-      <Button size="lg" variant="outline" disabled={home.moving} onclick={() => chooseHome()}>Montrer où il est</Button>
-      <Button size="lg" variant="outline" disabled={home.moving} onclick={() => chooseHome({ startAgain: true })}>
-        Repartir d'un autre dossier
+      <Button size="lg" variant="outline" disabled={home.moving} onclick={() => chooseHome()}>
+        Choisir un dossier
       </Button>
     {:else}
       <Button size="lg" disabled={home.moving} onclick={() => chooseHome()}>Choisir un dossier</Button>

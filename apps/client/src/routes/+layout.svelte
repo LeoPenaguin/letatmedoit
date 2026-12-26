@@ -6,7 +6,7 @@
   import { isTauri } from '@tauri-apps/api/core'
   import { ModeWatcher } from 'mode-watcher'
   import { onMount, type Snippet } from 'svelte'
-  import { goto } from '$app/navigation'
+  import { afterNavigate, goto } from '$app/navigation'
   import { resolve } from '$app/paths'
   import { page } from '$app/state'
   import ChooseFolder from '#lib/components/ChooseFolder.svelte'
@@ -14,7 +14,7 @@
   import { ADD, type Path, SCREENS } from '#lib/navigation.ts'
   import { installMenu } from '#lib/platform/menu.ts'
   import { restoreZoom } from '#lib/platform/zoom.ts'
-  import { home, openHome } from '#lib/storage/home.svelte.ts'
+  import { checkHome, home, openHome } from '#lib/storage/home.svelte.ts'
 
   let { children }: { children: Snippet } = $props()
 
@@ -33,6 +33,8 @@
     void restoreZoom()
   })
 
+  afterNavigate(() => void checkHome())
+
   // Without it, the web view would open the dropped file instead of handing it over.
   const ondragover = (event: DragEvent) => {
     event.preventDefault()
@@ -50,7 +52,7 @@
 <!-- Follows the Mac's appearance. No head script: nothing is rendered on a server, and the CSP refuses inline scripts. -->
 <ModeWatcher disableHeadScriptInjection />
 
-<svelte:window {ondragover} {ondrop} />
+<svelte:window onfocus={checkHome} {ondragover} {ondrop} />
 
 <!-- Ten seconds: long enough to read a message, or to reach its « Annuler » with the keyboard. -->
 <Toaster duration={10_000} containerAriaLabel="Messages" />

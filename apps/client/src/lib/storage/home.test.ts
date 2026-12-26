@@ -158,7 +158,9 @@ test('joins a folder already used on another device', async () => {
 describe('a folder that went away', () => {
   async function unplugged() {
     const device = mac()
-    await device.start().choose('/Disque')
+    const before = device.start()
+    await before.choose('/Disque')
+    await before.receipts.save('receipts', RECEIPT, bytes('%PDF'))
     const disk = device.diskAt('/Disque')
     device.folders.delete('/Disque')
     const home = device.start()
@@ -173,17 +175,26 @@ describe('a folder that went away', () => {
     expect(await device.diskAt('/Disque').exists('.letatmedoit')).toBe(false)
   })
 
-  test('is found again under another name, and no other folder is taken for it', async () => {
+  test('is found again under another name', async () => {
     const { device, disk, home } = await unplugged()
-    expect(await home.choose('/Autre')).toBe(false)
-    expect((await home.open()).folder).toBe('/Disque')
     device.folders.set('/Renommé', disk)
     expect(await home.choose('/Renommé')).toEqual({ left: 0 })
+    expect((await home.receipts.list('receipts')).receipts).toHaveLength(1)
   })
 
-  test('can be replaced when the person starts again', async () => {
+  test.each(['/Neuf', '/Disque'])('can be replaced by a new one, %s', async (folder) => {
     const { home } = await unplugged()
-    expect(await home.choose('/Neuf', { startAgain: true })).toEqual({ left: 0 })
-    expect((await home.open()).status).toBe('ready')
+    expect(await home.choose(folder)).toEqual({ left: 0 })
+    expect(await home.open()).toEqual({ status: 'ready', folder })
+    await home.receipts.save('receipts', RECEIPT, bytes('%PDF'))
+    expect((await home.receipts.list('receipts')).receipts).toHaveLength(1)
+  })
+
+  test('is noticed while the app is open', async () => {
+    const device = mac()
+    const home = device.start()
+    await home.choose('/Reçus')
+    await device.diskAt('/Reçus').remove('.letatmedoit')
+    expect(await home.open()).toEqual({ status: 'missing', folder: '/Reçus' })
   })
 })

@@ -58,7 +58,7 @@ docs/                     cadrage, architecture, règles fiscales
 - De vrais fichiers, pas IndexedDB : on peut les sauvegarder et les relire sans l'appli.
 - Un fichier déjà présent dans le dossier n'est jamais remplacé : le reçu prend le nom suivant, « scan (2).pdf ».
 - Changer de dossier copie tout, relit chaque copie, puis seulement retire l'ancien. Ce qui n'a pas pu être relu reste où il était, et l'appli le dit. Les reçus d'avant ce choix, dans le dossier de données, suivent le même chemin.
-- Un dossier introuvable (disque débranché, dossier renommé) est signalé, jamais recréé vide : `format.json` est vérifié avant chaque accès.
+- Un dossier introuvable (disque débranché, dossier renommé) est signalé, jamais recréé vide : `format.json` est vérifié avant chaque accès. L'appli regarde aussi au lancement, au retour sur sa fenêtre et à chaque changement d'écran, et propose d'en choisir un nouveau.
 - Une interface `ReceiptStore` avec deux versions : fichiers via Tauri, et mémoire pour les tests.
 - Écriture dans un fichier temporaire, puis renommage : une coupure ne doit rien abîmer.
 - Un fichier illisible est signalé et laissé en place, jamais effacé ni ignoré en silence.

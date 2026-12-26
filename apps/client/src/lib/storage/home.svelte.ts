@@ -12,6 +12,8 @@ export const home: { status: 'loading' | HomeStatus; folder: string; failure: st
   moving: false,
 })
 
+let choosing = false
+
 export async function openHome() {
   try {
     // A plain browser has no folder to pick: everything stays in memory.
@@ -22,22 +24,26 @@ export async function openHome() {
   }
 }
 
+// The folder can go away while the app is open: thrown away in the Finder, or on a disk that is unplugged.
+export async function checkHome() {
+  if (choosing || home.status === 'loading') return
+  const opened = await folderHome.open().catch(() => undefined)
+  if (opened) Object.assign(home, opened)
+}
+
 // Asks for a folder, then brings there what was kept until now. False when nothing changed.
-export async function chooseHome({ startAgain = false } = {}) {
+export async function chooseHome() {
   home.failure = ''
+  choosing = true
   try {
     const folder = await pickFolder('Où veux-tu ranger tes reçus ?')
     if (!folder) return false
     home.moving = true
-    const result = await folderHome.choose(folder, { startAgain })
-    if (!result) {
-      home.failure = `Tes reçus ne sont pas dans « ${folder} ».`
-      return false
-    }
+    const result = await folderHome.choose(folder)
     Object.assign(home, await folderHome.open())
     toast(
       result.left === 0
-        ? 'Tes reçus sont dans ton dossier.'
+        ? 'Ton dossier est prêt.'
         : `Ton dossier est prêt, mais je n'ai pas pu tout retirer de l'ancien endroit (${String(result.left)}) : regarde-y avant d'effacer quoi que ce soit.`,
     )
     return true
@@ -46,5 +52,6 @@ export async function chooseHome({ startAgain = false } = {}) {
     return false
   } finally {
     home.moving = false
+    choosing = false
   }
 }

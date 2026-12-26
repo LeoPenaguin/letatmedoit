@@ -90,13 +90,13 @@ export function createHome({ settings, old, diskAt }: Places) {
   }
 
   // Uses a folder from now on, and brings there everything kept until then. A folder already used by the app, on this
-  // device or another, is joined. Returns false when a missing folder was looked for and this is not it.
-  async function choose(folder: string, { startAgain = false } = {}): Promise<false | { left: number }> {
+  // device or another, is joined. When the folder before went away, nothing can be
+  // brought from it: the new one starts empty, unless it is the same one, moved or renamed.
+  async function choose(folder: string): Promise<{ left: number }> {
     const before = await open()
     if (before.status === 'ready' && before.folder === folder) return { left: 0 }
     const target = diskAt(folder)
     if (!(await isHome(target))) {
-      if (before.status === 'missing' && !startAgain) return false
       await target.write(MARKER, new TextEncoder().encode(JSON.stringify({ schemaVersion: 1 })))
     }
     let source: Stores | undefined
