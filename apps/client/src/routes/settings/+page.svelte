@@ -1,13 +1,10 @@
 <script lang="ts">
   import { Button } from '@letatmedoit/ui/components/ui/button/index.ts'
-  import * as Field from '@letatmedoit/ui/components/ui/field/index.ts'
   import * as Item from '@letatmedoit/ui/components/ui/item/index.ts'
-  import * as RadioGroup from '@letatmedoit/ui/components/ui/radio-group/index.ts'
   import { formatDate, today } from '@letatmedoit/core/format/format.ts'
   import { RULES } from '@letatmedoit/core/tax/rules/index.ts'
   import { getVersion } from '@tauri-apps/api/app'
   import { isTauri } from '@tauri-apps/api/core'
-  import { setMode, userPrefersMode } from 'mode-watcher'
   import { toast } from 'svelte-sonner'
   import type { YearSummary } from '@letatmedoit/core/tax/years.ts'
   import RemindButton from '#lib/components/RemindButton.svelte'
@@ -22,11 +19,6 @@
   import { rulesState } from '#lib/receipts/boxes.ts'
 
   const SOURCE = 'https://github.com/LeoPenaguin/letatmedoit'
-  const MODES = [
-    { value: 'system', label: "Comme l'appareil" },
-    { value: 'light', label: 'Clair' },
-    { value: 'dark', label: 'Sombre' },
-  ] as const
 
   let years: YearSummary[] = $state([])
 
@@ -41,13 +33,6 @@
     if (!isTauri()) return
     void getVersion().then((value) => (version = value))
   })
-
-  // mode-watcher keeps the choice in the app's storage: it stays after a restart.
-  // Set from the choice itself, never from an effect: setMode also reads the mode, so an effect would run forever.
-  function chooseAppearance(value: string) {
-    const mode = MODES.find((candidate) => candidate.value === value)
-    if (mode) setMode(mode.value)
-  }
 
   async function open(task: () => Promise<void>) {
     try {
@@ -142,21 +127,6 @@
     <div>
       <RemindButton {years} name="dons" label="Ajouter les dates à mon calendrier" />
     </div>
-  </section>
-
-  <section class="flex flex-col gap-3" aria-labelledby="appearance">
-    <h2 id="appearance" class="text-[21px] font-semibold">Apparence</h2>
-    <Field.Set>
-      <Field.Legend id="appearance-legend" class="sr-only">Apparence</Field.Legend>
-      <RadioGroup.Root bind:value={() => userPrefersMode.current, chooseAppearance} aria-labelledby="appearance-legend">
-        {#each MODES as mode (mode.value)}
-          <Field.Field orientation="horizontal">
-            <RadioGroup.Item value={mode.value} id={`mode-${mode.value}`} />
-            <Field.Label for={`mode-${mode.value}`}>{mode.label}</Field.Label>
-          </Field.Field>
-        {/each}
-      </RadioGroup.Root>
-    </Field.Set>
   </section>
 
   {#if isTauri()}

@@ -20,7 +20,7 @@ packages/
     src/receipts/         modèle d'un reçu, doublons, récapitulatif, échéances
     src/parsing/          du texte aux champs : organisme, montant, date
     src/format/           montants et dates en français
-  ui/                     thème et composants shadcn-svelte, partagés
+  ui/                     composants shadcn-svelte et base du style, partagés ; le thème de la vitrine. Celui de l'appli est dans apps/client/src/theme.css
 docs/                     cadrage, architecture, règles fiscales
 ```
 
