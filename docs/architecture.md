@@ -35,7 +35,7 @@ docs/                     cadrage, architecture, règles fiscales
 - SvelteKit avec `@sveltejs/adapter-static`, `fallback: 'index.html'` et `ssr = false`, comme le demande [le guide Tauri](https://v2.tauri.app/start/frontend/sveltekit/).
 - Identifiant `fr.letatmedoit`. `~/Library/Application Support/fr.letatmedoit/` ne garde que les réglages de cet appareil et les fichiers de rappels. Les reçus vivent dans le dossier choisi par la personne.
 - Permissions au plus juste : lecture et écriture dans ce dossier et dans ceux que la personne choisit avec le sélecteur du Mac. Le greffon `persisted-scope` garde cet accès après un redémarrage. `requireLiteralLeadingDot` est à `false` pour que l'accès comprenne le dossier caché `.letatmedoit/`.
-- Un lien vers une source officielle s'ouvre dans le navigateur (greffon `opener`, limité à `impots.gouv.fr`), jamais dans la fenêtre de l'appli. Le même greffon montre un reçu dans le Finder et ouvre un fichier de rappels dans Calendrier, seulement dans le dossier de données.
+- Un lien vers une source officielle s'ouvre dans le navigateur (greffon `opener`, limité à `impots.gouv.fr`, à la réponse de Services Publics+ et au code source), jamais dans la fenêtre de l'appli. Le même greffon montre un reçu dans le Finder et ouvre un fichier de rappels dans Calendrier, seulement dans le dossier de données.
 - CSP stricte, aucune requête réseau. `'wasm-unsafe-eval'` sert seulement à compiler le WebAssembly de Tesseract.js.
 - macOS 14 au minimum. L'appli utilise la version « legacy » de pdf.js, qui embarque les fonctions récentes de JavaScript : elle n'a pas besoin du tout dernier Safari.
 
@@ -59,12 +59,13 @@ docs/                     cadrage, architecture, règles fiscales
 - Un fichier déjà présent dans le dossier n'est jamais remplacé : le reçu prend le nom suivant, « scan (2).pdf ».
 - Changer de dossier copie tout, relit chaque copie, puis seulement retire l'ancien. Ce qui n'a pas pu être relu reste où il était, et l'appli le dit. Les reçus d'avant ce choix, dans le dossier de données, suivent le même chemin.
 - Un dossier introuvable (disque débranché, dossier renommé) est signalé, jamais recréé vide : `format.json` est vérifié avant chaque accès. L'appli regarde aussi au lancement, au retour sur sa fenêtre et à chaque changement d'écran, et propose d'en choisir un nouveau.
+- La lecture des fichiers déposés appartient à la fenêtre (`reading.svelte.ts`) : elle continue d'un écran à l'autre, un fichier à la fois, et attend qu'un dossier soit choisi.
 - Une interface `ReceiptStore` avec deux versions : fichiers via Tauri, et mémoire pour les tests.
 - Écriture dans un fichier temporaire, puis renommage : une coupure ne doit rien abîmer.
 - Un fichier illisible est signalé et laissé en place, jamais effacé ni ignoré en silence.
 - `schemaVersion` dès le premier jour. Une nouvelle version sait lire les anciennes.
 - L'export écrit, dans un dossier choisi avec le sélecteur du Mac (greffon `dialog`) : les fichiers par année, `dons.csv` pour un tableur et `dons.json` pour la reprise. La reprise ignore un reçu déjà là, par son identifiant ou comme doublon probable, et ne lit rien hors du dossier choisi.
-- Un reçu enregistré se corrige sur place, dans l'écran qui sert à vérifier les brouillons. Supprimé, il attend dans la corbeille, visible dans les réglages. Récupéré depuis là, il redevient un brouillon à vérifier. Rien ne vide la corbeille.
+- Un reçu enregistré se corrige sur place, avec le formulaire qui sert à vérifier les brouillons. Supprimé, il attend dans la corbeille, visible dans les réglages. Récupéré depuis là, il redevient un brouillon à vérifier. Rien ne vide la corbeille.
 - Une année déclarée garde ce qui a été déclaré : une mise à jour des règles ne le réécrit pas, l'écart est montré.
 - Ces fichiers ne sont pas chiffrés par l'appli, et elle le dit : qui a accès à ta session peut les lire.
 
