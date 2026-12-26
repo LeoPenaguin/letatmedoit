@@ -1,7 +1,17 @@
 import type { Receipt } from '@letatmedoit/core/receipts/receipt.ts'
 import { summarizeYears } from '@letatmedoit/core/tax/years.ts'
 import { describe, expect, test } from 'vitest'
-import { detailsOf, donationsOf, initialsOf, nextStepOf, sharesOf, todosOf, totalsOf, yearState } from './overview.ts'
+import {
+  detailsOf,
+  donationsOf,
+  estimateOf,
+  initialsOf,
+  nextStepOf,
+  sharesOf,
+  todosOf,
+  totalsOf,
+  yearState,
+} from './overview.ts'
 
 const gift = (date: string, euros: number, kind: Receipt['kind'] = 'generalInterest'): Receipt => ({
   id: date,
@@ -64,6 +74,14 @@ test('says what is left to do for one donation', () => {
   expect(stepOn('2026-01-05')).toEqual(['Réclamer les dons 2023', "Jusqu'au 31 décembre 2026", true])
   expect(stepOn('2026-01-05', [2023])).toEqual(['Déclaré', "C'est terminé.", true])
   expect(stepOn('2027-01-01')).toEqual(['Trop tard', 'Le délai a pris fin le 31 décembre 2026.', false])
+})
+
+test('estimates a donation while its receipt is checked', () => {
+  const estimate = estimateOf({ ...gift('2026-12-20', 60), kind: 'personsInNeed' }, '2026-12-26')
+  expect(estimate).toMatchObject({ percent: 75, backCents: 4500 })
+  expect(estimate.text).toContain('Classé dans les dons 2026.')
+  expect(estimateOf(gift('2023-05-01', 60), '2027-01-01').backCents).toBeUndefined()
+  expect(estimateOf(gift('2019-05-01', 60), '2026-12-26').text).toContain('Pas encore calculé')
 })
 
 test('lists what is known of a donation, and says what is not sure', () => {

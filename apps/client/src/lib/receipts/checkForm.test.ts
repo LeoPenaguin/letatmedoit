@@ -1,7 +1,7 @@
 import { formatEuros } from '@letatmedoit/core/format/format.ts'
 import { expect, test } from 'vitest'
 import type { StoredReceipt } from '#lib/storage/receiptStore.ts'
-import { checkForm, toForm } from './checkForm.ts'
+import { checkForm, doubtsOf, hasQuestion, toForm } from './checkForm.ts'
 
 const draft: StoredReceipt = {
   id: 'd1',
@@ -66,10 +66,10 @@ test('says what is missing, field by field', () => {
     checkForm({ organization: ' ', amount: '0', date: '2026-02-31x', answer: '', european: false }, draft),
   ).toEqual({
     errors: {
-      organization: "Écris le nom de l'organisme.",
-      amount: 'Écris le montant du don, par exemple 50 ou 12,50.',
-      date: 'Choisis la date du don.',
-      answer: 'Choisis une réponse, même « Je ne sais pas ».',
+      organization: "Écrivez le nom de l'organisme.",
+      amount: 'Écrivez le montant du don, par exemple 50 ou 12,50.',
+      date: 'Choisissez la date du don.',
+      answer: 'Choisissez une réponse, même « Je ne sais pas ».',
     },
   })
   expect(checkForm({ ...toForm(draft), amount: 'beaucoup' }, draft)).toHaveProperty('errors.amount')
@@ -83,4 +83,15 @@ test('fills the message to the charity with what is known', async () => {
   expect(charityMessage({ ...toForm(draft), amount: '', date: '' }, { id: 'x', fields: {} })).toContain(
     'un don de [montant] le [date].',
   )
+})
+
+test('says what the reading left open, until the person answers', () => {
+  const scan: StoredReceipt = { ...draft, originalExtension: 'pdf' }
+  expect(doubtsOf(toForm(scan), scan)).toEqual({ answer: 'Le reçu ne le dit pas, à confirmer' })
+  expect(doubtsOf({ ...toForm(scan), answer: 'generalInterest' }, scan)).toEqual({})
+  expect(Object.keys(doubtsOf({ ...toForm(scan), amount: '' }, scan))).toEqual(['amount', 'answer'])
+  expect(doubtsOf(toForm({ id: 'd2', fields: {} }), { id: 'd2', fields: {} })).toEqual({})
+  expect(hasQuestion(scan)).toBe(true)
+  expect(hasQuestion({ ...scan, fields: { ...scan.fields, kindToConfirm: false } })).toBe(false)
+  expect(hasQuestion({ id: 'd2', fields: {} })).toBe(true)
 })
