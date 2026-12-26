@@ -27,11 +27,13 @@ export type Ceiling = { boxes: string[]; amountCents: number; source: Source }
 
 export type Dated = { date: string; source: Source } // YYYY-MM-DD
 
-// What to do, in plain French and with the words of the tax site, one step per line.
+// One thing to do, in plain French and with the words of the tax site. needs: what the app gives beside it.
+export type Step = { text: string; needs?: 'site' | 'message' | 'receipts' }
+
 export type Guide = {
-  declare: string[]
-  correctOnline: string[]
-  claim: string[]
+  declare: Step[]
+  correctOnline: Step[]
+  claim: Step[]
   proofs: string // what to keep or show, and how long
   source: Source
 }

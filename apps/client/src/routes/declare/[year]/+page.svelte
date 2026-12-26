@@ -1,216 +1,138 @@
 <script lang="ts">
-  import * as Accordion from '@letatmedoit/ui/components/ui/accordion/index.ts'
+  import Icon from '@letatmedoit/ui/components/icon/Icon.svelte'
   import { Button } from '@letatmedoit/ui/components/ui/button/index.ts'
-  import * as Item from '@letatmedoit/ui/components/ui/item/index.ts'
-  import { formatDate, formatEuros } from '@letatmedoit/core/format/format.ts'
-  import { declarationGap } from '@letatmedoit/core/tax/declaration.ts'
-  import { toast } from 'svelte-sonner'
+  import { formatDate, formatEuros, formatShortEuros, today } from '@letatmedoit/core/format/format.ts'
   import { resolve } from '$app/paths'
   import { page } from '$app/state'
+  import BoxCard from '#lib/components/BoxCard.svelte'
+  import Declared from '#lib/components/Declared.svelte'
   import DeclaredActions from '#lib/components/DeclaredActions.svelte'
+  import ExternalLink from '#lib/components/ExternalLink.svelte'
   import RemindButton from '#lib/components/RemindButton.svelte'
-  import { isTauri } from '@tauri-apps/api/core'
+  import Steps from '#lib/components/Steps.svelte'
   import { donations, refresh } from '#lib/donations.svelte.ts'
-  import { openLink, revealInFinder } from '#lib/platform/openLink.ts'
-  import { claimMessage } from '#lib/receipts/claimMessage.ts'
-  import { boxesToFill, provisionalSources, toCopy } from '#lib/receipts/boxes.ts'
+  import { boxesToFill, provisionalSources } from '#lib/receipts/boxes.ts'
+  import { todosOf } from '#lib/receipts/overview.ts'
   import { yearText } from '#lib/receipts/yearText.ts'
-  import { home } from '#lib/storage/home.svelte.ts'
 
-  const { loaded, failure, originals } = $derived(donations)
-  const year = $derived(donations.years.find(({ taxYear }) => taxYear === Number(page.params.year)))
-  const declaration = $derived(donations.declarations.get(Number(page.params.year)))
+  const wanted = $derived(String(page.params.year))
+  const year = $derived(donations.years.find(({ taxYear }) => String(taxYear) === wanted))
+  const declaration = $derived(donations.declarations.get(Number(wanted)))
+  const todo = $derived(year && todosOf([year], today())[0])
+  const title = $derived(todo?.title ?? `Dons ${wanted}`)
+  const claiming = $derived(year?.status === 'claimable' && year.result !== undefined)
 
-  const title = $derived(`Déclarer mes dons ${String(page.params.year)}`)
+  const about = $derived.by(() => {
+    if (!year) return ''
+    if (declaration) return `Déclaré le ${formatDate(declaration.declaredOn)}.`
+    if (todo?.ready) return todo.when
+    if (!todo) return yearText(year).long
+    const given = year.receipts.reduce((total, { amountCents }) => total + amountCents, 0)
+    const count = year.receipts.length
+    return `${String(count)} don${count > 1 ? 's' : ''}, ${formatShortEuros(given)} donnés`
+  })
   // The way depends on the date: reopen the declaration, correct it online over the summer, or claim.
   const steps = $derived.by(() => {
-    if (!year?.rules) return []
-    if (year.status === 'claimable') return year.rules.guide.claim
+    if (!year?.rules || !todo || !year.result?.boxes.length) return []
+    if (claiming) return year.rules.guide.claim
     return year.status === 'correctOnline' ? year.rules.guide.correctOnline : year.rules.guide.declare
   })
-  const claiming = $derived(!declaration && year?.status === 'claimable' && year.result !== undefined)
-  const message = $derived(year && claiming ? claimMessage(year) : '')
-  const boxes = $derived(year ? boxesToFill(year) : [])
-  const gap = $derived(year && declaration ? declarationGap(declaration, year) : [])
-  const provisional = $derived(year ? provisionalSources(year) : [])
-
-  async function copyMessage() {
-    try {
-      await navigator.clipboard.writeText(message)
-      toast('Message copié.')
-    } catch {
-      toast("Je n'ai pas pu copier. Sélectionne le message et copie-le à la main.")
-    }
-  }
-
-  async function reveal(path: string) {
-    try {
-      await revealInFinder(home.folder, path)
-    } catch (error) {
-      toast(`Je n'ai pas pu montrer le fichier : ${String(error)}`)
-    }
-  }
-
-  async function copy(box: string, amountCents: number) {
-    try {
-      await navigator.clipboard.writeText(toCopy(amountCents))
-      toast(`${toCopy(amountCents)} copié pour la case ${box}.`)
-    } catch {
-      toast("Je n'ai pas pu copier. Recopie le montant à la main.")
-    }
-  }
+  const boxes = $derived(year && todo && !claiming ? boxesToFill(year) : [])
+  // Several rules can rest on the same page of the official site: it is said once.
+  const provisional = $derived([
+    ...new Set(
+      (year && todo ? provisionalSources(year) : []).map(
+        ({ note, checkedOn }) => `Règles provisoires, relues le ${formatDate(checkedOn)}. ${note ?? ''}`,
+      ),
+    ),
+  ])
+  const uncomputed = $derived(year?.result?.uncomputed.length ?? 0)
 </script>
 
 <svelte:head>
   <title>{title}</title>
 </svelte:head>
 
-<div class="flex flex-col gap-6">
-  <h1 class="text-[32px] font-semibold">{title}</h1>
-  {#if failure}
-    <p class="text-destructive" role="alert">{failure}</p>
-  {:else if loaded && !year}
-    <p>Aucun don cette année-là. <a class="underline" href={resolve('/')}>Retour à la vue d'ensemble</a></p>
-  {:else if year}
-    <p>{yearText(year).long}</p>
-    {#each provisional as source (source)}
-      <p role="note" class="bg-card rounded-lg p-4">
-        {`Ces règles sont provisoires, vérifiées le ${formatDate(source.checkedOn)}.${source.note ? ` ${source.note}` : ''} Je mettrai l'appli à jour dès que la source officielle paraîtra.`}
-      </p>
-    {/each}
+<header data-tauri-drag-region class="flex h-13 shrink-0 items-center justify-end pr-4">
+  <Button variant="ghost" size="icon-sm" href={resolve('/')} aria-label="Fermer" title="Fermer">
+    <Icon name="close-circle-bold" class="text-primary size-5.25" />
+  </Button>
+</header>
 
-    {#if declaration}
-      <section class="flex flex-col gap-3" aria-labelledby="declared">
-        <h2 id="declared" class="text-[21px] font-semibold">
-          {`Ce que tu as déclaré le ${formatDate(declaration.declaredOn)}`}
-        </h2>
-        <ul class="flex flex-col gap-1">
-          {#each declaration.boxes as { box, amountCents } (box)}
-            <li>{`Case ${box} : ${formatEuros(amountCents)}`}</li>
-          {/each}
-        </ul>
-        {#if gap.length > 0}
-          <div role="note" class="bg-card flex flex-col gap-2 rounded-lg p-4">
-            <p class="font-medium">Le calcul a changé depuis ta déclaration.</p>
-            <ul>
-              {#each gap as { box, declaredCents, nowCents } (box)}
-                <li>
-                  {`Case ${box} : tu as déclaré ${formatEuros(declaredCents)}, le bon montant est ${formatEuros(nowCents)}.`}
-                </li>
-              {/each}
-            </ul>
-            <p>Pour corriger, choisis « Finalement, pas encore déclaré » : je te redonne les étapes.</p>
-          </div>
-        {/if}
-      </section>
-    {/if}
-
-    {#if !declaration && steps.length > 0}
-      <section class="flex flex-col gap-3" aria-labelledby="steps">
-        <h2 id="steps" class="text-[21px] font-semibold">Les étapes</h2>
-        <ol class="flex list-decimal flex-col gap-2 pl-6">
-          {#each steps as step (step)}
-            <li>{step}</li>
-          {/each}
-        </ol>
-      </section>
-    {/if}
-
-    {#if !declaration && boxes.length > 0}
-      <section class="flex flex-col gap-3" aria-labelledby="boxes">
-        <h2 id="boxes" class="text-[21px] font-semibold">Écris ce montant dans cette case</h2>
-        <Item.Group>
-          {#each boxes as { box, amountCents, schemes } (box)}
-            <Item.Root variant="outline" role="listitem">
-              <Item.Content>
-                <Item.Title>{`Case ${box} : ${formatEuros(amountCents)}`}</Item.Title>
-                <Accordion.Root type="single">
-                  <Accordion.Item value="why">
-                    <Accordion.Trigger>Pourquoi ?</Accordion.Trigger>
-                    <Accordion.Content class="flex flex-col gap-2">
-                      {#each schemes as scheme (scheme)}
-                        <p>{scheme.explanation}</p>
-                        <div>
-                          <Button variant="link" class="px-0" onclick={() => void openLink(scheme.source.url)}>
-                            Lire la source officielle
-                          </Button>
-                        </div>
-                      {/each}
-                    </Accordion.Content>
-                  </Accordion.Item>
-                </Accordion.Root>
-              </Item.Content>
-              <Item.Actions>
-                <Button
-                  variant="outline"
-                  aria-label={`Copier le montant de la case ${box}`}
-                  onclick={() => copy(box, amountCents)}
-                >
-                  Copier
-                </Button>
-              </Item.Actions>
-            </Item.Root>
-          {/each}
-        </Item.Group>
-      </section>
-    {/if}
-
-    {#if claiming && year}
-      <section class="flex flex-col gap-3" aria-labelledby="message">
-        <h2 id="message" class="text-[21px] font-semibold">Le message à envoyer</h2>
-        <pre class="bg-card rounded-lg p-4 font-sans whitespace-pre-wrap">{message}</pre>
-        <div>
-          <Button size="lg" onclick={copyMessage}>Copier le message</Button>
-        </div>
-      </section>
-      <section class="flex flex-col gap-3" aria-labelledby="attach">
-        <h2 id="attach" class="text-[21px] font-semibold">Les reçus à joindre</h2>
-        <Item.Group>
-          {#each year.receipts as receipt (receipt.id)}
-            <Item.Root variant="outline" role="listitem">
-              <Item.Content>
-                <Item.Title>{receipt.organization}</Item.Title>
-                <Item.Description>
-                  {`${formatDate(receipt.date)}, ${formatEuros(receipt.amountCents)}${originals.has(receipt.id) ? '' : ', saisi à la main : joins le reçu papier scanné'}`}
-                </Item.Description>
-              </Item.Content>
-              {#if isTauri() && originals.get(receipt.id)}
-                <Item.Actions>
-                  <Button
-                    variant="outline"
-                    aria-label={`Montrer le reçu ${receipt.organization} dans le Finder`}
-                    onclick={() => reveal(originals.get(receipt.id) ?? '')}
-                  >
-                    Montrer dans le Finder
-                  </Button>
-                </Item.Actions>
-              {/if}
-            </Item.Root>
-          {/each}
-        </Item.Group>
-      </section>
-    {/if}
-
-    {#if year.result && year.result.uncomputed.length > 0}
-      <p role="note">
-        {`Je ne sais pas encore compter ${String(year.result.uncomputed.length)} don${year.result.uncomputed.length > 1 ? 's' : ''} de cette année : aucune règle ne couvre leur type à leur date. Leurs reçus sont gardés.`}
-      </p>
-    {/if}
-
-    <div class="flex flex-wrap gap-3">
-      <DeclaredActions {year} {declaration} onchange={refresh} />
-      <RemindButton years={[year]} name={`dons-${String(year.taxYear)}`} label="Me rappeler la date" />
+<div class="@container flex flex-col gap-6 px-7 pt-2 pb-6 max-sm:px-4">
+  <section class="bg-panel flex flex-wrap items-center justify-between gap-x-5 gap-y-2 rounded-lg px-6.5 py-5">
+    <div class="min-w-50 flex-1">
+      <h1 class="text-[21px] leading-tight font-semibold">{title}</h1>
+      {#if year}
+        <p class="mt-1">{about}</p>
+      {/if}
     </div>
+    {#if year?.result && year.status !== 'tooLate'}
+      <p class="font-display text-[39px] leading-tight">
+        {formatEuros(declaration?.reductionCents ?? year.result.reductionCents)}
+      </p>
+    {/if}
+  </section>
 
-    {#if year.rules}
-      <section class="flex flex-col gap-3" aria-labelledby="proofs">
-        <h2 id="proofs" class="text-[21px] font-semibold">Ce qu'il faut garder</h2>
-        <p>{year.rules.guide.proofs}</p>
-        <div>
-          <Button variant="link" class="px-0" onclick={() => year.rules && void openLink(year.rules.guide.source.url)}>
-            Lire la source officielle
-          </Button>
+  {#if donations.failure}
+    <p class="text-destructive" role="alert">{donations.failure}</p>
+  {:else if donations.loaded && !year}
+    <p>Aucun don cette année-là.</p>
+  {:else if year}
+    {#if todo && (!todo.ready || provisional.length > 0)}
+      <div
+        role="note"
+        class="bg-attention-back text-attention flex flex-wrap items-center gap-x-3.5 gap-y-2.5 rounded-lg px-4.5 py-3.5"
+      >
+        <Icon name="clock-circle-bold-duotone" class="size-5.25" />
+        <div class="min-w-50 flex-1">
+          <p>
+            {todo.ready ? '' : `La déclaration ouvre ${todo.when.replace('Au', 'au')}. `}{provisional.length > 0
+              ? 'Les cases peuvent encore changer.'
+              : ''}
+          </p>
+          {#each provisional as text (text)}
+            <p class="text-xs">{text}</p>
+          {/each}
         </div>
+        <RemindButton years={[year]} name={`dons-${wanted}`} label="Me rappeler la date" />
+      </div>
+    {/if}
+    {#if declaration}
+      <Declared {declaration} {year} />
+    {/if}
+    {#if boxes.length > 0}
+      <div class="grid items-start gap-3.5 @xl:grid-cols-2">
+        {#each boxes as box (box.box)}<BoxCard {...box} />{/each}
+      </div>
+    {/if}
+    {#if uncomputed > 0}
+      <p role="note">
+        {`${String(uncomputed)} don${uncomputed > 1 ? 's' : ''} de cette année pas encore compté${uncomputed > 1 ? 's' : ''} : aucune règle ne couvre ${uncomputed > 1 ? 'leur type à leur date' : 'son type à sa date'}. ${uncomputed > 1 ? 'Leurs reçus sont gardés' : 'Son reçu est gardé'}.`}
+      </p>
+    {/if}
+    {#if steps.length > 0}
+      <section aria-labelledby="steps">
+        <h2 id="steps" class={claiming ? 'sr-only' : 'mb-2.5 font-semibold'}>
+          {todo?.ready ? 'Les étapes' : 'Le moment venu'}
+        </h2>
+        <Steps {steps} {year} />
+      </section>
+    {/if}
+    <div class="flex flex-wrap items-center gap-x-3.5 gap-y-2.5 empty:hidden">
+      <DeclaredActions {year} {declaration} onchange={refresh} />
+      {#if claiming}
+        <p class="text-muted-foreground text-xs">Gardez aussi vos reçus, les impôts peuvent les demander.</p>
+      {/if}
+      {#if todo?.ready && provisional.length === 0}
+        <RemindButton years={[year]} name={`dons-${wanted}`} label="Me rappeler la date" />
+      {/if}
+    </div>
+    {#if year.rules && todo && !claiming}
+      <section aria-labelledby="proofs" class="flex flex-col items-start gap-2.5">
+        <h2 id="proofs" class="font-semibold">Ce qu'il faut garder</h2>
+        <p>{year.rules.guide.proofs}</p>
+        <ExternalLink url={year.rules.guide.source.url} label="Lire la source officielle" />
       </section>
     {/if}
   {/if}

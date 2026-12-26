@@ -7,7 +7,7 @@ const SCREENS = [
   { path: '/check', title: 'À vérifier' },
   { path: '/donations/unknown/edit', title: 'Don introuvable' },
   { path: '/check/unknown', title: 'Reçu introuvable' },
-  { path: '/declare/2025', title: 'Déclarer mes dons 2025' },
+  { path: '/declare/2025', title: 'Dons 2025' },
   { path: '/settings', title: 'Réglages' },
 ]
 

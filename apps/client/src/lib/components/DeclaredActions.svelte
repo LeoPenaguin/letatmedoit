@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '@letatmedoit/ui/components/icon/Icon.svelte'
   import { Button } from '@letatmedoit/ui/components/ui/button/index.ts'
   import { today } from '@letatmedoit/core/format/format.ts'
   import { type Declaration, declarationOf } from '@letatmedoit/core/tax/declaration.ts'
@@ -27,7 +28,7 @@
     void change(
       async () => declarationStore.save(declared),
       async () => declarationStore.remove(year.taxYear),
-      `Dons ${String(year.taxYear)} déclarés. Je garde ce que tu as déclaré.`,
+      `Dons ${String(year.taxYear)} déclarés. Ce que vous avez déclaré est gardé.`,
     )
   }
 
@@ -41,7 +42,11 @@
 </script>
 
 {#if declaration}
-  <Button size="lg" variant="outline" onclick={() => undeclare(declaration)}>Finalement, pas encore déclaré</Button>
+  <Button size="control" variant="outline" onclick={() => undeclare(declaration)}>
+    Finalement, pas encore déclaré
+  </Button>
 {:else if year.result && CAN_DECLARE.has(year.status)}
-  <Button size="lg" variant="outline" onclick={declare}>J'ai déclaré ces dons</Button>
+  <Button size="control" onclick={declare}>
+    <Icon name="check-circle-bold" />{year.status === 'claimable' ? "C'est envoyé" : "J'ai déclaré ces dons"}
+  </Button>
 {/if}
