@@ -26,12 +26,6 @@ type Exported = Receipt & { file?: string } // file: the original, relative to t
 // A cell that starts like a formula is read as text by a spreadsheet, never run.
 export const neutralize = (cell: string) => (/^[=+\-@\t\r]/u.test(cell) ? `'${cell}` : cell)
 const csvCell = (cell: string) => `"${neutralize(cell).replaceAll('"', '""')}"`
-const fileName = (text: string) => text.replaceAll(/[/\\:*?"<>|]/gu, '-').trim()
-
-// « 2025/2025-03-12 Croix-Rouge aaaaaaaa.pdf »: sorted by year, readable, and never the same for two receipts.
-export const copyName = (receipt: Receipt, extension: string) =>
-  `${receipt.date.slice(0, 4)}/${receipt.date} ${fileName(receipt.organization)} ${receipt.id.slice(0, 8)}.${extension}`
-
 function table(rows: Exported[]) {
   const header = [
     'Année',
@@ -69,8 +63,8 @@ export async function exportReceipts(store: ReceiptStore, target: Disk) {
     if (!receipt) continue
     const original = await store.original('receipts', stored)
     const row: Exported = { ...receipt }
-    if (original && stored.originalExtension) {
-      row.file = copyName(receipt, stored.originalExtension)
+    if (original && stored.file) {
+      row.file = stored.file // the same name as in the person's folder
       await target.write(row.file, original)
     }
     rows.push(row)
@@ -131,7 +125,7 @@ export async function importReceipts(source: Disk, store: ReceiptStore) {
       {
         id,
         fields,
-        ...(extension ? { originalExtension: extension } : {}),
+        ...(extension ? { originalExtension: extension, originalName: file?.split('/').at(-1) ?? '' } : {}),
       },
       original,
     )
@@ -139,20 +133,4 @@ export async function importReceipts(source: Disk, store: ReceiptStore) {
     added++
   }
   return { added, skipped }
-}
-
-// The visible copy: each kept receipt's file in the picked folder. A copy already there is never written again.
-export async function copyReceipts(store: ReceiptStore, target: Disk, ids?: string[]) {
-  let copied = 0
-  for (const stored of (await store.list('receipts')).receipts) {
-    const receipt = toReceipt(stored)
-    if (!receipt || !stored.originalExtension || (ids && !ids.includes(stored.id))) continue
-    const path = copyName(receipt, stored.originalExtension)
-    const original = await store.original('receipts', stored)
-    // ponytail: reads the copy to see if it is there; a Disk.exists if folders grow large.
-    if (!original || (await target.read(path))) continue
-    await target.write(path, original)
-    copied++
-  }
-  return copied
 }

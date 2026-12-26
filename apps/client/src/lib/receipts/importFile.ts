@@ -32,6 +32,7 @@ export async function importFile(file: File, store: ReceiptStore): Promise<Impor
     id: crypto.randomUUID(),
     fields,
     originalExtension: format.extension,
+    originalName: file.name,
     reading,
   }))
   try {

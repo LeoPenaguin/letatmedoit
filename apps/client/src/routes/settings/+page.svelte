@@ -7,20 +7,17 @@
   import { RULES } from '@letatmedoit/core/tax/rules/index.ts'
   import { getVersion } from '@tauri-apps/api/app'
   import { isTauri } from '@tauri-apps/api/core'
-  import { appDataDir } from '@tauri-apps/api/path'
   import { setMode, userPrefersMode } from 'mode-watcher'
   import { toast } from 'svelte-sonner'
   import type { YearSummary } from '@letatmedoit/core/tax/years.ts'
   import RemindButton from '#lib/components/RemindButton.svelte'
   import Trash from '#lib/components/Trash.svelte'
-  import { openLink, revealDataFolder } from '#lib/platform/openLink.ts'
+  import { openLink, revealFolder } from '#lib/platform/openLink.ts'
   import { loadDonations } from '#lib/receipts/load.ts'
   import { exportReceipts, importReceipts } from '#lib/receipts/transfer.ts'
-  import { pickedDisk } from '#lib/platform/files.ts'
-  import { copyIfOn } from '#lib/receipts/visibleCopy.ts'
-  import { receiptStore, settingsStore } from '#lib/storage/index.ts'
-  import { Checkbox } from '@letatmedoit/ui/components/ui/checkbox/index.ts'
-  import { open as pickFolder } from '@tauri-apps/plugin-dialog'
+  import { pickedDisk, pickFolder } from '#lib/platform/files.ts'
+  import { chooseHome, home } from '#lib/storage/home.svelte.ts'
+  import { receiptStore } from '#lib/storage/index.ts'
   import { join } from '@tauri-apps/api/path'
   import { rulesState } from '#lib/receipts/boxes.ts'
 
@@ -31,7 +28,6 @@
     { value: 'dark', label: 'Sombre' },
   ] as const
 
-  let folder = $state('')
   let years: YearSummary[] = $state([])
 
   $effect(() => {
@@ -43,7 +39,6 @@
 
   $effect(() => {
     if (!isTauri()) return
-    void appDataDir().then((path) => (folder = path))
     void getVersion().then((value) => (version = value))
   })
 
@@ -62,43 +57,9 @@
     }
   }
 
-  let copyFolder = $state('')
-  $effect(() => {
-    settingsStore
-      .get()
-      .then((settings) => (copyFolder = settings.copyFolder ?? ''))
-      .catch((error: unknown) => toast(`Tes réglages n'ont pas pu être lus : ${String(error)}`))
-  })
-
-  // On: pick the folder, then copy every receipt already kept. Off: the copies stay where they are.
-  async function toggleCopy(on: boolean) {
-    try {
-      if (!on) {
-        await settingsStore.set({})
-        copyFolder = ''
-        toast('Copie arrêtée. Les fichiers déjà copiés restent dans ton dossier.')
-        return
-      }
-      const chosen = await picked('Où copier tes reçus ?')
-      if (!chosen) return
-      await settingsStore.set({ copyFolder: chosen })
-      copyFolder = chosen
-      await copyIfOn()
-      toast('Copie activée. Chaque reçu enregistré y sera copié, rangé par année.')
-    } catch (error) {
-      toast(`Ce n'est pas enregistré : ${String(error)}`)
-    }
-  }
-
-  // The dialog gives the app access to the picked chosen, and to nothing else.
-  async function picked(title: string) {
-    const chosen = await pickFolder({ directory: true, recursive: true, title })
-    return typeof chosen === 'string' ? chosen : undefined
-  }
-
   async function exportAll() {
     try {
-      const chosen = await picked('Où ranger ton export ?')
+      const chosen = await pickFolder('Où ranger ton export ?')
       if (!chosen) return
       const name = `Export L'État me doit ${today()}`
       const count = await exportReceipts(receiptStore, pickedDisk(await join(chosen, name)))
@@ -110,10 +71,10 @@
 
   async function importAll() {
     try {
-      const chosen = await picked('Choisis le dossier de ton export')
+      if (home.status !== 'ready' && !(await chooseHome())) return
+      const chosen = await pickFolder('Choisis le dossier de ton export')
       if (!chosen) return
       const { added, skipped } = await importReceipts(pickedDisk(chosen), receiptStore)
-      await copyIfOn()
       toast(
         `${String(added)} reçu${added > 1 ? 's' : ''} repris${skipped > 0 ? `, ${String(skipped)} déjà là ou illisible${skipped > 1 ? 's' : ''}` : ''}.`,
       )
@@ -140,28 +101,32 @@
 
   <section class="flex flex-col gap-3" aria-labelledby="where">
     <h2 id="where" class="text-[21px] font-semibold">Où sont tes reçus</h2>
-    <p>
-      Sur ce Mac, dans de simples fichiers. Ils ne sont pas chiffrés : qui utilise ta session peut les lire. Rien n'est
-      envoyé ailleurs.
-    </p>
-    {#if isTauri()}
-      <Field.Field orientation="horizontal">
-        <Checkbox id="copy" checked={copyFolder !== ''} onCheckedChange={(on: boolean) => void toggleCopy(on)} />
-        <Field.Content>
-          <Field.Label for="copy">Garder aussi une copie dans un dossier que je choisis</Field.Label>
-          <Field.Description>
-            {copyFolder
-              ? `Dans ${copyFolder}, rangés par année. Supprimer un reçu dans l'appli n'efface pas sa copie.`
-              : 'Pour retrouver tes reçus dans le Finder, rangés par année.'}
-          </Field.Description>
-        </Field.Content>
-      </Field.Field>
+    {#if home.folder && isTauri()}
+      <p class="break-words">{`Dans « ${home.folder} », rangés par année.`}</p>
+      <p>
+        Ce sont de simples fichiers, pas chiffrés par l'appli : qui a accès à ce dossier peut les lire. L'appli n'envoie
+        rien. Si le dossier est synchronisé, par iCloud Drive ou Dropbox par exemple, ce service reçoit tes fichiers.
+      </p>
+    {:else}
+      <p>Tu choisiras le dossier au moment d'ajouter ton premier reçu.</p>
     {/if}
-    {#if folder}
-      <p class="text-muted-foreground break-all">{folder}</p>
-      <div>
-        <Button size="lg" variant="outline" onclick={() => open(revealDataFolder)}>Ouvrir le dossier</Button>
+    {#if isTauri()}
+      <div class="flex flex-wrap gap-3">
+        {#if home.folder}
+          <Button size="lg" variant="outline" onclick={() => open(async () => revealFolder(home.folder))}>
+            Ouvrir le dossier
+          </Button>
+        {/if}
+        <Button size="lg" variant="outline" disabled={home.moving} onclick={() => chooseHome()}>
+          {home.folder ? 'Changer de dossier' : 'Choisir un dossier'}
+        </Button>
       </div>
+      <div aria-live="polite">
+        {#if home.moving}<p>Je range tes reçus…</p>{/if}
+      </div>
+      {#if home.failure}
+        <p class="text-destructive break-words" role="alert">{home.failure}</p>
+      {/if}
     {/if}
   </section>
 

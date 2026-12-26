@@ -15,6 +15,7 @@
   import { boxesToFill, provisionalSources, toCopy } from '#lib/receipts/boxes.ts'
   import { loadDonations } from '#lib/receipts/load.ts'
   import { yearText } from '#lib/receipts/yearText.ts'
+  import { home } from '#lib/storage/home.svelte.ts'
 
   let year: YearSummary | undefined = $state()
   let declaration: Declaration | undefined = $state()
@@ -64,7 +65,7 @@
 
   async function reveal(path: string) {
     try {
-      await revealInFinder(path)
+      await revealInFinder(home.folder, path)
     } catch (error) {
       toast(`Je n'ai pas pu montrer le fichier : ${String(error)}`)
     }
