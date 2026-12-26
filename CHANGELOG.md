@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.5.0](https://github.com/LeoPenaguin/letatmedoit/compare/v0.4.0...v0.5.0) (2026-12-26)
+
+
+### Features
+
+* **client:** check the receipts beside the queue, and welcome the first launch ([#126](https://github.com/LeoPenaguin/letatmedoit/issues/126)) ([3d1dbdb](https://github.com/LeoPenaguin/letatmedoit/commit/3d1dbdbd8d5637a544d9099edaed557e3e6bdc45)), refs [#125](https://github.com/LeoPenaguin/letatmedoit/issues/125)
+* **client:** claim and declare step by step ([#129](https://github.com/LeoPenaguin/letatmedoit/issues/129)) ([bc874fa](https://github.com/LeoPenaguin/letatmedoit/commit/bc874fa71ea9cd5e3acda6d14896fd7ec203864c)), refs [#128](https://github.com/LeoPenaguin/letatmedoit/issues/128)
+* **client:** give the app its lemon and mint theme ([#119](https://github.com/LeoPenaguin/letatmedoit/issues/119)) ([b88a4b5](https://github.com/LeoPenaguin/letatmedoit/commit/b88a4b5989e26ede43e3ef5c7530b01ec46ee33f)), refs [#117](https://github.com/LeoPenaguin/letatmedoit/issues/117)
+* **client:** keep the receipts in a folder the person picks ([#116](https://github.com/LeoPenaguin/letatmedoit/issues/116)) ([39c9a97](https://github.com/LeoPenaguin/letatmedoit/commit/39c9a97f0020fcd585624da04bb8822ba7540ad4))
+* **client:** let people resize the menu and the list ([#139](https://github.com/LeoPenaguin/letatmedoit/issues/139)) ([447df4b](https://github.com/LeoPenaguin/letatmedoit/commit/447df4b83535543585c353c14b3bfdbda47842f2)), refs [#138](https://github.com/LeoPenaguin/letatmedoit/issues/138)
+* **client:** open a donation beside the list ([#124](https://github.com/LeoPenaguin/letatmedoit/issues/124)) ([f76ace9](https://github.com/LeoPenaguin/letatmedoit/commit/f76ace980716979787c1d566755053b21807c75f)), refs [#121](https://github.com/LeoPenaguin/letatmedoit/issues/121)
+* **client:** put the settings on one page ([#131](https://github.com/LeoPenaguin/letatmedoit/issues/131)) ([75bd537](https://github.com/LeoPenaguin/letatmedoit/commit/75bd537d7518b1ac073412e7cb15d9c3097a3e5c)), refs [#130](https://github.com/LeoPenaguin/letatmedoit/issues/130)
+* **client:** replace the icons with Solar, in two tones ([#123](https://github.com/LeoPenaguin/letatmedoit/issues/123)) ([b5431dd](https://github.com/LeoPenaguin/letatmedoit/commit/b5431dded70f11b265794e5c369f681fa7155866)), refs [#122](https://github.com/LeoPenaguin/letatmedoit/issues/122)
+* **client:** show the menu, the donations and an overview ([#120](https://github.com/LeoPenaguin/letatmedoit/issues/120)) ([d0e3a66](https://github.com/LeoPenaguin/letatmedoit/commit/d0e3a661d2c47114e5c5839f34a58b39c06f51ea)), refs [#118](https://github.com/LeoPenaguin/letatmedoit/issues/118)
+
+
+### Bug Fixes
+
+* **client:** address people formally in every text ([#133](https://github.com/LeoPenaguin/letatmedoit/issues/133)) ([51e9ae6](https://github.com/LeoPenaguin/letatmedoit/commit/51e9ae6bb58e64b92f2b47cf4765805dfd81398e)), refs [#132](https://github.com/LeoPenaguin/letatmedoit/issues/132)
+* **client:** cut long names in the donation list ([#140](https://github.com/LeoPenaguin/letatmedoit/issues/140)) ([14aabfe](https://github.com/LeoPenaguin/letatmedoit/commit/14aabfef48c6a42013170d11984f484387bab044)), refs [#137](https://github.com/LeoPenaguin/letatmedoit/issues/137)
+* **client:** keep the settings entry off the line below ([#136](https://github.com/LeoPenaguin/letatmedoit/issues/136)) ([4b8d709](https://github.com/LeoPenaguin/letatmedoit/commit/4b8d709eade2fea621c508b3740ecdb47f55b987)), refs [#135](https://github.com/LeoPenaguin/letatmedoit/issues/135)
+* **client:** make the chosen row stand out ([#142](https://github.com/LeoPenaguin/letatmedoit/issues/142)) ([3c02a3e](https://github.com/LeoPenaguin/letatmedoit/commit/3c02a3e451ebce7c0892390e56b60931e4a74d5d)), refs [#141](https://github.com/LeoPenaguin/letatmedoit/issues/141)
+
 ## [0.4.0](https://github.com/LeoPenaguin/letatmedoit/compare/v0.3.0...v0.4.0) (2026-12-26)
 
 
