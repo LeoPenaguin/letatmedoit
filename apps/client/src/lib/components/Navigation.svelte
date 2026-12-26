@@ -1,18 +1,17 @@
 <script lang="ts">
+  import Icon, { type IconName } from '@letatmedoit/ui/components/icon/Icon.svelte'
   import * as Sidebar from '@letatmedoit/ui/components/ui/sidebar/index.ts'
-  import InboxIcon from '@lucide/svelte/icons/inbox'
-  import LayoutDashboardIcon from '@lucide/svelte/icons/layout-dashboard'
-  import LockIcon from '@lucide/svelte/icons/lock'
-  import ReceiptTextIcon from '@lucide/svelte/icons/receipt-text'
-  import SettingsIcon from '@lucide/svelte/icons/settings'
-  import type { Component } from 'svelte'
   import { resolve } from '$app/paths'
   import { page } from '$app/state'
   import icon from '../../../src-tauri/icons/128x128.png'
   import { donations } from '#lib/donations.svelte.ts'
   import { type Path, SCREENS, SETTINGS } from '#lib/navigation.ts'
 
-  const ICONS = { '/': LayoutDashboardIcon, '/donations': ReceiptTextIcon, '/check': InboxIcon } as const
+  const ICONS = {
+    '/': 'widget-5-bold-duotone',
+    '/donations': 'bill-list-bold-duotone',
+    '/check': 'inbox-bold-duotone',
+  } as const
 
   const kept = $derived(donations.years.reduce((total, { receipts }) => total + receipts.length, 0))
   const counts = $derived<Partial<Record<Path, number>>>({ '/donations': kept, '/check': donations.drafts.length })
@@ -25,15 +24,15 @@
   }
 </script>
 
-{#snippet entry(path: Path, label: string, Icon: Component, count?: number)}
+{#snippet entry(path: Path, label: string, name: IconName, count?: number)}
   <Sidebar.MenuItem>
     <Sidebar.MenuButton
       isActive={isCurrent(path)}
-      class="gap-2.25 rounded-sm px-2.25 data-active:font-semibold [&_svg]:size-4.25"
+      class="gap-2.25 rounded-sm px-2.25 data-active:font-semibold [&_svg]:size-5"
     >
       {#snippet child({ props })}
         <a href={resolve(path)} aria-current={isCurrent(path) ? 'page' : undefined} {...props}>
-          <Icon strokeWidth={1.75} aria-hidden="true" />
+          <Icon {name} class="text-primary" />
           <span class="flex-1">{label}</span>
           {#if count}
             <span class="text-xs font-normal">{count}</span>
@@ -58,13 +57,13 @@
         {@render entry(path, label, ICONS[path], counts[path])}
       {/each}
       <li class="flex-1 max-sm:hidden"></li>
-      {@render entry(SETTINGS.path, SETTINGS.label, SettingsIcon)}
+      {@render entry(SETTINGS.path, SETTINGS.label, 'settings-bold-duotone')}
     </Sidebar.Menu>
   </Sidebar.Content>
   <Sidebar.Footer
     class="border-sidebar-border mx-2.5 flex-row gap-2.25 border-t px-2.25 pt-2.5 pb-3 text-xs max-sm:hidden"
   >
-    <LockIcon class="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+    <Icon name="lock-keyhole-minimalistic-bold-duotone" class="text-primary size-5" />
     L'appli n'envoie rien
   </Sidebar.Footer>
 </Sidebar.Root>
