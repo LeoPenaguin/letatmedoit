@@ -30,6 +30,7 @@ test('gives each box its amount, in whole euros, and the rule behind it', () => 
     ['7UD', 30_000],
     ['7UF', 17_000],
   ])
+  expect(boxes.map(({ receipts }) => receipts.map(({ id }) => id))).toEqual([['c'], ['b', 'a']])
   expect(boxes.every(({ schemes }) => schemes.length === 1)).toBe(true)
   expect(toCopy(17_000)).toBe('170')
 })
