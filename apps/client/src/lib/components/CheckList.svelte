@@ -45,9 +45,11 @@
           >
             <Icon name={iconOf(draft.originalExtension)} class="text-primary size-5.25" />
             <span class="flex min-w-0 flex-1 flex-col">
-              <span class="font-medium break-words">{draft.fields.organization ?? name}</span>
+              <span class="truncate font-medium" title={draft.fields.organization ?? name}>
+                {draft.fields.organization ?? name}
+              </span>
               {#if draft.fields.organization}
-                <span class="text-muted-foreground text-xs break-words">{name}</span>
+                <span class="text-muted-foreground truncate text-xs" title={name}>{name}</span>
               {/if}
             </span>
             {#if hasQuestion(draft)}
@@ -63,7 +65,7 @@
         <li class="mx-2 flex min-h-14.5 items-center gap-2.75 px-3 py-1.5 leading-[1.35]">
           <Icon name={iconOf(isPhoto ? 'image' : 'pdf')} class="text-primary size-5.25" />
           <span class="flex min-w-0 flex-1 flex-col">
-            <span class="font-medium break-words">{file.name}</span>
+            <span class="truncate font-medium" title={file.name}>{file.name}</span>
             <span class="text-muted-foreground text-xs">{isPhoto ? 'Photo' : 'PDF'}</span>
           </span>
           <StateBadge tone="reading" text={index === 0 ? 'Lecture' : 'En attente'} />
@@ -75,7 +77,7 @@
         <li class="mx-2 flex items-center gap-2.75 px-3 py-1.5 leading-[1.35]">
           <Icon name="danger-triangle-bold-duotone" class="text-attention size-5.25" />
           <span class="flex min-w-0 flex-1 flex-col">
-            <span class="font-medium break-words">{name}</span>
+            <span class="truncate font-medium" title={name}>{name}</span>
             <span class="text-attention text-xs break-words">{text}</span>
           </span>
           <Button
