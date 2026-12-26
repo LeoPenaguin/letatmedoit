@@ -1,9 +1,9 @@
 <script lang="ts">
+  import Icon from '@letatmedoit/ui/components/icon/Icon.svelte'
   import { Button } from '@letatmedoit/ui/components/ui/button/index.ts'
   import { formatEuros } from '@letatmedoit/core/format/format.ts'
   import { RULES } from '@letatmedoit/core/tax/rules/index.ts'
   import { isOwing } from '@letatmedoit/core/tax/years.ts'
-  import PlusIcon from '@lucide/svelte/icons/plus'
   import { resolve } from '$app/paths'
   import ShareBar from '#lib/components/ShareBar.svelte'
   import TodoList from '#lib/components/TodoList.svelte'
@@ -45,14 +45,14 @@
         <Button size="control" href={resolve('/check')}>Vérifier les reçus</Button>
       {:else}
         <p>Ajoutez vos reçus de dons pour le savoir.</p>
-        <Button size="control" href={resolve(ADD.path)}><PlusIcon />{ADD.label}</Button>
+        <Button size="control" href={resolve(ADD.path)}><Icon name="add-circle-bold" />{ADD.label}</Button>
       {/if}
     </div>
   </div>
 {:else}
   <header data-tauri-drag-region class="flex min-h-13 shrink-0 flex-wrap items-center gap-1.5 pr-4 pl-7 max-sm:pl-4">
     <h1 class="flex-1 text-[15px] font-semibold">Vue d'ensemble</h1>
-    <Button size="control" href={resolve(ADD.path)}><PlusIcon />{ADD.label}</Button>
+    <Button size="control" href={resolve(ADD.path)}><Icon name="add-circle-bold" />{ADD.label}</Button>
   </header>
   <div class="flex flex-1 flex-col gap-6 px-7 pt-2 pb-6 max-sm:px-4">
     {#if failure}

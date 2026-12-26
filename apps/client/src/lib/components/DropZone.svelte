@@ -1,5 +1,5 @@
 <script lang="ts">
-  import UploadIcon from '@lucide/svelte/icons/upload'
+  import Icon from '@letatmedoit/ui/components/icon/Icon.svelte'
   import { goto } from '$app/navigation'
   import { resolve } from '$app/paths'
   import { dropped } from '#lib/droppedFiles.svelte.ts'
@@ -20,7 +20,7 @@
   class="border-input hover:bg-accent flex min-h-15 shrink-0 items-center gap-3 rounded-md border-[1.5px] border-dashed px-4 py-2 text-left"
   onclick={() => input?.click()}
 >
-  <UploadIcon class="text-primary size-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+  <Icon name="upload-minimalistic-bold-duotone" class="text-primary size-5.25" />
   <span class="flex flex-col">
     <span class="font-medium">Glissez vos reçus ici</span>
     <span class="text-muted-foreground text-xs">ou choisissez des fichiers</span>
