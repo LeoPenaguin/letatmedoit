@@ -51,7 +51,7 @@
     <img src={icon} width="28" height="28" alt="" class="-ml-0.5 shrink-0" />
     L'État me doit
   </Sidebar.Header>
-  <Sidebar.Content class="px-2.5">
+  <Sidebar.Content class="px-2.5 sm:pb-2">
     <Sidebar.Menu class="flex-1 gap-0.5 max-sm:flex-row max-sm:flex-wrap max-sm:*:w-auto">
       {#each screens as { path, label } (path)}
         {@render entry(path, label, ICONS[path], counts[path])}
