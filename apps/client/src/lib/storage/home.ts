@@ -19,7 +19,7 @@ const storesOf = (disk: Disk, prefix: string): Stores => ({
 })
 
 // Before any choice: nothing to read, and a write is refused rather than lost.
-const refuse = async () => Promise.reject(new Error("tu n'as pas encore choisi de dossier"))
+const refuse = async () => Promise.reject(new Error("aucun dossier n'est encore choisi"))
 const NOWHERE: Disk = {
   read: async () => Promise.resolve(undefined),
   exists: async () => Promise.resolve(false),
@@ -47,7 +47,7 @@ async function isSamePlace(first: Disk, second: Disk) {
 // A folder that went away is never made again, empty: the receipts would seem lost.
 function guarded(disk: Disk): Disk {
   const check = async () => {
-    if (!(await isHome(disk))) throw new Error('le dossier de tes reçus est introuvable')
+    if (!(await isHome(disk))) throw new Error('le dossier de vos reçus est introuvable')
     return disk
   }
   return {
