@@ -29,9 +29,11 @@ const along = (name: string) => {
 test.each([
   ['foreground', 'background'],
   ['foreground', 'accent'],
+  ['foreground', 'chosen'],
   ['foreground', 'muted'],
   ['muted-foreground', 'background'],
   ['muted-foreground', 'accent'],
+  ['muted-foreground', 'chosen'],
   ['muted-foreground', 'muted'],
   ['secondary-foreground', 'secondary'],
   ['primary-foreground', 'primary'],
@@ -50,6 +52,7 @@ test.each([
   ['input', 'background'],
   ['input', 'accent'],
   ['ring', 'background'],
+  ['ring', 'chosen'],
   ['primary', 'rest'],
 ])('keeps %s visible on %s', (part, back) => {
   expect(contrast(colour(part), colour(back))).toBeGreaterThanOrEqual(3)

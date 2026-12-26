@@ -39,6 +39,8 @@
   --secondary-foreground: #4a4a52;
   --accent: #eef8e4;
   --accent-foreground: #18181b;
+  /* The chosen row of a list. */
+  --chosen: #b9ebd6;
   --border: #e4e4e7;
   --input: #8b8b94;
   --rest: #d4d4d8;
@@ -67,6 +69,7 @@
 @theme inline {
   --color-ink: var(--ink);
   --color-rest: var(--rest);
+  --color-chosen: var(--chosen);
   --color-attention: var(--attention);
   --color-attention-back: var(--attention-back);
   --color-success: var(--success);
