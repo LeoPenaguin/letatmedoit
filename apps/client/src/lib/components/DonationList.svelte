@@ -64,7 +64,7 @@
                 aria-current={chosen ? 'page' : undefined}
                 class={[
                   'mx-2 flex min-h-12 items-center gap-2.75 rounded-md px-2.5 py-1 leading-[1.3] tabular-nums',
-                  chosen ? 'bg-accent' : 'hover:bg-muted/50',
+                  chosen ? 'bg-chosen' : 'hover:bg-muted/50',
                 ]}
               >
                 <span
