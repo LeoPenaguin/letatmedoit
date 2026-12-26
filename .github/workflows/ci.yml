@@ -55,6 +55,8 @@ jobs:
         if: env.CODE == 'true'
       - run: pnpm test
         if: env.CODE == 'true'
+      - run: pnpm --filter @letatmedoit/client test:e2e
+        if: env.CODE == 'true'
 
   # The history is public and its author is a person: no commit, pull request title or body signed by an AI tool. The
   # title and body end up in main's history through the squash merge.
