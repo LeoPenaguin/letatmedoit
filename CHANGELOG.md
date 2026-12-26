@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.4.0](https://github.com/LeoPenaguin/letatmedoit/compare/v0.3.0...v0.4.0) (2026-12-26)
+
+
+### Features
+
+* **client:** correct, delete and recover a kept receipt ([#113](https://github.com/LeoPenaguin/letatmedoit/issues/113)) ([c388068](https://github.com/LeoPenaguin/letatmedoit/commit/c3880682457953777e7d5adab291f570c5c6dc5f)), refs [#52](https://github.com/LeoPenaguin/letatmedoit/issues/52)
+* **site:** tell how to open the app the first time ([#110](https://github.com/LeoPenaguin/letatmedoit/issues/110)) ([ee8d810](https://github.com/LeoPenaguin/letatmedoit/commit/ee8d810336331ba1ff6dcd3001471b63a06fe033)), refs [#60](https://github.com/LeoPenaguin/letatmedoit/issues/60)
+
+
+### Bug Fixes
+
+* **client:** open the settings again ([#111](https://github.com/LeoPenaguin/letatmedoit/issues/111)) ([d69d290](https://github.com/LeoPenaguin/letatmedoit/commit/d69d290271005b429ef17925e301ef17d61a57eb)), refs [#52](https://github.com/LeoPenaguin/letatmedoit/issues/52)
+
 ## [0.3.0](https://github.com/LeoPenaguin/letatmedoit/compare/v0.2.0...v0.3.0) (2026-12-24)
 
 
