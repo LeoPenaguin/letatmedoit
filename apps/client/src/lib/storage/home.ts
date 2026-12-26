@@ -32,6 +32,18 @@ const NOWHERE: Disk = {
 // An unplugged disk or a folder no longer allowed counts as missing.
 const isHome = async (disk: Disk) => disk.exists(MARKER).catch(() => false)
 
+// The same folder can have two spellings: a link, or other capitals on a Mac. Emptying « the old one » would then empty
+// the only one.
+async function isSamePlace(first: Disk, second: Disk) {
+  const probe = `${APP_FOLDER}probe-${crypto.randomUUID()}`
+  await first.write(probe, new Uint8Array([1]))
+  try {
+    return await second.exists(probe)
+  } finally {
+    await first.remove(probe)
+  }
+}
+
 // A folder that went away is never made again, empty: the receipts would seem lost.
 function guarded(disk: Disk): Disk {
   const check = async () => {
@@ -89,14 +101,19 @@ export function createHome({ settings, old, diskAt }: Places) {
     }
     let source: Stores | undefined
     if (before.status === 'old') source = storesOf(old, '')
-    if (before.status === 'ready') source = storesOf(diskAt(before.folder), APP_FOLDER)
+    if (before.status === 'ready' && !(await isSamePlace(target, diskAt(before.folder)))) {
+      source = storesOf(diskAt(before.folder), APP_FOLDER)
+    }
     const copied = source && (await copyAll(source, storesOf(target, APP_FOLDER)))
     await settings.set({ folder })
     current = guarded(target)
     if (!source || !copied) return { left: 0 }
-    await removeMoved(source, copied)
-    if (copied.left === 0 && before.folder) await diskAt(before.folder).remove(MARKER)
-    return { left: copied.left }
+    const left = await removeMoved(source, copied)
+    if (left === 0 && before.folder)
+      await diskAt(before.folder)
+        .remove(MARKER)
+        .catch(() => undefined)
+    return { left }
   }
 
   return { ...storesOf(disk, APP_FOLDER), open, choose }

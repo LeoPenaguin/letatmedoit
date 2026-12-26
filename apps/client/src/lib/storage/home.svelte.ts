@@ -38,7 +38,7 @@ export async function chooseHome({ startAgain = false } = {}) {
     toast(
       result.left === 0
         ? 'Tes reçus sont dans ton dossier.'
-        : `Tes reçus sont dans ton dossier, sauf ${String(result.left)} que je n'ai pas pu déplacer. ${result.left > 1 ? 'Ils sont restés' : 'Il est resté'} à l'ancien endroit.`,
+        : `Ton dossier est prêt, mais je n'ai pas pu tout retirer de l'ancien endroit (${String(result.left)}) : regarde-y avant d'effacer quoi que ce soit.`,
     )
     return true
   } catch (error) {

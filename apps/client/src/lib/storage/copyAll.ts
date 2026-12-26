@@ -52,7 +52,12 @@ async function copyDeclarations(source: Stores, target: Stores) {
   return different
 }
 
+// Everything is already in the new place: what cannot be removed from the old one is counted, and stops nothing.
 export async function removeMoved(source: Stores, { moved, left }: { moved: Moved; left: number }) {
-  for (const { shelf, stored } of moved) await source.receipts.remove(shelf, stored)
-  if (left === 0) await source.declarations.clear()
+  let kept = left
+  for (const { shelf, stored } of moved) {
+    await source.receipts.remove(shelf, stored).catch(() => kept++)
+  }
+  if (kept === 0) await source.declarations.clear().catch(() => kept++)
+  return kept
 }

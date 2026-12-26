@@ -120,6 +120,28 @@ test('moves everything to another folder, and touches nothing else in the first'
   expect(text(await device.diskAt('/A').read('2025/theirs.pdf'))).toBe('theirs')
 })
 
+test('loses nothing when the same folder is picked under another spelling', async () => {
+  const device = mac()
+  const home = device.start()
+  await home.choose('/reçus')
+  await home.receipts.save('receipts', RECEIPT, bytes('%PDF'))
+  device.folders.set('/Reçus', device.diskAt('/reçus'))
+  expect(await home.choose('/Reçus')).toEqual({ left: 0 })
+  const [kept] = (await home.receipts.list('receipts')).receipts
+  expect(kept.id).toBe('r1')
+  expect(text(await device.diskAt('/Reçus').read('2025/2025-03-12 Croix-Rouge.pdf'))).toBe('%PDF')
+  expect((await home.open()).folder).toBe('/Reçus')
+})
+
+test('uses the new folder even when the old one cannot be emptied', async () => {
+  const device = mac()
+  await oldApp(device)
+  const locked: Disk = { ...device.old, remove: async () => Promise.reject(new Error('read only')) }
+  const home = createHome({ settings: createSettingsStore(device.old), old: locked, diskAt: device.diskAt })
+  expect(await home.choose('/Reçus')).toEqual({ left: 3 })
+  expect((await home.open()).status).toBe('ready')
+})
+
 test('joins a folder already used on another device', async () => {
   const first = mac()
   await first.start().choose('/Cloud')
