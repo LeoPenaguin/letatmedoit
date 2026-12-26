@@ -6,6 +6,7 @@
   import { findDuplicate } from '@letatmedoit/core/receipts/duplicates.ts'
   import { goto } from '$app/navigation'
   import { resolve } from '$app/paths'
+  import { refresh } from '#lib/donations.svelte.ts'
   import { dropped } from '#lib/droppedFiles.svelte.ts'
   import { describe } from '#lib/receipts/describe.ts'
   import { type Imported, importFile } from '#lib/receipts/importFile.ts'
@@ -71,6 +72,7 @@
       }
       queue.shift()
     }
+    await refresh()
   }
 
   $effect(() => {

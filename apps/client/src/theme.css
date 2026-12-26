@@ -57,6 +57,8 @@
   --text-xs: 13px;
   --text-sm: 14px;
   --text-base: 14px;
+  --breakpoint-sm: 700px;
+  --breakpoint-lg: 1000px;
 }
 
 @theme inline {

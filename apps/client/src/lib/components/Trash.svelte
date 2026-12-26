@@ -2,6 +2,7 @@
   import { Button } from '@letatmedoit/ui/components/ui/button/index.ts'
   import * as Item from '@letatmedoit/ui/components/ui/item/index.ts'
   import { toast } from 'svelte-sonner'
+  import { refresh } from '#lib/donations.svelte.ts'
   import { describe } from '#lib/receipts/describe.ts'
   import { receiptStore } from '#lib/storage/index.ts'
   import type { StoredReceipt } from '#lib/storage/receiptStore.ts'
@@ -23,7 +24,8 @@
     try {
       await receiptStore.move(id, 'trash', 'drafts')
       load()
-      toast('Reçu récupéré. Il est dans « Mes dons », à vérifier.')
+      await refresh()
+      toast('Reçu récupéré. Il est dans « À vérifier ».')
     } catch (error) {
       toast(`Le reçu n'a pas pu être récupéré : ${String(error)}`)
     }

@@ -13,13 +13,14 @@
     "windows": [
       {
         "title": "L'État me doit",
-        "width": 1000,
-        "height": 700,
+        "width": 1280,
+        "height": 880,
         "minWidth": 640,
         "minHeight": 480,
         "dragDropEnabled": false,
         "titleBarStyle": "Overlay",
         "hiddenTitle": true,
+        "trafficLightPosition": { "x": 18, "y": 26 },
         "theme": "Light"
       }
     ],
