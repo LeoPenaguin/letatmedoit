@@ -31,7 +31,6 @@
       (home.status === 'none' && (reading.queue.length > 0 || reading.byHand)),
   )
 
-  const PADDED = 'mx-auto w-full max-w-3xl px-8 pt-13 pb-8 max-sm:px-4 max-sm:pt-4'
   const isUnder = (path: Path) => isCurrent(path) || page.url.pathname.startsWith(`${resolve(path)}/`)
   const isList = $derived(isCurrent('/donations') || isCurrent('/check'))
   // The donations beside everything, except the first launch and the settings; the receipts that wait while checking.
@@ -114,8 +113,7 @@
       {#if asksFolder}
         <ChooseFolder />
       {:else if home.status !== 'loading'}
-        <!-- Still to redraw: the settings keep their own margins. -->
-        <div class={isCurrent('/settings') ? PADDED : 'contents'}>{@render children()}</div>
+        {@render children()}
       {/if}
     </div>
   </main>
