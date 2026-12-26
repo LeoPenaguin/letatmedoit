@@ -1,18 +1,19 @@
+import type { Receipt } from '@letatmedoit/core/receipts/receipt.ts'
 import { schemeOf } from '@letatmedoit/core/tax/compute.ts'
 import type { Scheme, Source, TaxYearRules } from '@letatmedoit/core/tax/types.ts'
 import type { YearSummary } from '@letatmedoit/core/tax/years.ts'
 
-// Each box to fill, with the rules behind it for « Pourquoi ? ».
-export type BoxToFill = { box: string; amountCents: number; schemes: Scheme[] }
+// Each box to fill, with its donations and the rules behind it for « Pourquoi ? ».
+export type BoxToFill = { box: string; amountCents: number; schemes: Scheme[]; receipts: Receipt[] }
 
 export function boxesToFill({ receipts, rules, result }: YearSummary): BoxToFill[] {
   if (!rules || !result) return []
-  const used = receipts.map((receipt) => schemeOf(receipt, rules)).filter((scheme) => scheme !== undefined)
-  return result.boxes.map(({ box, amountCents }) => ({
-    box,
-    amountCents,
-    schemes: [...new Set(used.filter((scheme) => scheme.box === box))],
-  }))
+  const used = receipts.map((receipt) => ({ receipt, scheme: schemeOf(receipt, rules) }))
+  return result.boxes.map(({ box, amountCents }) => {
+    const inBox = used.filter(({ scheme }) => scheme?.box === box)
+    const schemes = inBox.map(({ scheme }) => scheme).filter((scheme) => scheme !== undefined)
+    return { box, amountCents, schemes: [...new Set(schemes)], receipts: inBox.map(({ receipt }) => receipt) }
+  })
 }
 
 // The provisional sources behind what this year shows: the person is told, with the day they were checked.

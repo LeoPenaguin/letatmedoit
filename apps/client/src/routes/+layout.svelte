@@ -33,7 +33,6 @@
 
   const PADDED = 'mx-auto w-full max-w-3xl px-8 pt-13 pb-8 max-sm:px-4 max-sm:pt-4'
   const isUnder = (path: Path) => isCurrent(path) || page.url.pathname.startsWith(`${resolve(path)}/`)
-  const isRedrawn = $derived(isCurrent('/') || isUnder('/donations') || isUnder('/check'))
   const isList = $derived(isCurrent('/donations') || isCurrent('/check'))
   // The donations beside everything, except the first launch and the settings; the receipts that wait while checking.
   const List = $derived.by(() => {
@@ -115,8 +114,8 @@
       {#if asksFolder}
         <ChooseFolder />
       {:else if home.status !== 'loading'}
-        <!-- The screens still to redraw keep their own margins. -->
-        <div class={isRedrawn ? 'contents' : PADDED}>{@render children()}</div>
+        <!-- Still to redraw: the settings keep their own margins. -->
+        <div class={isCurrent('/settings') ? PADDED : 'contents'}>{@render children()}</div>
       {/if}
     </div>
   </main>
