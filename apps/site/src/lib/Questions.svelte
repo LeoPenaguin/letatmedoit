@@ -5,6 +5,11 @@
   // Accordion of the theme needs. The answers promise only what exists or is marked « bientôt ».
   const QUESTIONS = [
     {
+      question: "Mon Mac refuse d'ouvrir l'appli.",
+      answer:
+        "C'est normal la première fois : l'appli n'est pas encore vérifiée par Apple. Glisse-la dans « Applications » et ouvre-la une fois. Va ensuite dans « Réglages Système », puis « Confidentialité et sécurité ». Tout en bas, clique sur « Ouvrir quand même ».",
+    },
+    {
       question: 'Je ne sais pas quoi choisir.',
       answer:
         "Commence sur ton appareil : c'est gratuit et sans compte. Pense à exporter tes reçus de temps en temps, depuis les réglages de l'appli.",
