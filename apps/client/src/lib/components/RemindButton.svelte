@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '@letatmedoit/ui/components/icon/Icon.svelte'
   import { Button } from '@letatmedoit/ui/components/ui/button/index.ts'
   import { today } from '@letatmedoit/core/format/format.ts'
   import type { YearSummary } from '@letatmedoit/core/tax/years.ts'
@@ -6,7 +7,8 @@
   import { openCalendar } from '#lib/platform/openLink.ts'
   import { calendarFile, deadlinesOf } from '#lib/receipts/calendar.ts'
 
-  let { years, name, label }: { years: YearSummary[]; name: string; label: string } = $props()
+  type Props = { years: YearSummary[]; name: string; label: string; hasIcon?: boolean }
+  let { years, name, label, hasIcon = false }: Props = $props()
 
   const deadlines = $derived(years.flatMap((year) => deadlinesOf(year, today())))
 
@@ -20,5 +22,7 @@
 </script>
 
 {#if deadlines.length > 0}
-  <Button size="control" variant="outline" onclick={remind}>{label}</Button>
+  <Button size="control" variant="outline" onclick={remind}>
+    {#if hasIcon}<Icon name="calendar-bold-duotone" />{/if}{label}
+  </Button>
 {/if}
