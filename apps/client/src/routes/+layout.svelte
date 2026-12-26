@@ -1,10 +1,9 @@
 <script lang="ts">
-  import '@letatmedoit/ui/theme.css'
+  import '../theme.css'
   import { Button } from '@letatmedoit/ui/components/ui/button/index.ts'
   import * as Sidebar from '@letatmedoit/ui/components/ui/sidebar/index.ts'
   import { Toaster } from '@letatmedoit/ui/components/ui/sonner/index.ts'
   import { isTauri } from '@tauri-apps/api/core'
-  import { ModeWatcher } from 'mode-watcher'
   import { onMount, type Snippet } from 'svelte'
   import { afterNavigate, goto } from '$app/navigation'
   import { resolve } from '$app/paths'
@@ -49,18 +48,15 @@
   }
 </script>
 
-<!-- Follows the Mac's appearance. No head script: nothing is rendered on a server, and the CSP refuses inline scripts. -->
-<ModeWatcher disableHeadScriptInjection />
-
 <svelte:window onfocus={checkHome} {ondragover} {ondrop} />
 
 <!-- Ten seconds: long enough to read a message, or to reach its « Annuler » with the keyboard. -->
-<Toaster duration={10_000} containerAriaLabel="Messages" />
+<Toaster theme="light" duration={10_000} containerAriaLabel="Messages" />
 
 <!-- Below 640 px, which is what enlarged text gives, the sidebar goes above the screen instead of squeezing it. -->
-<Sidebar.Provider class="max-sm:flex-col">
+<Sidebar.Provider class="bg-window text-ink h-dvh max-sm:h-auto max-sm:min-h-dvh max-sm:flex-col">
   <!-- Stays in place while the page scrolls under the window buttons. -->
-  <div data-tauri-drag-region class="bg-sidebar sticky top-0 z-10 h-7 shrink-0 sm:hidden"></div>
+  <div data-tauri-drag-region class="bg-window sticky top-0 z-10 h-7 shrink-0 sm:hidden"></div>
   <Sidebar.Root
     collapsible="none"
     class="h-dvh shrink-0 max-sm:h-auto max-sm:w-full"
@@ -92,10 +88,13 @@
       </Sidebar.Group>
     </Sidebar.Content>
     <Sidebar.Footer>
-      <p class="text-muted-foreground p-2">Tu peux glisser tes reçus n'importe où dans la fenêtre.</p>
+      <p class="p-2 text-xs">Tu peux glisser tes reçus n'importe où dans la fenêtre.</p>
     </Sidebar.Footer>
   </Sidebar.Root>
-  <Sidebar.Inset class="h-dvh overflow-y-auto max-sm:h-auto max-sm:overflow-visible">
+  <!-- The white sheet, laid on the gradient. -->
+  <Sidebar.Inset
+    class="text-foreground shadow-sheet m-2.5 ml-0 overflow-y-auto rounded-xl max-sm:mx-2.5 max-sm:mt-0 max-sm:overflow-visible"
+  >
     <div data-tauri-drag-region class="h-13 shrink-0 max-sm:hidden"></div>
     <div class="mx-auto w-full max-w-3xl px-8 pb-8 max-sm:px-4 max-sm:pt-4">
       {#if asksFolder}
