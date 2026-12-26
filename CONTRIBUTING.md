@@ -64,7 +64,7 @@ L'organisation du code est décrite dans [docs/architecture.md](docs/architectur
 - Tests unitaires pour `packages/core` (couverture de 100 %) et pour le stockage : une erreur y coûte de l'argent ou des reçus.
 - Pour l'interface, seulement les comportements qui comptent, pas le balisage.
 - Un test par comportement, nommé en anglais d'après le comportement.
-- Les tests de bout en bout viendront plus tard.
+- Un seul test de bout en bout, court : `pnpm --filter @letatmedoit/client test:e2e` ouvre chaque écran et vérifie son titre. Un nouvel écran s'y ajoute. La première fois, installe le navigateur : `pnpm --filter @letatmedoit/client exec playwright install chromium`.
 
 ### Accessibilité et textes
 

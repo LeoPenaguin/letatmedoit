@@ -1,0 +1,18 @@
+import { expect, test } from '@playwright/test'
+
+const SCREENS = [
+  { path: '/', title: 'Mes dons' },
+  { path: '/add', title: 'Ajouter des reçus' },
+  { path: '/check/unknown', title: 'Vérifier un reçu' },
+  { path: '/declare', title: 'Déclarer' },
+  { path: '/declare/2025', title: 'Déclarer mes dons 2025' },
+  { path: '/settings', title: 'Réglages' },
+]
+
+// A screen that breaks shows « 500 Internal Error » in place of its title.
+test('opens every screen', async ({ page }) => {
+  for (const { path, title } of SCREENS) {
+    await page.goto(path)
+    await expect.soft(page.getByRole('heading', { level: 1, name: title, exact: true }), path).toBeVisible()
+  }
+})
