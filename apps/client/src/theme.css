@@ -43,6 +43,9 @@
   --input: #8b8b94;
   --rest: #d4d4d8;
 
+  /* The second tone of the icons; it follows the colour of the text, see the base layer. */
+  --icon-accent: #43c98d;
+
   /* States, always with a text. */
   --destructive: #9c2318;
   --attention: #7c4300;
@@ -77,6 +80,18 @@
 @layer base {
   body {
     @apply text-sm;
+  }
+
+  .text-primary-foreground {
+    --icon-accent: #a8e6cd;
+  }
+
+  .text-attention {
+    --icon-accent: #eea63a;
+  }
+
+  .text-secondary-foreground {
+    --icon-accent: #a9a9b3;
   }
 }
 

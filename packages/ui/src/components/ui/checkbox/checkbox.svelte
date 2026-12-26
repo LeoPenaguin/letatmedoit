@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { Checkbox as CheckboxPrimitive } from "bits-ui";
-	import MinusIcon from '@lucide/svelte/icons/minus';
-	import CheckIcon from '@lucide/svelte/icons/check';
+	import Icon from "#ui/components/icon/Icon.svelte";
 	import { cn, type WithoutChildrenOrChild } from "#ui/lib/utils.js";
 
 	let {
@@ -30,9 +29,9 @@
 			class="[&>svg]:size-3.5 grid place-content-center text-current transition-none"
 		>
 			{#if indeterminate}
-				<MinusIcon  />
+				<Icon name="minus-linear" />
 			{:else if checked}
-				<CheckIcon  />
+				<Icon name="unread-linear" />
 			{/if}
 		</div>
 	{/snippet}
