@@ -1,0 +1,111 @@
+/* The Citron-menthe theme, for the app alone: every colour and size is here. theme.test.ts checks the contrasts. */
+@import '@letatmedoit/ui/base.css';
+@import '@fontsource-variable/fraunces/full.css';
+
+:root {
+  /* Always light, even when the Mac is dark. */
+  color-scheme: light;
+
+  /* The one full green: the main button, the State's part, the charts, the icons and the logo. */
+  --primary: #17664a;
+  --primary-foreground: #ffffff;
+  --ring: #17664a;
+
+  /* The window and the panels, from lemon to mint. Their ink is for text only, never to fill a shape. */
+  --ink: #123a2a;
+  --window-from: #fdeea0;
+  --window-middle: #d6f0ae;
+  --window-to: #a8e6cd;
+  --panel-from: #fdf7d3;
+  --panel-middle: #eff8da;
+  --panel-to: #d9f3e8;
+  --sidebar: transparent;
+  --sidebar-foreground: #123a2a;
+  --sidebar-accent: rgb(255 255 255 / 62%);
+  --sidebar-accent-foreground: #123a2a;
+  --sidebar-border: rgb(18 58 42 / 18%);
+  --sidebar-ring: #17664a;
+
+  /* The white sheet. */
+  --background: #ffffff;
+  --foreground: #18181b;
+  --card: #ffffff;
+  --card-foreground: #18181b;
+  --popover: #ffffff;
+  --popover-foreground: #18181b;
+  --muted: #f0f0f2;
+  --muted-foreground: #5f5f68;
+  --secondary: #f0f0f2;
+  --secondary-foreground: #4a4a52;
+  --accent: #eef8e4;
+  --accent-foreground: #18181b;
+  --border: #e4e4e7;
+  --input: #8b8b94;
+  --rest: #d4d4d8;
+
+  /* States, always with a text. */
+  --destructive: #9c2318;
+  --attention: #7c4300;
+  --attention-back: #fdf1dc;
+  --success: #1c6236;
+  --success-back: #e6f4ea;
+}
+
+/* Not inline: they replace Tailwind's own scale, so every component follows. */
+@theme {
+  --font-sans: -apple-system, system-ui, sans-serif;
+  --text-xs: 13px;
+  --text-sm: 14px;
+  --text-base: 14px;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-rest: var(--rest);
+  --color-attention: var(--attention);
+  --color-attention-back: var(--attention-back);
+  --color-success: var(--success);
+  --color-success-back: var(--success-back);
+  --radius-sm: 6px;
+  --radius-md: 7px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+}
+
+@layer base {
+  body {
+    @apply text-sm;
+  }
+}
+
+/* A grey noise blended with the gradient: a black, transparent one would dirty the colours. */
+@utility bg-window {
+  background-color: var(--window-middle);
+  background-image:
+    url('./grain.png'), linear-gradient(165deg, var(--window-from), var(--window-middle) 50%, var(--window-to));
+  background-size: 220px, auto;
+  background-blend-mode: overlay, normal;
+
+  @media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+    background-image: none;
+  }
+}
+
+@utility bg-panel {
+  background-image: linear-gradient(105deg, var(--panel-from), var(--panel-middle) 50%, var(--panel-to));
+  color: var(--ink);
+}
+
+@utility shadow-sheet {
+  box-shadow:
+    0 1px 2px rgb(18 58 42 / 15%),
+    0 8px 28px rgb(18 58 42 / 14%);
+}
+
+/* The large amounts of the panels, and the question of the first launch: nothing else. */
+@utility font-display {
+  font-family: 'Fraunces Variable', serif;
+  font-weight: 600;
+  font-variation-settings: 'SOFT' 100;
+  letter-spacing: -0.03em;
+}
