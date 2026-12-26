@@ -69,7 +69,7 @@ export async function installMenu(go: (path: Path) => void) {
       VIEW,
       {
         text: 'Aller',
-        items: SCREENS.filter(({ path }) => path !== '/settings').map(({ path, label, accelerator }) => ({
+        items: SCREENS.map(({ path, label, accelerator }) => ({
           text: label,
           accelerator,
           action: () => go(path),

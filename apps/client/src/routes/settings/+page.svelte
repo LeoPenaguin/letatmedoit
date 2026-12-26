@@ -6,11 +6,10 @@
   import { getVersion } from '@tauri-apps/api/app'
   import { isTauri } from '@tauri-apps/api/core'
   import { toast } from 'svelte-sonner'
-  import type { YearSummary } from '@letatmedoit/core/tax/years.ts'
   import RemindButton from '#lib/components/RemindButton.svelte'
   import Trash from '#lib/components/Trash.svelte'
+  import { donations, refresh } from '#lib/donations.svelte.ts'
   import { openLink, revealFolder } from '#lib/platform/openLink.ts'
-  import { loadDonations } from '#lib/receipts/load.ts'
   import { exportReceipts, importReceipts } from '#lib/receipts/transfer.ts'
   import { pickedDisk, pickFolder } from '#lib/platform/files.ts'
   import { chooseHome, home } from '#lib/storage/home.svelte.ts'
@@ -20,13 +19,7 @@
 
   const SOURCE = 'https://github.com/LeoPenaguin/letatmedoit'
 
-  let years: YearSummary[] = $state([])
-
-  $effect(() => {
-    loadDonations()
-      .then((donations) => (years = donations.years))
-      .catch(() => (years = []))
-  })
+  const { years } = $derived(donations)
   let version = $state('')
 
   $effect(() => {
@@ -63,7 +56,7 @@
       toast(
         `${String(added)} reçu${added > 1 ? 's' : ''} repris${skipped > 0 ? `, ${String(skipped)} déjà là ou illisible${skipped > 1 ? 's' : ''}` : ''}.`,
       )
-      years = (await loadDonations()).years
+      await refresh()
     } catch (error) {
       toast(`Je n'ai pas pu reprendre cet export : ${String(error)}`)
     }

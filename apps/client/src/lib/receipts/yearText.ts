@@ -6,10 +6,10 @@ import type { StoredReceipt } from '#lib/storage/receiptStore.ts'
 // What a year is waiting for, in a word and in a sentence with its deadline.
 export function yearText({ taxYear, status, rules }: YearSummary): { short: string; long: string } {
   const spring = String(rules?.declaredIn ?? taxYear + 1)
-  const until = (date: string) => `Tu as jusqu'au ${formatDate(date)}.`
+  const until = (date: string) => `Vous avez jusqu'au ${formatDate(date)}.`
   switch (status) {
     case 'ongoing':
-      return { short: 'En cours', long: `À déclarer au printemps ${spring}. Rien à faire avant.` }
+      return { short: 'À déclarer', long: `À déclarer au printemps ${spring}. Rien à faire avant.` }
     case 'toDeclare': {
       const deadline = rules?.declarationDeadline?.date
       return {
@@ -20,7 +20,7 @@ export function yearText({ taxYear, status, rules }: YearSummary): { short: stri
     case 'correctOnline':
       return {
         short: 'À ajouter',
-        long: `À ajouter en corrigeant ta déclaration en ligne. ${rules?.onlineCorrection ? until(rules.onlineCorrection.to) : ''}`.trim(),
+        long: `À ajouter en corrigeant votre déclaration en ligne. ${rules?.onlineCorrection ? until(rules.onlineCorrection.to) : ''}`.trim(),
       }
     case 'claimable':
       return { short: 'À réclamer', long: `À réclamer. ${rules ? until(rules.claimDeadline.date) : ''}`.trim() }
@@ -30,11 +30,11 @@ export function yearText({ taxYear, status, rules }: YearSummary): { short: stri
         long: `Trop tard. Le délai a pris fin le ${rules ? formatDate(rules.claimDeadline.date) : ''}.`,
       }
     case 'declared':
-      return { short: 'Déclarés', long: "Déclarés. C'est terminé." }
+      return { short: 'Déclaré', long: "Déclarés. C'est terminé." }
     case 'rulesToUpdate':
       return {
         short: 'Sans règles',
-        long: `Les règles de ${String(taxYear)} ne sont pas dans l'appli : je ne peux rien calculer.`,
+        long: `Les règles de ${String(taxYear)} ne sont pas dans l'appli : rien ne peut être calculé.`,
       }
   }
 }
