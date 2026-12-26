@@ -30,7 +30,7 @@ export function yearText({ taxYear, status, rules }: YearSummary): { short: stri
         long: `Trop tard. Le délai a pris fin le ${rules ? formatDate(rules.claimDeadline.date) : ''}.`,
       }
     case 'declared':
-      return { short: 'Déclaré', long: "Déclarés. C'est terminé." }
+      return { short: 'Déclaré', long: "Déclaré. C'est terminé." }
     case 'rulesToUpdate':
       return {
         short: 'Sans règles',

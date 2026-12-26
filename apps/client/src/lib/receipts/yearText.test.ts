@@ -44,7 +44,7 @@ test('says what each year waits for, and until when', () => {
     long: "À réclamer. Vous avez jusqu'au 31 décembre 2028.",
   })
   expect(textOn('2029-01-02').long).toBe('Trop tard. Le délai a pris fin le 31 décembre 2028.')
-  expect(textOn('2026-12-24', [2025])).toEqual({ short: 'Déclaré', long: "Déclarés. C'est terminé." })
+  expect(textOn('2026-12-24', [2025])).toEqual({ short: 'Déclaré', long: "Déclaré. C'est terminé." })
   expect(textOn('2026-12-24', [], '2019-05-01').long).toBe(
     "Les règles de 2019 ne sont pas dans l'appli : rien ne peut être calculé.",
   )
