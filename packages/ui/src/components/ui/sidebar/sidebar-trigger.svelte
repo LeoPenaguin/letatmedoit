@@ -1,5 +1,5 @@
 <script lang="ts">
-	import PanelLeftIcon from '@lucide/svelte/icons/panel-left';
+	import Icon from "#ui/components/icon/Icon.svelte";
 	import { Button } from "#ui/components/ui/button/index.js";
 	import { cn } from "#ui/lib/utils.js";
 	import { useSidebar } from "./context.svelte.js";
@@ -31,6 +31,6 @@
 	}}
 	{...restProps}
 >
-	<PanelLeftIcon class="cn-rtl-flip" />
+	<Icon name="hamburger-menu-linear" />
 	<span class="sr-only">Toggle Sidebar</span>
 </Button>

@@ -164,5 +164,8 @@
         Lire la licence
       </Button>
     </div>
+    <p class="text-muted-foreground text-xs">
+      Icônes Solar, par 480 Design, sous licence CC BY 4.0, couleurs modifiées.
+    </p>
   </section>
 </div>

@@ -1,8 +1,8 @@
 <script lang="ts">
+  import Icon from '@letatmedoit/ui/components/icon/Icon.svelte'
   import { Button } from '@letatmedoit/ui/components/ui/button/index.ts'
   import { formatDay, formatEuros, today } from '@letatmedoit/core/format/format.ts'
   import type { YearSummary } from '@letatmedoit/core/tax/years.ts'
-  import PlusIcon from '@lucide/svelte/icons/plus'
   import { resolve } from '$app/paths'
   import { page } from '$app/state'
   import { donations } from '#lib/donations.svelte.ts'
@@ -25,7 +25,7 @@
       Tous les dons
     </svelte:element>
     <Button variant="ghost" size="icon-sm" href={resolve(ADD.path)} aria-label={ADD.label} title={ADD.label}>
-      <PlusIcon class="text-muted-foreground size-4.5" strokeWidth={1.75} />
+      <Icon name="add-circle-bold" class="text-primary size-5.25" />
     </Button>
   </header>
   <div class="flex flex-col px-3 pb-1.5"><DropZone /></div>

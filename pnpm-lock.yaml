@@ -235,9 +235,6 @@ importers:
       '@letatmedoit/ui':
         specifier: workspace:*
         version: link:../../packages/ui
-      '@lucide/svelte':
-        specifier: ^1.96.0
-        version: 1.96.0(svelte@5.63.0(@typescript-eslint/types@8.77.0))
       '@tauri-apps/api':
         specifier: ^2.13.0
         version: 2.13.0
@@ -360,9 +357,6 @@ importers:
       '@internationalized/date':
         specifier: ^3.12.4
         version: 3.12.4
-      '@lucide/svelte':
-        specifier: ^1.96.0
-        version: 1.96.0(svelte@5.63.0(@typescript-eslint/types@8.77.0))
       bits-ui:
         specifier: ^2.24.3
         version: 2.24.3(@internationalized/date@3.12.4)(svelte@5.63.0(@typescript-eslint/types@8.77.0))

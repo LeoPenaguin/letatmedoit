@@ -1,8 +1,8 @@
 <script lang="ts">
+  import Icon from '@letatmedoit/ui/components/icon/Icon.svelte'
   import { Button } from '@letatmedoit/ui/components/ui/button/index.ts'
   import { formatEuros, today } from '@letatmedoit/core/format/format.ts'
   import type { YearSummary } from '@letatmedoit/core/tax/years.ts'
-  import ChevronRightIcon from '@lucide/svelte/icons/chevron-right'
   import { resolve } from '$app/paths'
   import { todosOf } from '#lib/receipts/overview.ts'
 
@@ -29,7 +29,7 @@
             <Button variant="outline" size="row" {href} aria-label={`Commencer : ${title}`}>Commencer</Button>
           {:else}
             <Button variant="ghost" size="icon-sm" {href} aria-label={title} {title}>
-              <ChevronRightIcon class="text-muted-foreground size-4.5" strokeWidth={1.75} />
+              <Icon name="alt-arrow-right-linear" class="text-primary size-5.25" />
             </Button>
           {/if}
         </li>
