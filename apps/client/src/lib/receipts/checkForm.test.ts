@@ -20,7 +20,7 @@ test('fills the form with what was read', () => {
   expect(toForm(draft)).toEqual({
     organization: 'Croix-Rouge',
     amount: '50,00',
-    date: '2026-03-12',
+    date: '12/03/2026',
     answer: 'personsInNeed',
     european: false,
   })
@@ -62,16 +62,17 @@ test('keeps a rare kind read on the receipt', () => {
 })
 
 test('says what is missing, field by field', () => {
-  expect(
-    checkForm({ organization: ' ', amount: '0', date: '2026-02-31x', answer: '', european: false }, draft),
-  ).toEqual({
-    errors: {
-      organization: "Écrivez le nom de l'organisme.",
-      amount: 'Écrivez le montant du don, par exemple 50 ou 12,50.',
-      date: 'Choisissez la date du don.',
-      answer: 'Choisissez une réponse, même « Je ne sais pas ».',
+  expect(checkForm({ organization: ' ', amount: '0', date: '31/02/2026', answer: '', european: false }, draft)).toEqual(
+    {
+      errors: {
+        organization: "Écrivez le nom de l'organisme.",
+        amount: 'Écrivez le montant du don, par exemple 50 ou 12,50.',
+        date: 'Écrivez la date du don, par exemple 12/03/2025.',
+        answer: 'Choisissez une réponse, même « Je ne sais pas ».',
+      },
     },
-  })
+  )
+  expect(checkForm({ ...toForm(draft), date: '12/03' }, draft)).toHaveProperty('errors.date')
   expect(checkForm({ ...toForm(draft), amount: 'beaucoup' }, draft)).toHaveProperty('errors.amount')
 })
 

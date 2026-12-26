@@ -1,4 +1,5 @@
-import { formatAmountInput, parseEuros } from '@letatmedoit/core/format/format.ts'
+import { formatAmountInput, formatDateInput, parseEuros } from '@letatmedoit/core/format/format.ts'
+import { parseFrenchDate } from '@letatmedoit/core/parsing/parseDate.ts'
 import type { Receipt } from '@letatmedoit/core/receipts/receipt.ts'
 import type { DonationKind } from '@letatmedoit/core/tax/kinds.ts'
 import type { StoredReceipt } from '#lib/storage/receiptStore.ts'
@@ -39,12 +40,10 @@ function answerOf({ kind, kindToConfirm }: StoredReceipt['fields']): Answer | ''
 export const toForm = ({ fields }: StoredReceipt): CheckForm => ({
   organization: fields.organization ?? '',
   amount: fields.amountCents === undefined ? '' : formatAmountInput(fields.amountCents),
-  date: fields.date ?? '',
+  date: fields.date ? formatDateInput(fields.date) : '',
   answer: answerOf(fields),
   european: fields.european ?? false,
 })
-
-const DATE = /^\d{4}-\d{2}-\d{2}$/u
 
 // A kind the question does not offer (religious heritage, Mayotte…) stays as it was read.
 function kindOf(answer: Answer, read: DonationKind | undefined): DonationKind {
@@ -56,17 +55,18 @@ function kindOf(answer: Answer, read: DonationKind | undefined): DonationKind {
 export function checkForm(form: CheckForm, draft: StoredReceipt): { receipt: Receipt } | { errors: FormErrors } {
   const errors: FormErrors = {}
   const amountCents = parseEuros(form.amount)
+  const date = parseFrenchDate(form.date)
   if (!form.organization.trim()) errors.organization = "Écrivez le nom de l'organisme."
   if (amountCents === undefined || amountCents <= 0)
     errors.amount = 'Écrivez le montant du don, par exemple 50 ou 12,50.'
-  if (!DATE.test(form.date) || Number.isNaN(Date.parse(form.date))) errors.date = 'Choisissez la date du don.'
+  if (!date) errors.date = 'Écrivez la date du don, par exemple 12/03/2025.'
   if (!form.answer) errors.answer = 'Choisissez une réponse, même « Je ne sais pas ».'
-  if (Object.keys(errors).length > 0 || amountCents === undefined || !form.answer) return { errors }
+  if (Object.keys(errors).length > 0 || amountCents === undefined || !date || !form.answer) return { errors }
   const receipt: Receipt = {
     id: draft.id,
     organization: form.organization.trim(),
     amountCents,
-    date: form.date,
+    date,
     kind: kindOf(form.answer, draft.fields.kind),
     kindToConfirm: form.answer === 'unknown',
     european: form.european,
