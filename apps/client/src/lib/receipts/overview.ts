@@ -1,7 +1,8 @@
 import { formatDate, formatDay, formatEuros } from '@letatmedoit/core/format/format.ts'
 import type { Receipt } from '@letatmedoit/core/receipts/receipt.ts'
 import { donationReduction, schemeOf } from '@letatmedoit/core/tax/compute.ts'
-import { isOwing, owedCents, type YearSummary } from '@letatmedoit/core/tax/years.ts'
+import { rulesFor } from '@letatmedoit/core/tax/rules/index.ts'
+import { isOwing, owedCents, summarizeYears, type YearSummary } from '@letatmedoit/core/tax/years.ts'
 import { yearText } from './yearText.ts'
 
 // Under this many days, a deadline is shown as urgent.
@@ -68,6 +69,22 @@ export function nextStepOf(year: YearSummary, today: string): Pick<Todo, 'title'
   }
   const { short, long } = yearText(year)
   return { title: short, when: long.replace(`${short}. `, ''), urgent: false, ready: year.status === 'declared' }
+}
+
+// What a donation gives back, while its receipt is being checked.
+export function estimateOf(receipt: Receipt, today: string) {
+  const year = receipt.date.slice(0, 4)
+  const filed = `Classé dans les dons ${year}.`
+  const rules = rulesFor(Number(year))
+  const scheme = rules && schemeOf(receipt, rules)
+  if (!scheme) return { percent: 0, text: `Pas encore calculé : aucune règle ne couvre ce don à cette date. ${filed}` }
+  if (summarizeYears([receipt], today, new Set())[0]?.status === 'tooLate')
+    return { percent: 0, text: `Le délai pour réclamer est dépassé. ${filed}` }
+  return {
+    percent: scheme.ratePercent,
+    backCents: donationReduction(receipt, rules),
+    text: `${String(scheme.ratePercent)} % de ${formatEuros(receipt.amountCents)}. ${filed}`,
+  }
 }
 
 export function detailsOf(receipt: Receipt, { rules }: YearSummary) {
