@@ -49,23 +49,34 @@ const GUIDE_SOURCE = confirmed(
 
 export const GUIDE: Guide = {
   declare: [
-    'Ouvre ta déclaration en ligne sur impots.gouv.fr. Même si tu as droit à la déclaration automatique, tes dons n’y sont pas : il faut les ajouter.',
-    'À l’étape 3, dans la partie « Charges », coche « Réductions et crédits d’impôt », puis clique sur « Suivant ».',
-    'Tu peux aussi taper le numéro de la case dans la recherche.',
-    'Écris dans chaque case le montant que l’appli te donne.',
+    {
+      text: 'Ouvrez votre déclaration en ligne sur impots.gouv.fr. Même si vous avez droit à la déclaration automatique, vos dons n’y sont pas : il faut les ajouter.',
+      needs: 'site',
+    },
+    {
+      text: 'À l’étape 3, dans la partie « Charges », cochez « Réductions et crédits d’impôt », puis cliquez sur « Suivant ». Vous pouvez aussi taper le numéro de la case dans la recherche.',
+    },
+    { text: 'Recopiez les sommes ci-dessus dans les cases.' },
   ],
   correctOnline: [
-    'Connecte-toi à ton espace sur impots.gouv.fr et clique sur « Accédez à la correction en ligne ».',
-    'Ajoute tes dons dans les cases que l’appli te donne, puis valide.',
+    {
+      text: 'Connectez-vous à votre espace sur impots.gouv.fr et cliquez sur « Accédez à la correction en ligne ».',
+      needs: 'site',
+    },
+    { text: 'Ajoutez les sommes ci-dessus dans les cases, puis validez.' },
   ],
   claim: [
-    'Connecte-toi à ton espace sur impots.gouv.fr et ouvre la messagerie sécurisée.',
-    'Clique sur « Écrire », puis « Réclamation, contestation », puis « Impôt sur le revenu ».',
-    'Colle le message que l’appli a rédigé et joins tes reçus.',
+    {
+      text: 'Connectez-vous à votre espace sur impots.gouv.fr et ouvrez la messagerie sécurisée.',
+      needs: 'site',
+    },
+    { text: 'Cliquez sur « Écrire », puis « Réclamation, contestation », puis « Impôt sur le revenu ».' },
+    { text: 'Collez ce message.', needs: 'message' },
+    { text: 'Joignez vos reçus, puis envoyez.', needs: 'receipts' },
   ],
   // BOFiP § 250: the three years that follow the one the tax is due for, i.e. the year of the donations.
   proofs:
-    'Tu n’envoies rien avec ta déclaration. Garde tes reçus pour les montrer si les impôts te les demandent, au moins jusqu’au 31 décembre de la troisième année après celle de tes dons, et plus longtemps si une partie est reportée sur les années suivantes.',
+    'Vous n’envoyez rien avec votre déclaration. Gardez vos reçus pour les montrer si les impôts vous les demandent, au moins jusqu’au 31 décembre de la troisième année après celle de vos dons, et plus longtemps si une partie est reportée sur les années suivantes.',
   source: GUIDE_SOURCE,
 }
 
@@ -74,11 +85,11 @@ const euros = (cents: number) => `${new Intl.NumberFormat('fr-FR').format(cents 
 // The « Pourquoi ? » of each scheme, in two sentences at most.
 export const EXPLAIN = {
   general:
-    'Un don à un organisme d’intérêt général baisse ton impôt de 66 % de son montant, dans la limite de 20 % de ton revenu imposable.',
+    'Un don à un organisme d’intérêt général baisse votre impôt de 66 % de son montant, dans la limite de 20 % de votre revenu imposable.',
   party:
-    'Un don ou une cotisation à un parti baisse ton impôt de 66 %, jusqu’à 15 000 € par foyer et par an. Au-delà, rien n’est compté.',
+    'Un don ou une cotisation à un parti baisse votre impôt de 66 %, jusqu’à 15 000 € par foyer et par an. Au-delà, rien n’est compté.',
   higher: (what: string, ceilingCents: number) =>
-    `Un don ${what} baisse ton impôt de 75 %, jusqu’à ${euros(ceilingCents)} de dons dans l’année. Au-delà, c’est 66 %.`,
+    `Un don ${what} baisse votre impôt de 75 %, jusqu’à ${euros(ceilingCents)} de dons dans l’année. Au-delà, c’est 66 %.`,
   european: ' L’organisme est établi dans un autre pays européen : ses dons ont leur propre case.',
 }
 

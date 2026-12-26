@@ -18,6 +18,9 @@
           "url": "https://*.impots.gouv.fr/*"
         },
         {
+          "url": "https://www.plus.transformation.gouv.fr/*"
+        },
+        {
           "url": "https://github.com/LeoPenaguin/letatmedoit*"
         }
       ]
