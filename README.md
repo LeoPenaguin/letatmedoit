@@ -2,16 +2,16 @@
 
 L'appli lit tes reçus de dons et te dit quel montant écrire dans ta déclaration d'impôts, et dans quelle case. Elle te dit aussi si un don oublié peut encore être réclamé, et jusqu'à quand.
 
-> **En construction.** L'appli Mac n'est pas encore utilisable : on pose en ce moment le socle (lecture des reçus, calcul, règles fiscales). Le suivi est dans les [issues](https://github.com/LeoPenaguin/letatmedoit/issues) et les [jalons](https://github.com/LeoPenaguin/letatmedoit/milestones).
+> **Première version.** L'appli Mac se télécharge et s'utilise, mais elle est jeune : vérifie toujours ce qu'elle a lu avant de déclarer. Le suivi est dans les [issues](https://github.com/LeoPenaguin/letatmedoit/issues) et les [jalons](https://github.com/LeoPenaguin/letatmedoit/milestones).
 
-## Ce qu'elle fera
+## Ce qu'elle fait
 
-- Lire un reçu fiscal (PDF, photo ou capture) et en tirer l'organisme, le montant, la date et le type de don.
-- Additionner tes dons par année et te dire : « Écris ce montant dans cette case ».
-- Te guider pas à pas sur le site des impôts, avec les dates limites.
-- Te dire comment réclamer une année oubliée, avec un message déjà rédigé.
+- Lit un reçu fiscal (PDF, photo ou capture) et en tire l'organisme, le montant, la date et le type de don.
+- Additionne tes dons par année et te dit : « Écris ce montant dans cette case ».
+- Te guide pas à pas sur le site des impôts, avec les dates limites.
+- Te dit comment réclamer une année oubliée, avec un message déjà rédigé.
 
-D'abord sur macOS, avec tes reçus gardés sur ton Mac. Plus tard : d'autres systèmes, et une synchro sur ton propre serveur ou sur le nôtre.
+Sur macOS pour l'instant, avec tes reçus gardés sur ton Mac. Plus tard : d'autres systèmes, et une synchro sur ton propre serveur ou sur le nôtre.
 
 ## Tes reçus restent chez toi
 
@@ -24,7 +24,9 @@ Tes reçus sont rangés en fichiers ordinaires dans `~/Library/Application Suppo
 
 ## Installer
 
-Pas encore de version à télécharger. Pour construire l'appli toi-même, il faut macOS, Node 26, pnpm et [Rust](https://rustup.rs) :
+[Télécharge l'appli pour Mac](https://github.com/LeoPenaguin/letatmedoit/releases/latest/download/letatmedoit-mac.dmg) (macOS 14 ou plus récent). Au premier lancement, macOS la bloque : [voici comment l'ouvrir](docs/installer.md#ouvrir-lappli-la-première-fois).
+
+Pour la construire toi-même, il faut macOS, Node 26, pnpm et [Rust](https://rustup.rs) :
 
 ```sh
 pnpm install
@@ -41,4 +43,4 @@ Pas besoin de savoir coder : signaler un reçu mal lu, une règle fiscale dépas
 
 ## In English
 
-L'État me doit ("the State owes me") reads French tax receipts for donations, on your own device, and tells you which amount to write in which box of your French tax return. It also tells you whether a forgotten donation can still be claimed. A macOS app comes first, with receipts kept locally and no network request at all. Free and open source under the AGPL-3.0. Work in progress.
+L'État me doit ("the State owes me") reads French tax receipts for donations, on your own device, and tells you which amount to write in which box of your French tax return. It also tells you whether a forgotten donation can still be claimed. The macOS app keeps receipts locally and makes no network request at all. Other systems will follow. Free and open source under the AGPL-3.0. First version, still young.
