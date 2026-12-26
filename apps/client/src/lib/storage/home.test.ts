@@ -43,7 +43,7 @@ test('asks nothing and keeps nothing before the choice', async () => {
   const home = mac().start()
   expect(await home.open()).toEqual({ status: 'none', folder: '' })
   expect((await home.receipts.list('receipts')).receipts).toEqual([])
-  await expect(home.receipts.save('drafts', RECEIPT)).rejects.toThrow('pas encore choisi')
+  await expect(home.receipts.save('drafts', RECEIPT)).rejects.toThrow('encore choisi')
 })
 
 test('remembers the folder', async () => {

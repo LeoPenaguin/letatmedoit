@@ -69,7 +69,8 @@ L'organisation du code est décrite dans [docs/architecture.md](docs/architectur
 ### Accessibilité et textes
 
 - Clavier partout, focus visible, noms lus par VoiceOver, contraste AA, texte à 200 % sans rien couper, `prefers-reduced-motion` respecté. Un statut ne repose jamais sur la seule couleur.
-- Textes en français, au tutoiement, en phrases courtes, compréhensibles sans rien connaître aux impôts. Non genrés : « toi uniquement », pas « toi seul ».
+- Textes en français, en phrases courtes, compréhensibles sans rien connaître aux impôts. L'appli vouvoie, la vitrine et les docs tutoient. Non genrés : « vous uniquement », pas « vous seul ».
+- Les icônes de l'appli viennent de Solar, en `bold-duotone`, par le composant `Icon` : seules celles qui servent sont copiées dans `solar.json`. Une icône ne remplace jamais un mot.
 
 ## Nommage
 

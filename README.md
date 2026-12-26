@@ -18,7 +18,7 @@ Sur macOS pour l'instant, avec tes reçus gardés sur ton Mac. Plus tard : d'aut
 L'appli lit tes reçus **sur ton appareil** et ne fait **aucune requête réseau** : rien ne part, pas même vers nous. Tu n'as pas à nous croire sur parole, tu peux le vérifier :
 
 - la politique de sécurité de l'appli interdit toute connexion vers l'extérieur ([`tauri.conf.json`](apps/client/src-tauri/tauri.conf.json), `connect-src`) ;
-- l'appli n'a le droit de lire et d'écrire que dans son propre dossier de données et dans les dossiers que tu choisis, d'ouvrir les pages de impots.gouv.fr et son code source dans ton navigateur, de montrer ses propres fichiers dans le Finder et d'ouvrir ses rappels dans Calendrier ([`capabilities/default.json`](apps/client/src-tauri/capabilities/default.json)).
+- l'appli n'a le droit de lire et d'écrire que dans son propre dossier de données et dans les dossiers que tu choisis, d'ouvrir dans ton navigateur les pages de impots.gouv.fr, une réponse officielle de Services Publics+ et son code source, de montrer ses propres fichiers dans le Finder et d'ouvrir ses rappels dans Calendrier ([`capabilities/default.json`](apps/client/src-tauri/capabilities/default.json)).
 
 Tes reçus sont de simples fichiers, dans le dossier de ton choix, rangés par année et sous leur nom d'origine. L'appli ne les chiffre pas : qui a accès à ce dossier peut les lire. Si tu choisis un dossier synchronisé, comme iCloud Drive ou Dropbox, c'est ce service qui envoie tes fichiers, pas l'appli.
 

@@ -20,7 +20,7 @@ export async function openHome() {
     if (!isTauri()) await folderHome.choose('memory')
     Object.assign(home, { failure: '', ...(await folderHome.open()) })
   } catch (error) {
-    Object.assign(home, { status: 'missing', failure: `Tes réglages n'ont pas pu être lus : ${String(error)}` })
+    Object.assign(home, { status: 'missing', failure: `Vos réglages n'ont pas pu être lus : ${String(error)}` })
   }
 }
 
@@ -36,15 +36,15 @@ export async function chooseHome() {
   home.failure = ''
   choosing = true
   try {
-    const folder = await pickFolder('Où veux-tu ranger tes reçus ?')
+    const folder = await pickFolder('Où ranger vos reçus ?')
     if (!folder) return false
     home.moving = true
     const result = await folderHome.choose(folder)
     Object.assign(home, await folderHome.open())
     toast(
       result.left === 0
-        ? 'Ton dossier est prêt.'
-        : `Ton dossier est prêt, mais je n'ai pas pu tout retirer de l'ancien endroit (${String(result.left)}) : regarde-y avant d'effacer quoi que ce soit.`,
+        ? 'Votre dossier est prêt.'
+        : `Votre dossier est prêt, mais tout n'a pas pu être retiré de l'ancien endroit (${String(result.left)}) : regardez-y avant d'effacer quoi que ce soit.`,
     )
     return true
   } catch (error) {
