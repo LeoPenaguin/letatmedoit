@@ -5,7 +5,8 @@
   import * as Field from '@letatmedoit/ui/components/ui/field/index.ts'
   import { Input } from '@letatmedoit/ui/components/ui/input/index.ts'
   import * as NativeSelect from '@letatmedoit/ui/components/ui/native-select/index.ts'
-  import { today } from '@letatmedoit/core/format/format.ts'
+  import { formatDateInput, today } from '@letatmedoit/core/format/format.ts'
+  import { parseFrenchDate } from '@letatmedoit/core/parsing/parseDate.ts'
   import type { Receipt } from '@letatmedoit/core/receipts/receipt.ts'
   import { type Snippet, tick, untrack } from 'svelte'
   import { toast } from 'svelte-sonner'
@@ -51,6 +52,12 @@
     } catch (error) {
       failure = `Le don n'a pas été enregistré : ${String(error)}`
     }
+  }
+
+  // « 5 mars 25 » becomes « 05/03/2025 »: what was understood is seen before saving.
+  function writeDate() {
+    const date = parseFrenchDate(form.date)
+    if (date) form.date = formatDateInput(date)
   }
 
   async function copy() {
@@ -111,9 +118,10 @@
       <Field.Label for="date">Date du don</Field.Label>
       <Input
         id="date"
-        type="date"
-        class={[lookOf('date'), !form.date && 'text-muted-foreground']}
+        placeholder="jj/mm/aaaa"
+        class={lookOf('date')}
         bind:value={form.date}
+        onblur={writeDate}
         aria-invalid={errors.date ? true : undefined}
         aria-describedby={describedBy('date')}
       />
