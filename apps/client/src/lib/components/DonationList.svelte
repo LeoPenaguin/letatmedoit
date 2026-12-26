@@ -7,6 +7,7 @@
   import { page } from '$app/state'
   import { donations } from '#lib/donations.svelte.ts'
   import { ADD } from '#lib/navigation.ts'
+  import { pickFiles } from '#lib/reading.svelte.ts'
   import { donationsOf, initialsOf, yearState } from '#lib/receipts/overview.ts'
   import DropZone from './DropZone.svelte'
 
@@ -24,7 +25,7 @@
     <svelte:element this={isScreen ? 'h1' : 'h2'} id="donations" class="flex-1 text-[15px] font-semibold">
       Tous les dons
     </svelte:element>
-    <Button variant="ghost" size="icon-sm" href={resolve(ADD.path)} aria-label={ADD.label} title={ADD.label}>
+    <Button variant="ghost" size="icon-sm" onclick={pickFiles} aria-label={ADD.label} title={ADD.label}>
       <Icon name="add-circle-bold" class="text-primary size-5.25" />
     </Button>
   </header>

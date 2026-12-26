@@ -4,12 +4,13 @@
   import { formatEuros } from '@letatmedoit/core/format/format.ts'
   import { RULES } from '@letatmedoit/core/tax/rules/index.ts'
   import { isOwing } from '@letatmedoit/core/tax/years.ts'
-  import { resolve } from '$app/paths'
+  import FirstLaunch from '#lib/components/FirstLaunch.svelte'
   import ShareBar from '#lib/components/ShareBar.svelte'
   import TodoList from '#lib/components/TodoList.svelte'
   import YearChart from '#lib/components/YearChart.svelte'
   import { donations } from '#lib/donations.svelte.ts'
   import { ADD } from '#lib/navigation.ts'
+  import { pickFiles } from '#lib/reading.svelte.ts'
   import { totalsOf } from '#lib/receipts/overview.ts'
 
   const { years, drafts, unreadable, failure, loaded } = $derived(donations)
@@ -37,22 +38,11 @@
 </svelte:head>
 
 {#if empty}
-  <div class="m-auto w-full max-w-190 p-7">
-    <div class="bg-panel flex flex-col items-start gap-4 rounded-lg px-7.5 py-8">
-      <h1 class="font-display text-[35px] leading-tight">Combien l'État vous doit-il ?</h1>
-      {#if drafts.length > 0}
-        <p>Vérifiez les reçus déjà lus pour le savoir.</p>
-        <Button size="control" href={resolve('/check')}>Vérifier les reçus</Button>
-      {:else}
-        <p>Ajoutez vos reçus de dons pour le savoir.</p>
-        <Button size="control" href={resolve(ADD.path)}><Icon name="add-circle-bold" />{ADD.label}</Button>
-      {/if}
-    </div>
-  </div>
+  <FirstLaunch />
 {:else}
   <header data-tauri-drag-region class="flex min-h-13 shrink-0 flex-wrap items-center gap-1.5 pr-4 pl-7 max-sm:pl-4">
     <h1 class="flex-1 text-[15px] font-semibold">Vue d'ensemble</h1>
-    <Button size="control" href={resolve(ADD.path)}><Icon name="add-circle-bold" />{ADD.label}</Button>
+    <Button size="control" onclick={pickFiles}><Icon name="add-circle-bold" />{ADD.label}</Button>
   </header>
   <div class="flex flex-1 flex-col gap-6 px-7 pt-2 pb-6 max-sm:px-4">
     {#if failure}

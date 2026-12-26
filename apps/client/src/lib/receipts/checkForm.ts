@@ -4,18 +4,24 @@ import type { DonationKind } from '@letatmedoit/core/tax/kinds.ts'
 import type { StoredReceipt } from '#lib/storage/receiptStore.ts'
 
 // The answers to « Que fait surtout cette association ? ». « Je ne sais pas » counts at the most prudent rate.
-export const ANSWERS = [
+// detail: said under the question, since the rate depends on it.
+export const ANSWERS: readonly { value: Answer; label: string; detail?: string }[] = [
   {
     value: 'personsInNeed',
-    label: 'Elle donne des repas, aide à se loger ou soigne gratuitement des personnes en difficulté',
+    label: 'Repas, logement ou soins gratuits',
+    detail: 'Gratuits, pour des personnes en difficulté.',
   },
-  { value: 'domesticViolence', label: 'Elle accompagne gratuitement des victimes de violences domestiques' },
-  { value: 'politicalParty', label: "C'est un parti politique" },
+  {
+    value: 'domesticViolence',
+    label: 'Aide aux victimes de violences',
+    detail: 'Des violences domestiques, avec un accompagnement gratuit.',
+  },
+  { value: 'politicalParty', label: 'Un parti politique' },
   { value: 'generalInterest', label: 'Autre chose' },
   { value: 'unknown', label: 'Je ne sais pas' },
-] as const
+]
 
-export type Answer = (typeof ANSWERS)[number]['value']
+export type Answer = 'personsInNeed' | 'domesticViolence' | 'politicalParty' | 'generalInterest' | 'unknown'
 
 export type CheckForm = { organization: string; amount: string; date: string; answer: Answer | ''; european: boolean }
 
@@ -50,10 +56,11 @@ function kindOf(answer: Answer, read: DonationKind | undefined): DonationKind {
 export function checkForm(form: CheckForm, draft: StoredReceipt): { receipt: Receipt } | { errors: FormErrors } {
   const errors: FormErrors = {}
   const amountCents = parseEuros(form.amount)
-  if (!form.organization.trim()) errors.organization = "Écris le nom de l'organisme."
-  if (amountCents === undefined || amountCents <= 0) errors.amount = 'Écris le montant du don, par exemple 50 ou 12,50.'
-  if (!DATE.test(form.date) || Number.isNaN(Date.parse(form.date))) errors.date = 'Choisis la date du don.'
-  if (!form.answer) errors.answer = 'Choisis une réponse, même « Je ne sais pas ».'
+  if (!form.organization.trim()) errors.organization = "Écrivez le nom de l'organisme."
+  if (amountCents === undefined || amountCents <= 0)
+    errors.amount = 'Écrivez le montant du don, par exemple 50 ou 12,50.'
+  if (!DATE.test(form.date) || Number.isNaN(Date.parse(form.date))) errors.date = 'Choisissez la date du don.'
+  if (!form.answer) errors.answer = 'Choisissez une réponse, même « Je ne sais pas ».'
   if (Object.keys(errors).length > 0 || amountCents === undefined || !form.answer) return { errors }
   const receipt: Receipt = {
     id: draft.id,
@@ -67,3 +74,24 @@ export function checkForm(form: CheckForm, draft: StoredReceipt): { receipt: Rec
   if (draft.fields.number) receipt.number = draft.fields.number
   return { receipt }
 }
+
+const EMPTY = 'Pas trouvé sur le reçu, à remplir'
+
+// What the reading left open, until the person fills or changes it. Nothing for a donation typed by hand.
+export function doubtsOf(form: CheckForm, draft: StoredReceipt): FormErrors {
+  if (!draft.originalExtension) return {}
+  const doubts: FormErrors = {}
+  if (!form.organization) doubts.organization = EMPTY
+  if (!form.amount) doubts.amount = EMPTY
+  if (!form.date) doubts.date = EMPTY
+  const { answer } = toForm(draft)
+  if (form.answer === '' || (draft.fields.kindToConfirm && form.answer === answer)) {
+    const clue = draft.reading?.kind?.clue
+    doubts.answer = clue ? `À confirmer, choisi d'après « ${clue} »` : 'Le reçu ne le dit pas, à confirmer'
+  }
+  return doubts
+}
+
+// Whether the person has something to fill or to confirm before a draft can be kept.
+export const hasQuestion = (draft: StoredReceipt) =>
+  'errors' in checkForm(toForm(draft), draft) || draft.fields.kindToConfirm === true
