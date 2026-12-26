@@ -3,43 +3,23 @@
   import { Button } from '@letatmedoit/ui/components/ui/button/index.ts'
   import * as Item from '@letatmedoit/ui/components/ui/item/index.ts'
   import { formatDate, formatEuros } from '@letatmedoit/core/format/format.ts'
-  import { type Declaration, declarationGap } from '@letatmedoit/core/tax/declaration.ts'
-  import type { YearSummary } from '@letatmedoit/core/tax/years.ts'
+  import { declarationGap } from '@letatmedoit/core/tax/declaration.ts'
   import { toast } from 'svelte-sonner'
   import { resolve } from '$app/paths'
   import { page } from '$app/state'
   import DeclaredActions from '#lib/components/DeclaredActions.svelte'
+  import RemindButton from '#lib/components/RemindButton.svelte'
   import { isTauri } from '@tauri-apps/api/core'
+  import { donations, refresh } from '#lib/donations.svelte.ts'
   import { openLink, revealInFinder } from '#lib/platform/openLink.ts'
   import { claimMessage } from '#lib/receipts/claimMessage.ts'
   import { boxesToFill, provisionalSources, toCopy } from '#lib/receipts/boxes.ts'
-  import { loadDonations } from '#lib/receipts/load.ts'
   import { yearText } from '#lib/receipts/yearText.ts'
   import { home } from '#lib/storage/home.svelte.ts'
 
-  let year: YearSummary | undefined = $state()
-  let declaration: Declaration | undefined = $state()
-  let originals = $state(new Map<string, string>())
-  let loaded = $state(false)
-  let failure = $state('')
-
-  function load() {
-    const taxYear = Number(page.params.year)
-    loadDonations()
-      .then((donations) => {
-        year = donations.years.find((summary) => summary.taxYear === taxYear)
-        declaration = donations.declarations.get(taxYear)
-        ;({ originals } = donations)
-      })
-      .catch((error: unknown) => {
-        failure = `Tes reçus n'ont pas pu être lus : ${String(error)}`
-      })
-      .finally(() => {
-        loaded = true
-      })
-  }
-
-  $effect(load)
+  const { loaded, failure, originals } = $derived(donations)
+  const year = $derived(donations.years.find(({ taxYear }) => taxYear === Number(page.params.year)))
+  const declaration = $derived(donations.declarations.get(Number(page.params.year)))
 
   const title = $derived(`Déclarer mes dons ${String(page.params.year)}`)
   // The way depends on the date: reopen the declaration, correct it online over the summer, or claim.
@@ -90,7 +70,7 @@
   {#if failure}
     <p class="text-destructive" role="alert">{failure}</p>
   {:else if loaded && !year}
-    <p>Aucun don cette année-là. <a class="underline" href={resolve('/declare')}>Retour aux années</a></p>
+    <p>Aucun don cette année-là. <a class="underline" href={resolve('/')}>Retour à la vue d'ensemble</a></p>
   {:else if year}
     <p>{yearText(year).long}</p>
     {#each provisional as source (source)}
@@ -218,7 +198,8 @@
     {/if}
 
     <div class="flex flex-wrap gap-3">
-      <DeclaredActions {year} {declaration} onchange={load} />
+      <DeclaredActions {year} {declaration} onchange={refresh} />
+      <RemindButton years={[year]} name={`dons-${String(year.taxYear)}`} label="Me rappeler la date" />
     </div>
 
     {#if year.rules}
@@ -226,7 +207,7 @@
         <h2 id="proofs" class="text-[21px] font-semibold">Ce qu'il faut garder</h2>
         <p>{year.rules.guide.proofs}</p>
         <div>
-          <Button variant="link" class="px-0" onclick={() => year?.rules && void openLink(year.rules.guide.source.url)}>
+          <Button variant="link" class="px-0" onclick={() => year.rules && void openLink(year.rules.guide.source.url)}>
             Lire la source officielle
           </Button>
         </div>

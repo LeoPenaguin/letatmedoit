@@ -1,6 +1,5 @@
 <script lang="ts">
   import '../theme.css'
-  import { Button } from '@letatmedoit/ui/components/ui/button/index.ts'
   import * as Sidebar from '@letatmedoit/ui/components/ui/sidebar/index.ts'
   import { Toaster } from '@letatmedoit/ui/components/ui/sonner/index.ts'
   import { isTauri } from '@tauri-apps/api/core'
@@ -9,8 +8,11 @@
   import { resolve } from '$app/paths'
   import { page } from '$app/state'
   import ChooseFolder from '#lib/components/ChooseFolder.svelte'
+  import DonationList from '#lib/components/DonationList.svelte'
+  import Navigation from '#lib/components/Navigation.svelte'
+  import { donations, refresh } from '#lib/donations.svelte.ts'
   import { dropped } from '#lib/droppedFiles.svelte.ts'
-  import { ADD, type Path, SCREENS } from '#lib/navigation.ts'
+  import { ADD, type Path } from '#lib/navigation.ts'
   import { installMenu } from '#lib/platform/menu.ts'
   import { restoreZoom } from '#lib/platform/zoom.ts'
   import { checkHome, home, openHome } from '#lib/storage/home.svelte.ts'
@@ -25,6 +27,26 @@
     home.status === 'old' || home.status === 'missing' || (home.status === 'none' && isCurrent(ADD.path)),
   )
 
+  const PADDED = 'mx-auto w-full max-w-3xl px-8 pt-13 pb-8 max-sm:px-4 max-sm:pt-4'
+  const isList = $derived(isCurrent('/donations'))
+  const isRedrawn = $derived(isList || isCurrent('/'))
+  // No list beside the first launch, nor beside the screens that are not about one donation or one year.
+  const hasList = $derived(
+    !asksFolder &&
+      (isList ||
+        (donations.years.length > 0 && !isCurrent('/settings') && !isCurrent(ADD.path) && !isCurrent('/check'))),
+  )
+
+  // Read again when the folder changes, on each screen, and on the way back to the window: the files are the person's.
+  $effect(() => {
+    if (home.status === 'ready' || home.status === 'none') void refresh()
+  })
+
+  async function lookAgain() {
+    await checkHome()
+    if (home.status === 'ready') await refresh()
+  }
+
   onMount(() => {
     void openHome()
     if (!isTauri()) return
@@ -32,7 +54,7 @@
     void restoreZoom()
   })
 
-  afterNavigate(() => void checkHome())
+  afterNavigate(() => void lookAgain())
 
   // Without it, the web view would open the dropped file instead of handing it over.
   const ondragover = (event: DragEvent) => {
@@ -48,60 +70,37 @@
   }
 </script>
 
-<svelte:window onfocus={checkHome} {ondragover} {ondrop} />
+<svelte:window onfocus={lookAgain} {ondragover} {ondrop} />
 
 <!-- Ten seconds: long enough to read a message, or to reach its « Annuler » with the keyboard. -->
 <Toaster theme="light" duration={10_000} containerAriaLabel="Messages" />
 
-<!-- Below 640 px, which is what enlarged text gives, the sidebar goes above the screen instead of squeezing it. -->
-<Sidebar.Provider class="bg-window text-ink h-dvh max-sm:h-auto max-sm:min-h-dvh max-sm:flex-col">
+<!-- Below 700 px, which is what enlarged text gives, the menu goes above the sheet and the page scrolls as a whole. -->
+<Sidebar.Provider
+  style="--sidebar-width: 204px"
+  class="bg-window text-ink h-dvh max-sm:h-auto max-sm:min-h-dvh max-sm:flex-col"
+>
   <!-- Stays in place while the page scrolls under the window buttons. -->
-  <div data-tauri-drag-region class="bg-window sticky top-0 z-10 h-7 shrink-0 sm:hidden"></div>
-  <Sidebar.Root
-    collapsible="none"
-    class="h-dvh shrink-0 max-sm:h-auto max-sm:w-full"
-    role="navigation"
-    aria-label="Navigation principale"
-  >
-    <!-- The window buttons sit over this strip, which also moves the window. -->
-    <div data-tauri-drag-region class="h-13 shrink-0 max-sm:hidden"></div>
-    <Sidebar.Header>
-      <Button size="lg" href={resolve(ADD.path)} aria-current={isCurrent(ADD.path) ? 'page' : undefined}>
-        {ADD.label}
-      </Button>
-    </Sidebar.Header>
-    <Sidebar.Content>
-      <Sidebar.Group>
-        <Sidebar.Menu>
-          {#each SCREENS as screen (screen.path)}
-            <Sidebar.MenuItem>
-              <Sidebar.MenuButton isActive={isCurrent(screen.path)}>
-                {#snippet child({ props })}
-                  <a href={resolve(screen.path)} aria-current={isCurrent(screen.path) ? 'page' : undefined} {...props}>
-                    {screen.label}
-                  </a>
-                {/snippet}
-              </Sidebar.MenuButton>
-            </Sidebar.MenuItem>
-          {/each}
-        </Sidebar.Menu>
-      </Sidebar.Group>
-    </Sidebar.Content>
-    <Sidebar.Footer>
-      <p class="p-2 text-xs">Tu peux glisser tes reçus n'importe où dans la fenêtre.</p>
-    </Sidebar.Footer>
-  </Sidebar.Root>
+  <div data-tauri-drag-region class="sticky top-0 z-10 h-9 shrink-0 bg-(--window-from) sm:hidden"></div>
+  <Navigation />
   <!-- The white sheet, laid on the gradient. -->
-  <Sidebar.Inset
-    class="text-foreground shadow-sheet m-2.5 ml-0 overflow-y-auto rounded-xl max-sm:mx-2.5 max-sm:mt-0 max-sm:overflow-visible"
+  <main
+    class="bg-background text-foreground shadow-sheet m-2.5 ml-0 flex min-w-0 flex-1 overflow-hidden rounded-xl max-sm:mx-2.5 max-sm:mt-2"
   >
-    <div data-tauri-drag-region class="h-13 shrink-0 max-sm:hidden"></div>
-    <div class="mx-auto w-full max-w-3xl px-8 pb-8 max-sm:px-4 max-sm:pt-4">
+    {#if hasList}
+      <!-- Below 1000 px there is room for one of them: the list on its own screen, the detail on the others. -->
+      <DonationList
+        isScreen={isList}
+        class={isList ? 'w-86 border-r max-lg:w-full max-lg:border-r-0' : 'w-86 border-r max-lg:hidden'}
+      />
+    {/if}
+    <div class={['flex min-w-0 flex-1 flex-col overflow-y-auto max-sm:overflow-visible', isList && 'max-lg:hidden']}>
       {#if asksFolder}
-        <ChooseFolder />
+        <div class={PADDED}><ChooseFolder /></div>
       {:else if home.status !== 'loading'}
-        {@render children()}
+        <!-- The screens still to redraw keep their own margins. -->
+        <div class={isRedrawn ? 'contents' : PADDED}>{@render children()}</div>
       {/if}
     </div>
-  </Sidebar.Inset>
+  </main>
 </Sidebar.Provider>
