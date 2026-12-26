@@ -75,7 +75,7 @@
                 </span>
                 <span class="flex min-w-0 flex-1 flex-col">
                   <span class="flex justify-between gap-2 font-medium">
-                    <span class="min-w-0 break-words">{receipt.organization}</span>
+                    <span class="truncate" title={receipt.organization}>{receipt.organization}</span>
                     <span class="shrink-0">{formatEuros(receipt.amountCents)}</span>
                   </span>
                   <span class="text-muted-foreground flex flex-wrap justify-between gap-x-2 text-xs">
