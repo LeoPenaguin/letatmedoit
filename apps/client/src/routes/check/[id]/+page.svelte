@@ -12,6 +12,7 @@
   import { page } from '$app/state'
   import ReceiptPreview from '#lib/components/ReceiptPreview.svelte'
   import { ANSWERS, type CheckForm, checkForm, type FormErrors, toForm } from '#lib/receipts/checkForm.ts'
+  import { throwAway } from '#lib/receipts/throwAway.ts'
   import { charityMessage } from '#lib/receipts/charityMessage.ts'
   import { receiptStore } from '#lib/storage/index.ts'
   import type { Shelf, StoredReceipt } from '#lib/storage/receiptStore.ts'
@@ -52,7 +53,7 @@
 
   // The next draft to check, or the list of donations when none is left.
   async function next() {
-    if (shelf === 'receipts') return goto(resolve('/'))
+    if (shelf === 'receipts') return goto(resolve('/donations/[id]', { id: draft?.id ?? '' }))
     const { receipts } = await receiptStore.list('drafts')
     const other = receipts.find((stored) => stored.id !== draft?.id)
     await goto(other ? resolve('/check/[id]', { id: other.id }) : resolve('/'))
@@ -81,20 +82,12 @@
     }
   }
 
-  async function throwAway() {
+  async function remove() {
     if (!draft) return
-    const { id } = draft
-    const from = shelf
     try {
-      await receiptStore.move(id, from, 'trash')
-      toast(`${kept ? 'Reçu supprimé' : 'Brouillon jeté'}. Il attend dans la corbeille, dans les réglages.`, {
-        action: {
-          label: 'Récupérer',
-          onClick: () =>
-            void receiptStore.move(id, 'trash', from).then(async () => goto(resolve('/check/[id]', { id }))),
-        },
-      })
-      await next()
+      const from = shelf
+      await throwAway(draft.id, from)
+      await (from === 'receipts' ? goto(resolve('/donations')) : next())
     } catch (error) {
       failure = `Le reçu n'a pas pu être jeté : ${String(error)}`
     }
@@ -224,7 +217,7 @@
             </AlertDialog.Header>
             <AlertDialog.Footer>
               <AlertDialog.Cancel>Annuler</AlertDialog.Cancel>
-              <AlertDialog.Action onclick={throwAway}>{kept ? 'Supprimer' : 'Jeter'}</AlertDialog.Action>
+              <AlertDialog.Action onclick={remove}>{kept ? 'Supprimer' : 'Jeter'}</AlertDialog.Action>
             </AlertDialog.Footer>
           </AlertDialog.Content>
         </AlertDialog.Root>

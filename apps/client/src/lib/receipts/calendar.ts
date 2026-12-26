@@ -8,21 +8,28 @@ export function deadlinesOf({ taxYear, status, rules }: YearSummary, today: stri
   const year = String(taxYear)
   const candidates: Deadline[] = [
     ...(rules.declarationDeadline
-      ? [{ id: 'declare', date: rules.declarationDeadline.date, title: `Dernier jour pour déclarer tes dons ${year}` }]
-      : []),
+      ? [{ id: 'declare', date: rules.declarationDeadline.date, title: `Dernier jour pour déclarer vos dons ${year}` }]
+      : [
+          // No official day yet: a nudge in the spring, not a deadline.
+          {
+            id: 'declare',
+            date: `${String(rules.declaredIn)}-05-01`,
+            title: `Penser à déclarer vos dons ${year} : la date limite est sur impots.gouv.fr`,
+          },
+        ]),
     ...(rules.onlineCorrection
       ? [
           {
             id: 'correct',
             date: rules.onlineCorrection.to,
-            title: `Dernier jour pour ajouter tes dons ${year} en corrigeant ta déclaration en ligne`,
+            title: `Dernier jour pour ajouter vos dons ${year} en corrigeant votre déclaration en ligne`,
           },
         ]
       : []),
     {
       id: 'claim',
       date: rules.claimDeadline.date,
-      title: `Dernier jour pour réclamer la baisse d'impôt de tes dons ${year}`,
+      title: `Dernier jour pour réclamer la baisse d'impôt de vos dons ${year}`,
     },
   ]
   return candidates
