@@ -1,6 +1,5 @@
 <script lang="ts">
   import { Button } from '@letatmedoit/ui/components/ui/button/index.ts'
-  import * as Item from '@letatmedoit/ui/components/ui/item/index.ts'
   import { toast } from 'svelte-sonner'
   import { refresh } from '#lib/donations.svelte.ts'
   import { describe } from '#lib/receipts/describe.ts'
@@ -32,29 +31,23 @@
   }
 </script>
 
-<section class="flex flex-col gap-3" aria-labelledby="trash">
-  <h2 id="trash" class="text-[21px] font-semibold">Corbeille</h2>
-  {#if thrown.length === 0}
-    <p>La corbeille est vide.</p>
-  {:else}
-    <p>Ces reçus ne sont plus comptés. Leurs fichiers sont gardés.</p>
-    <Item.Group>
-      {#each thrown as receipt (receipt.id)}
-        <Item.Root variant="outline" role="listitem">
-          <Item.Content>
-            <Item.Title>{nameOf(receipt)}</Item.Title>
-          </Item.Content>
-          <Item.Actions>
-            <Button
-              variant="outline"
-              aria-label={`Récupérer le reçu ${nameOf(receipt)}`}
-              onclick={() => recover(receipt.id)}
-            >
-              Récupérer
-            </Button>
-          </Item.Actions>
-        </Item.Root>
-      {/each}
-    </Item.Group>
-  {/if}
-</section>
+{#if thrown.length === 0}
+  <p class="text-muted-foreground">La corbeille est vide.</p>
+{:else}
+  <ul class="flex flex-col">
+    {#each thrown as receipt (receipt.id)}
+      <li class="border-border flex items-center justify-between gap-3 border-b py-2 first:pt-0">
+        <span class="min-w-0 break-words">{nameOf(receipt)}</span>
+        <Button
+          size="row"
+          variant="outline"
+          class="shrink-0"
+          aria-label={`Récupérer le reçu ${nameOf(receipt)}`}
+          onclick={() => recover(receipt.id)}
+        >
+          Récupérer
+        </Button>
+      </li>
+    {/each}
+  </ul>
+{/if}
